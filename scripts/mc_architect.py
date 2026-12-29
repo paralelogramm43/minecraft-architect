@@ -87,6 +87,7 @@ LIGHT_EMISSION = {
 
 # Rich RGB catalog for color-theory math & rendering
 BLOCK_COLORS: Dict[str, Tuple[int, int, int]] = {
+    "water": (56, 118, 198),
     "chiseled_bookshelf": (162, 126, 78),
     "decorated_pot": (152, 92, 72),
     "scaffolding": (204, 174, 108),
@@ -936,6 +937,17 @@ class ArchitectCompiler:
         self.dark_spots_fixed: int = 0
         self.roof_peaks: Dict[str, int] = {}
         self._roof_placed_cells: List[Tuple[int, int, int, str]] = []
+        self._stilt_support_cells: Dict[Tuple[int, int], int] = {}
+        self._pending_moored_boats: List[Dict[str, Any]] = []
+        self._raw_waterline_y: int = int(blueprint.get("waterline_y") or 0)
+        self._is_water_mode: bool = (self._raw_waterline_y > 0) or bool(blueprint.get("stilt_foundation", False))
+        self.waterline_y: int = (self._raw_waterline_y if self._raw_waterline_y > 0 else 4) if self._is_water_mode else 0
+        self.skirt_applied: int = 0
+        self.paste_anchor_y: int = 0
+        self.schem_offset: List[int] = [0, 0, 0]
+        self.underwater_air_count: Optional[int] = None
+        self.seabed_blocks: Optional[int] = None
+        self.loot_spots: List[Dict[str, Any]] = []
         self.validation_stats: Dict[str, Any] = {"errors_fixed": 0, "floating_removed": 0, "status": "CLEAN"}
 
     def _pick_gradient(
@@ -963,9 +975,11 @@ class ArchitectCompiler:
         return Block.parse(choices[int(val * len(choices))])
 
     def compile(self) -> VoxelGrid:
-        vols = self.bp.get("volumes", [])
+        vols = [dict(v, origin=list(v["origin"]), size=list(v["size"])) for v in self.bp.get("volumes", [])]
         for v in vols:
             self.volumes[v["id"]] = v
+        self._stilt_support_cells = {}
+        self._pending_moored_boats = []
 
         for v in vols:
             if not v14.build_shaped_volume_shell(self, v, Block, AIR):
@@ -1022,7 +1036,274 @@ class ArchitectCompiler:
         self.headroom_cleared = v14.enforce_walkway_headroom(self, AIR)
         self._validate_and_fix_block_states()
         self.derived_state_stats = v5.resolve_derived_block_states(self.grid)
+        if self._is_water_mode:
+            self._apply_waterline_and_stilts(vols)
+            self.derived_state_stats = v5.resolve_derived_block_states(self.grid)
+        else:
+            skirt_req = int(self.bp.get("skirt") or 0)
+            if skirt_req > 0:
+                self._apply_skirt(skirt_req)
+        self._sync_block_entities()
+        self.loot_spots = self._extract_loot_spots()
         return self.grid
+
+    _SEABED_NAMES: Set[str] = {
+        "dirt", "coarse_dirt", "rooted_dirt", "grass_block", "podzol", "mycelium",
+        "mud", "clay", "sand", "red_sand", "gravel", "stone", "cobblestone",
+        "mossy_cobblestone", "deepslate", "cobbled_deepslate", "deepslate_bricks",
+        "andesite", "granite", "diorite", "tuff", "prismarine", "dark_prismarine",
+        "sandstone", "red_sandstone", "bedrock", "moss_block",
+    }
+
+    _NON_FOUNDATION_NAMES: Set[str] = {
+        "air", "cave_air", "void_air", "water", "lava",
+        "short_grass", "tall_grass", "fern", "large_fern", "dead_bush",
+        "poppy", "dandelion", "cornflower", "oxeye_daisy", "azure_bluet", "allium",
+        "rose_bush", "peony", "lilac", "sunflower", "vine", "cobweb", "snow",
+        "torch", "wall_torch", "soul_torch", "lantern", "soul_lantern",
+        "campfire", "soul_campfire", "ladder", "candle", "flower_pot",
+        "oak_leaves", "spruce_leaves", "birch_leaves", "acacia_leaves", "dark_oak_leaves",
+        "mangrove_leaves", "azalea_leaves", "flowering_azalea_leaves",
+    }
+
+    _AUTO_BLOCK_ENTITY_IDS: Dict[str, str] = {
+        "chest": "minecraft:chest",
+        "trapped_chest": "minecraft:trapped_chest",
+        "barrel": "minecraft:barrel",
+        "furnace": "minecraft:furnace",
+        "smoker": "minecraft:smoker",
+        "blast_furnace": "minecraft:blast_furnace",
+        "lectern": "minecraft:lectern",
+        "campfire": "minecraft:campfire",
+        "soul_campfire": "minecraft:soul_campfire",
+        "brewing_stand": "minecraft:brewing_stand",
+        "bell": "minecraft:bell",
+        "decorated_pot": "minecraft:decorated_pot",
+    }
+
+    def _shift_grid_y(self, dy: int) -> None:
+        if dy == 0:
+            return
+        old_blocks = dict(self.grid.blocks)
+        old_roles = dict(self.grid.roles)
+        old_bes = {k: {"id": val.get("id", ""), "data": dict(val.get("data") or {})} for k, val in self.grid.block_entities.items()}
+        self.grid.blocks.clear()
+        self.grid.roles.clear()
+        self.grid.block_entities.clear()
+        for (x, y, z), blk in old_blocks.items():
+            self.grid.blocks[(x, y + dy, z)] = blk
+            self.grid.roles[(x, y + dy, z)] = old_roles.get((x, y, z), "wall")
+        for (x, y, z), be in old_bes.items():
+            self.grid.block_entities[(x, y + dy, z)] = be
+        for v in self.volumes.values():
+            v["origin"][1] = int(v["origin"][1]) + dy
+        self.light_map = {(x, y + dy, z): lv for (x, y, z), lv in self.light_map.items()}
+        self.protected_walkways = {(x, y + dy, z) for (x, y, z) in self.protected_walkways}
+        self.protected_zones = {(x, y + dy, z) for (x, y, z) in self.protected_zones}
+        self.passage_air_zones = {(x, y + dy, z) for (x, y, z) in self.passage_air_zones}
+        self.stair_treads = {(x, y + dy, z) for (x, y, z) in self.stair_treads}
+        self.stair_headroom = {(x, y + dy, z) for (x, y, z) in self.stair_headroom}
+        self.roof_peaks = {k: int(val) + dy for k, val in self.roof_peaks.items()}
+        self._stilt_support_cells = {xz: sy + dy for xz, sy in self._stilt_support_cells.items()}
+
+    def _build_moored_boat(self, detail: Dict[str, Any], force_y: Optional[int] = None) -> None:
+        pos = detail.get("pos", [0, 0, 0])
+        bx, by, bz = int(pos[0]), (int(force_y) if force_y is not None else int(pos[1])), int(pos[2])
+        facing = str(detail.get("facing", "south")).lower().strip()
+        if facing not in ("north", "south", "east", "west"):
+            facing = "south"
+
+        floor_sn = str(self.pal.get("floor", "spruce_planks")).replace("minecraft:", "")
+        main_wood = floor_sn[:-7] if floor_sn.endswith("_planks") else "spruce"
+        if main_wood not in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo"):
+            main_wood = "spruce"
+        trim_wood = "dark_oak" if main_wood != "dark_oak" else "spruce"
+        planks_a = f"{main_wood}_planks"
+        fence_sn = f"{main_wood}_fence"
+
+        # Map local (u in {-1, 0, +1}, v in {0..5}) to world (x, z) and local cardinal directions
+        if facing == "south":
+            def _to_w(u: int, v_i: int) -> Tuple[int, int]:
+                return (bx + u, bz + v_i)
+            bow_dir, stern_dir, in_left, in_right = "south", "north", "east", "west"
+        elif facing == "north":
+            def _to_w(u: int, v_i: int) -> Tuple[int, int]:
+                return (bx - u, bz - v_i)
+            bow_dir, stern_dir, in_left, in_right = "north", "south", "west", "east"
+        elif facing == "east":
+            def _to_w(u: int, v_i: int) -> Tuple[int, int]:
+                return (bx + v_i, bz - u)
+            bow_dir, stern_dir, in_left, in_right = "east", "west", "south", "north"
+        else:  # west
+            def _to_w(u: int, v_i: int) -> Tuple[int, int]:
+                return (bx - v_i, bz + u)
+            bow_dir, stern_dir, in_left, in_right = "west", "east", "north", "south"
+
+        for v_i in range(1, 5):
+            wx, wz = _to_w(0, v_i)
+            self.grid.set(wx, by, wz, Block.parse(planks_a), "accent")
+        wx0, wz0 = _to_w(0, 0)
+        self.grid.set(wx0, by, wz0, Block.parse(f"{trim_wood}_stairs[facing={bow_dir},half=bottom]"), "accent")
+        wx5, wz5 = _to_w(0, 5)
+        self.grid.set(wx5, by, wz5, Block.parse(f"{trim_wood}_stairs[facing={stern_dir},half=bottom]"), "accent")
+        for v_i in range(1, 5):
+            lx, lz = _to_w(-1, v_i)
+            rx, rz = _to_w(1, v_i)
+            self.grid.set(lx, by, lz, Block.parse(f"{main_wood}_stairs[facing={in_left},half=bottom]"), "accent")
+            self.grid.set(rx, by, rz, Block.parse(f"{main_wood}_stairs[facing={in_right},half=bottom]"), "accent")
+        for u in (-1, 1):
+            for v_i in (1, 4):
+                sx, sz = _to_w(u, v_i)
+                self.grid.set(sx, by + 1, sz, Block.parse(f"{main_wood}_slab[type=bottom]"), "accent")
+        cx_b, cz_b = _to_w(0, 2)
+        self.grid.set(cx_b, by + 1, cz_b, Block.parse("barrel[facing=up]"), "accent")
+        self.grid.set_block_entity(cx_b, by + 1, cz_b, "minecraft:barrel", {})
+        lx_p, lz_p = _to_w(0, 4)
+        self.grid.set(lx_p, by + 1, lz_p, Block.parse(fence_sn), "frame_roof")
+        self.grid.set(lx_p, by + 2, lz_p, Block.parse("lantern[hanging=false]"), "accent")
+
+    def _apply_waterline_and_stilts(self, vols: List[Dict[str, Any]]) -> None:
+        wl = max(1, int(self.waterline_y))
+        if not vols or not self.grid.blocks:
+            return
+        min_vol_oy = min(int(v["origin"][1]) for v in vols)
+        dy = (wl + 1) - min_vol_oy
+        self._shift_grid_y(dy)
+
+        # Strip any submerged foundation aprons or stray seabed blocks at y <= wl
+        for coord in list(self.grid.blocks.keys()):
+            x, y, z = coord
+            if y < 0 or y <= wl:
+                self.grid.blocks.pop(coord, None)
+                self.grid.roles.pop(coord, None)
+                self.grid.block_entities.pop(coord, None)
+
+        # Wooden pilings under volume corners + every 3 blocks grid, and under stilt_deck / porch
+        piling_targets: Dict[Tuple[int, int], Tuple[int, bool]] = {}
+        for v in self.volumes.values():
+            ox, oy, oz = int(v["origin"][0]), int(v["origin"][1]), int(v["origin"][2])
+            w, _h, d = int(v["size"][0]), int(v["size"][1]), int(v["size"][2])
+            xs = sorted({ox, ox + w - 1} | set(range(ox, ox + w, 3)))
+            zs = sorted({oz, oz + d - 1} | set(range(oz, oz + d, 3)))
+            corners = {(ox, oz), (ox + w - 1, oz), (ox, oz + d - 1), (ox + w - 1, oz + d - 1)}
+            for px in xs:
+                for pz in zs:
+                    is_edge = px in (ox, ox + w - 1) or pz in (oz, oz + d - 1)
+                    is_corner = (px, pz) in corners
+                    if is_corner or (is_edge and ((px - ox) % 3 == 0 or (pz - oz) % 3 == 0)) or ((px - ox) % 3 == 0 and (pz - oz) % 3 == 0):
+                        prev = piling_targets.get((px, pz))
+                        if prev is None or oy > prev[0]:
+                            piling_targets[(px, pz)] = (oy, is_corner or bool(prev and prev[1]))
+
+        if self._stilt_support_cells:
+            dx_vals = sorted({x for x, _z in self._stilt_support_cells})
+            dz_vals = sorted({z for _x, z in self._stilt_support_cells})
+            d_min_x, d_max_x = dx_vals[0], dx_vals[-1]
+            d_min_z, d_max_z = dz_vals[0], dz_vals[-1]
+            for (sx, sz), sy in self._stilt_support_cells.items():
+                nb_count = sum(1 for ddx, ddz in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (sx + ddx, sz + ddz) in self._stilt_support_cells)
+                is_deck_corner = nb_count <= 2
+                on_grid = ((sx - d_min_x) % 3 == 0) and ((sz - d_min_z) % 3 == 0)
+                on_border = (sx in (d_min_x, d_max_x) and (sz - d_min_z) % 3 == 0) or (sz in (d_min_z, d_max_z) and (sx - d_min_x) % 3 == 0)
+                if is_deck_corner or on_grid or on_border:
+                    prev = piling_targets.get((sx, sz))
+                    if prev is None or sy > prev[0]:
+                        piling_targets[(sx, sz)] = (sy, is_deck_corner or bool(prev and prev[1]))
+
+        log_corner = Block.parse("dark_oak_log[axis=y]")
+        log_grid = Block.parse("stripped_spruce_log[axis=y]")
+        for (px, pz), (top_y, is_corner) in sorted(piling_targets.items()):
+            piling_blk = log_corner if is_corner else log_grid
+            for py in range(0, max(wl + 1, top_y)):
+                self.grid.set(px, py, pz, piling_blk, "frame_roof")
+
+        # Place deferred moored boats right on the water surface (y = wl)
+        for boat_detail in self._pending_moored_boats:
+            self._build_moored_boat(boat_detail, force_y=wl)
+
+        # Fill all air at y = 0..wl (with pad = 2 around contour) with pure water[level=0]
+        x0, _y0, z0, x1, _y1, z1 = self.grid.bounds()
+        pad = 2
+        water_blk = Block.parse("water[level=0]")
+        for y in range(0, wl + 1):
+            for x in range(x0 - pad, x1 + pad + 1):
+                for z in range(z0 - pad, z1 + pad + 1):
+                    cur = self.grid.blocks.get((x, y, z))
+                    if cur is None or cur.short_name in ("air", "cave_air", "void_air"):
+                        self.grid.set(x, y, z, water_blk, "water")
+
+        # Audit underwater integrity across full bounds
+        bx0, _by0, bz0, bx1, _by1, bz1 = self.grid.bounds()
+        ua = 0
+        for y in range(0, wl + 1):
+            for x in range(bx0, bx1 + 1):
+                for z in range(bz0, bz1 + 1):
+                    cur = self.grid.blocks.get((x, y, z))
+                    if cur is None or cur.short_name in ("air", "cave_air", "void_air"):
+                        ua += 1
+        sb = sum(
+            1 for (_x, y, _z), blk in self.grid.blocks.items()
+            if y <= wl and blk.short_name in self._SEABED_NAMES
+        )
+        self.waterline_y = wl
+        self.paste_anchor_y = wl
+        self.schem_offset = [0, -wl, 0]
+        self.underwater_air_count = ua
+        self.seabed_blocks = sb
+
+    def _apply_skirt(self, skirt: int) -> None:
+        if skirt <= 0 or not self.grid.blocks:
+            return
+        _x0, min_y, _z0, _x1, _y1, _z1 = self.grid.bounds()
+        dy = skirt - min_y
+        self._shift_grid_y(dy)
+
+        support_xz: Set[Tuple[int, int]] = set()
+        for (x, y, z), blk in self.grid.blocks.items():
+            if y != skirt:
+                continue
+            sn = blk.short_name
+            if (
+                sn in self._NON_FOUNDATION_NAMES
+                or sn.endswith(("_carpet", "_button", "_pressure_plate", "_banner", "_sign"))
+                or sn.startswith("potted_")
+            ):
+                continue
+            support_xz.add((x, z))
+        if not support_xz:
+            for (x, y, z), blk in self.grid.blocks.items():
+                if skirt <= y <= skirt + 1 and blk.short_name not in self._NON_FOUNDATION_NAMES:
+                    support_xz.add((x, z))
+
+        pal_hi = ["cobbled_deepslate", "deepslate_bricks", "stone_bricks", "andesite"]
+        pal_lo = ["cobbled_deepslate", "deepslate", "deepslate_bricks"]
+        for (x, z) in sorted(support_xz):
+            for y in range(0, skirt):
+                choices = pal_lo if y < max(1, skirt // 2) else pal_hi
+                blk = Block.parse(choices[int(deterministic_hash(x, y, z, self.seed + 1901) * len(choices)) % len(choices)])
+                self.grid.set(x, y, z, blk, "frame_roof")
+
+        self.skirt_applied = skirt
+        self.paste_anchor_y = skirt
+        self.schem_offset = [0, -skirt, 0]
+
+    def _sync_block_entities(self) -> None:
+        for (x, y, z), blk in self.grid.blocks.items():
+            eid = self._AUTO_BLOCK_ENTITY_IDS.get(blk.short_name)
+            if eid and (x, y, z) not in self.grid.block_entities:
+                self.grid.set_block_entity(x, y, z, eid, {})
+
+    def _extract_loot_spots(self) -> List[Dict[str, Any]]:
+        spots: List[Dict[str, Any]] = []
+        for (x, y, z), blk in sorted(self.grid.blocks.items()):
+            sn = blk.short_name
+            if sn not in ("chest", "trapped_chest", "barrel"):
+                continue
+            rel_y = y - self.paste_anchor_y
+            zone = "upper" if rel_y >= 4 else "ground"
+            tier = 2 if (zone == "upper" and "chest" in sn) else 1
+            spots.append({"pos": [x, y, z], "block": sn, "tier": tier, "zone": zone})
+        return spots
 
     def _volume_interior_cells(self, v: Dict[str, Any]) -> Set[Tuple[int, int]]:
         """Return strictly interior walkable (x, z) cells for box, octagonal, or circular volumes."""
@@ -3787,6 +4068,7 @@ class ArchitectCompiler:
                 for depth in range(pd):
                     px, py, pz = _pcoord(u, oy, depth)
                     self.grid.set(px, py, pz, floor_blk, "wall")
+                    self._stilt_support_cells[(px, pz)] = max(self._stilt_support_cells.get((px, pz), py), py)
                     for hy in (1, 2, 3):
                         if -half_pw < u < half_pw or depth < pd - 1:
                             hx, hy_p, hz = _pcoord(u, oy + hy, depth)
@@ -4176,6 +4458,82 @@ class ArchitectCompiler:
                 for i in range(steps_n):
                     self.grid.set(ox + 1 + i, oy + i, sz, st.with_props(facing="east", half="bottom"), "frame_roof")
                     self.grid.set(ox + 1 + i, oy + i, sz - 1, wall_blk, "frame_roof")
+
+        elif kind == "stilt_deck":
+            px, py, pz = [int(c) for c in detail.get("pos", [0, 0, 0])]
+            dw = max(2, int(detail.get("width", 6)))
+            dd = max(2, int(detail.get("depth", 4)))
+            railing = bool(detail.get("railing", True))
+            lanterns = bool(detail.get("lanterns", True))
+            floor_sn = str(self.pal.get("floor", "spruce_planks")).replace("minecraft:", "")
+            main_wood = floor_sn[:-7] if floor_sn.endswith("_planks") else "spruce"
+            if main_wood not in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo"):
+                main_wood = "spruce"
+            trim_wood = "dark_oak" if main_wood != "dark_oak" else "spruce"
+            deck_a = Block.parse(f"{main_wood}_planks")
+            deck_b = Block.parse(f"{trim_wood}_planks")
+            fence_blk = Block.parse(f"{main_wood}_fence")
+            post_blk = Block.parse(f"stripped_{main_wood}_log[axis=y]")
+            lantern_blk = Block.parse("lantern[hanging=false]")
+
+            def _adjacent_to_volume(xx: int, zz: int) -> bool:
+                for ov in self.volumes.values():
+                    vx0, _vy0, vz0 = int(ov["origin"][0]), int(ov["origin"][1]), int(ov["origin"][2])
+                    vw, _vh, vd = int(ov["size"][0]), int(ov["size"][1]), int(ov["size"][2])
+                    for ddx, ddz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        if vx0 <= xx + ddx < vx0 + vw and vz0 <= zz + ddz < vz0 + vd:
+                            return True
+                return False
+
+            x0, x1 = px, px + dw - 1
+            z0, z1 = pz, pz + dd - 1
+            for x in range(x0, x1 + 1):
+                for z in range(z0, z1 + 1):
+                    on_edge = x in (x0, x1) or z in (z0, z1)
+                    self.grid.set(x, py, z, deck_b if on_edge else deck_a, "frame_roof" if on_edge else "wall")
+                    self._stilt_support_cells[(x, z)] = max(self._stilt_support_cells.get((x, z), py), py)
+                    for hy in (1, 2, 3):
+                        if not on_edge:
+                            self.grid.set(x, py + hy, z, AIR)
+                            self.stair_headroom.add((x, py + hy, z))
+                    self.protected_walkways.add((x, py + 1, z))
+
+            # Clear any existing air/wall collision at entrance edge touching a volume, keep outer corners as mooring posts
+            outer_corners = [(x0, z0), (x1, z0), (x0, z1), (x1, z1)]
+            if railing:
+                mid_x = (x0 + x1) // 2
+                mid_z = (z0 + z1) // 2
+                for x in range(x0, x1 + 1):
+                    for z in range(z0, z1 + 1):
+                        if not (x in (x0, x1) or z in (z0, z1)):
+                            continue
+                        if _adjacent_to_volume(x, z):
+                            continue
+                        # Leave a small boarding opening on the outer edge midpoint if deck is wide enough
+                        if (x, z) not in outer_corners and (
+                            (dw >= 5 and z == z1 and x == mid_x) or (dd >= 5 and x == x1 and z == mid_z)
+                        ):
+                            continue
+                        self.grid.set(x, py + 1, z, fence_blk, "frame_roof")
+
+            for (cx_p, cz_p) in outer_corners:
+                if _adjacent_to_volume(cx_p, cz_p):
+                    continue
+                if lanterns:
+                    self.grid.set(cx_p, py + 1, cz_p, post_blk, "frame_roof")
+                    self.grid.set(cx_p, py + 2, cz_p, post_blk, "frame_roof")
+                    self.grid.set(cx_p, py + 3, cz_p, lantern_blk, "accent")
+
+            if not self._is_water_mode and py > 0:
+                for (cx_p, cz_p) in outer_corners:
+                    for sy in range(0, py):
+                        self.grid.set(cx_p, sy, cz_p, post_blk, "frame_roof")
+
+        elif kind == "moored_boat":
+            if self._is_water_mode:
+                self._pending_moored_boats.append(dict(detail))
+            else:
+                self._build_moored_boat(detail)
 
     def _furnish_volume(self, v: Dict[str, Any]) -> None:
         if v14.furnish_volume_smart(self, v, Block, AIR):
@@ -5550,6 +5908,9 @@ def main() -> None:
         sp.add_argument("--rotate", type=int, default=0, choices=[0, 90, 180, 270], help="Rotate build CW before export")
         sp.add_argument("--flip", default=None, choices=["x", "z"], help="Mirror-flip build along x or z before export")
         sp.add_argument("--schem-version", type=int, default=3, choices=[2, 3], help="Sponge .schem format version (default: 3)")
+        if name == "build":
+            sp.add_argument("--nbt", action="store_true", help="Export <name>.nbt using exterior minecraft:structure_void")
+            sp.add_argument("--skirt", type=int, default=None, help="Add underground stone/deepslate skirt (overrides blueprint skirt)")
 
     p_scan = sub.add_parser("scan", help="Scan .litematic or .nbt into starter blueprint.json")
     p_scan.add_argument("input")
@@ -5591,6 +5952,8 @@ def main() -> None:
 
     with open(args.blueprint, "r", encoding="utf-8") as f:
         bp = json.load(f)
+    if args.cmd == "build" and getattr(args, "skirt", None) is not None and args.skirt > 0:
+        bp["skirt"] = int(args.skirt)
     allowed = _load_allowed_file(args.allowed)
     os.makedirs(args.out_dir, exist_ok=True)
     compiler = ArchitectCompiler(bp)
@@ -5602,10 +5965,14 @@ def main() -> None:
     if args.rotate or args.flip:
         grid = v5.transform_grid(grid, VoxelGrid, rotate_deg=args.rotate, flip_axis=args.flip)
         compiler.grid = grid
+        audit_data["derived_block_states"] = v5.resolve_derived_block_states(grid)
+        compiler.loot_spots = compiler._extract_loot_spots()
         suffix = (f"_rot{args.rotate}" if args.rotate else "") + (f"_flip{args.flip}" if args.flip else "")
         slug = f"{slug}{suffix}"
         _, _, _, rmx, rmy, rmz = grid.bounds()
         audit_data["transformed_dimensions"] = [rmx + 1, rmy + 1, rmz + 1]
+    elif args.cmd == "build":
+        audit_data["derived_block_states"] = v5.resolve_derived_block_states(grid)
     mat_data = v5.compute_materials(grid, allowed_patterns=allowed)
 
     if args.cmd == "qa":
@@ -5621,20 +5988,41 @@ def main() -> None:
     out: Dict[str, Any] = {"status": "ok", "audit": audit_data, "materials_summary": {k: v for k, v in mat_data.items() if k != "materials"}, "outputs": {}}
     if args.cmd in ("inspect", "build"):
         out["outputs"].update(render_inspection_suite(compiler, args.out_dir, slug))
-        _vres = v15.render_room_vision_sheet(compiler, os.path.join(args.out_dir, f"{slug}_room_vision.png"), _block_rgb)
-        out["outputs"]["room_vision_png"] = _vres["room_vision_png"]
-        out["interior_vision_critique"] = _vres["critique"]
+        if args.cmd == "inspect" or bp.get("auto_interior", True) is not False:
+            _vres = v15.render_room_vision_sheet(compiler, os.path.join(args.out_dir, f"{slug}_room_vision.png"), _block_rgb)
+            out["outputs"]["room_vision_png"] = _vres["room_vision_png"]
+            out["interior_vision_critique"] = _vres["critique"]
+            out["interior_vision_score"] = _vres["critique"]["average_interior_score"]
+        else:
+            out["interior_vision_score"] = None
+    if args.cmd == "build":
+        disc_panes = sum(
+            1 for blk in grid.blocks.values()
+            if (blk.short_name.endswith("_pane") or blk.short_name == "iron_bars")
+            and not any(dict(blk.props).get(d) == "true" for d in ("north", "south", "east", "west"))
+        )
+        out["paste_anchor_y"] = compiler.paste_anchor_y
+        out["schem_offset"] = list(compiler.schem_offset)
+        out["loot_spots_count"] = len(compiler.loot_spots)
+        out["block_entity_count"] = len(grid.block_entities)
+        out["disconnected_panes_count"] = disc_panes
+        if compiler._is_water_mode:
+            out["underwater_air_count"] = compiler.underwater_air_count
+            out["seabed_blocks"] = compiler.seabed_blocks
+        else:
+            out["underwater_air_count"] = None
     if args.cmd in ("export", "build", "transform"):
         md_path = os.path.join(args.out_dir, f"{slug}_materials.md")
         v5.write_materials_markdown(mat_data, name, md_path)
         out["outputs"]["materials_md"] = md_path
         fmts = {s.strip().lower() for s in args.formats.split(",")}
+        use_sv_nbt = bool(getattr(args, "nbt", False))
         if "litematic" in fmts:
             fp = os.path.join(args.out_dir, f"{slug}.litematic"); export_litematic(grid, name, author, fp); out["outputs"]["litematic"] = fp
         if "schem" in fmts:
-            fp = os.path.join(args.out_dir, f"{slug}.schem"); export_schem(grid, name, author, fp, version=args.schem_version); out["outputs"]["schem"] = fp
-        if "nbt" in fmts:
-            fp = os.path.join(args.out_dir, f"{slug}.nbt"); export_structure_nbt(grid, fp); out["outputs"]["nbt"] = fp
+            fp = os.path.join(args.out_dir, f"{slug}.schem"); export_schem(grid, name, author, fp, version=args.schem_version, offset=tuple(compiler.schem_offset)); out["outputs"]["schem"] = fp
+        if "nbt" in fmts or use_sv_nbt:
+            fp = os.path.join(args.out_dir, f"{slug}.nbt"); export_structure_nbt(grid, fp, use_structure_void=use_sv_nbt); out["outputs"]["nbt"] = fp
         if "mcfunction" in fmts:
             fp = os.path.join(args.out_dir, f"{slug}.mcfunction"); export_mcfunction(grid, fp); out["outputs"]["mcfunction"] = fp
         import v12_pro_suite as _pro
