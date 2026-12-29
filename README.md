@@ -89,10 +89,20 @@ uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py si
 ```powershell
 uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py structure list
 uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py structure fishing_hut -o out_single --schem-version 3
-uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py structure khrushchyovka -o out_single --schem-version 3
+uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py structure watchtower -o out_single --biome desert --ruined 0.25 --skirt 4 --nbt --schem-version 3
 ```
 
-### 4. Region Scattering (`scatter`)
+Every `*_meta.json` includes universal worldgen metadata (`paste_anchor_y`, `placement`, `poi_tier`, `biome_tags`, `ruined`, `skirt`, and auto-extracted `loot_spots` for chests/barrels). Passing `--nbt` also exports a vanilla structure template `.nbt` using 3D BFS exterior `minecraft:structure_void` so surrounding terrain isn't overwritten while interior room air stays `minecraft:air`.
+
+### 4. Balanced Asset Pool (`pack`)
+
+Generate a balanced pool of `micro` (~40%), `medium` (~40%), and `major` (~20%) structure assets with optional biome skinning, ruin ratio, foundation skirts, and `.nbt` templates (`assets/<id>.schem`, `assets/<id>.nbt`, `assets/<id>_meta.json`, and `pack_manifest.json`).
+
+```powershell
+uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py pack -o out_pack --count 12 --seed 42 --biome default --ruined-ratio 0.25 --skirt 4 --nbt --schem-version 3
+```
+
+### 5. Region Scattering (`scatter`)
 
 Scatter any mix of catalog structures across `flat`, `rolling`, or `coastal` terrain (`edge_blend_flat: true`) with AABB collision checking, automatic water placement for `ship`/`raft`/`fishing_hut`, light connecting paths, and export of **both** individual `structures/*.schem` assets and a combined region `.schem` + `*_scatter_map.png` + `*_overview.png` + `*_manifest.json`.
 

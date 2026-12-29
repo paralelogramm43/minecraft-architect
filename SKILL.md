@@ -70,9 +70,9 @@ Multi-building **fantasy-medieval** locations (hamlets, crossroads inns, guild c
 - **Honest QA Gates (`*_location_qa.json`)**: `diagonal_violations == 0`, `building_collisions == 0`, `floating_buildings == 0`, `indoor_rooms_reachable_pct == 100.0`, `upper_floors_reachable_pct == 100.0`, `sky_stairs_count == 0`, and `edge_flat_ok == true` (when `edge_blend_flat` is enabled).
 - **Minecraft 26.3 `.schem` with `BlockEntities`**: Exports Sponge Schematic v3 (`--schem-version 3`, default) and v2 preserving `BlockEntities` (chests, signs, barrels, furnaces, lecterns, etc.) across normalization, rotation/flip, `.schem`, `.litematic`, and `.nbt`.
 
-## Structure Catalog & World Scatter Engine (`structure` / `scatter`)
+## Structure Catalog, Asset Packs & World Scatter Engine (`structure` / `pack` / `scatter`)
 
-Beyond individual houses and full `site` towns, `scripts/structure_catalog.py` provides **14 parametric, strictly orthogonal, walkable archetypes** and a collision-free **world scatter engine** (detailed in `references/structure-catalog-guide.md`, showcase spec in `assets/examples_locations/world_scatter_showcase.json`).
+Beyond individual houses and full `site` towns, `scripts/structure_catalog.py` provides **14 parametric, strictly orthogonal, walkable archetypes**, universal worldgen/biome/ruin post-processors, a balanced **asset pack generator (`pack`)**, and a collision-free **world scatter engine (`scatter`)** (detailed in `references/structure-catalog-guide.md`, showcase spec in `assets/examples_locations/world_scatter_showcase.json`).
 
 | Archetype | Category | Placement | Highlights |
 | :--- | :--- | :--- | :--- |
@@ -91,9 +91,11 @@ Beyond individual houses and full `site` towns, `scripts/structure_catalog.py` p
 | `khrushchyovka` | `modern` | `land` | 5-story Soviet panelka, 2 entrances & canopies, stairwell windows, balconies, roof penthouses/vents/antennas, walkable stairs, 20 furnished Soviet apartments |
 | `fishing_hut` | `maritime` | `water` | Stilt fishing hut (`18×16×18`) over **pure `minecraft:water[level=0]` from `y=0..4` (`underwater_air_count == 0`, zero seabed/ground)** ready to paste straight into rivers/lakes, wooden pier, net-drying rack, moored skiff boat, steep spruce roof with dormer & smoking chimney, dense fisherman interior (AI Vision ≥80/100) |
 
-> **Mandatory QA & AI Vision Gate for `structure`**: Every `structure` export runs `v5_extensions.resolve_derived_block_states(grid)` (connecting all `glass_pane`, `*_stained_glass_pane`, `iron_bars`, `*_fence`, `*_wall`, and pairing double `*_door` hinges), checks `disconnected_panes_count == 0` and `gapped_doors_count == 0`, and evaluates furnished interiors via `v15_vision_engine` (`<archetype>_room_vision.png`). Always inspect **both** `<archetype>_overview.png` and `<archetype>_room_vision.png` and verify `qa_status == "PASS"` in `<archetype>_meta.json` (`disconnected_panes_count == 0`, `gapped_doors_count == 0`, and `interior_vision_score >= 75/100` for closed structures).
+> **Mandatory QA & AI Vision Gate for `structure` / `pack`**: Every `structure` and `pack` export runs `v5_extensions.resolve_derived_block_states(grid)` (connecting all `glass_pane`, `*_stained_glass_pane`, `iron_bars`, `*_fence`, `*_wall`, and pairing double `*_door` hinges), checks `disconnected_panes_count == 0` and `gapped_doors_count == 0`, and evaluates furnished interiors via `v15_vision_engine` (`<archetype>_room_vision.png` on single exports). Every `*_meta.json` now always includes universal worldgen fields: `paste_anchor_y`, `placement`, `poi_tier` (`micro`/`medium`/`major`), `biome_tags`, `ruined`, `skirt`, and auto-extracted `loot_spots` (`chest`/`barrel` coordinates, tier, and zone — no hardcoded game loot).
 
-`scatter` generates `flat`, `rolling`, or `coastal` terrain with `edge_blend_flat: true`, seats `raft`/`ship` strictly at `water_y` and land structures with solid foundation skirts, guarantees `collisions == 0`, resolves derived block states before export, and exports individual `structures/<id>.schem` assets plus combined `.schem` (Sponge v3), `*_scatter_map.png`, `*_overview.png`, and `*_manifest.json`.
+- **Universal Structure Flags (`structure`)**: `--biome default|desert|taiga|swamp|snowy` (property-preserving wood/stone/foliage skins + open-sky `snow[layers=1..2]` caps clear of doorways), `--ruined 0.0..0.45` (cracked/mossy aging, safe upper edge breaches, rare vines, corner cobwebs, and base rubble without breaking doors/jambs/ladders/storage/panes/water), `--skirt N` (solid stone/deepslate foundation skirt under land footprints with `paste_anchor_y = N`), and `--nbt` (exports `<id>.nbt` with 3D BFS exterior `minecraft:structure_void` while keeping interior room air as `minecraft:air`).
+- **Balanced Asset Pool (`pack`)**: Generates `count` diverse structures (`micro` ~40%, `medium` ~40%, `major` ~20%) with configurable `--biome`, `--ruined-ratio`, `--skirt`, and `--nbt` into `<out_dir>/assets/<id>.{schem,nbt,_meta.json}` plus `<out_dir>/pack_manifest.json`.
+- **World Scatter (`scatter`)**: Generates `flat`, `rolling`, or `coastal` terrain with `edge_blend_flat: true`, seats `raft`/`ship`/`fishing_hut` strictly at `water_y` and land structures with solid foundation skirts, guarantees `collisions == 0`, resolves derived block states before export, and exports individual `structures/<id>.schem` assets plus combined `.schem` (Sponge v3), `*_scatter_map.png`, `*_overview.png`, and `*_manifest.json`.
 
 ## Core Workflows
 
@@ -102,7 +104,8 @@ python3 scripts/mc_architect.py doctor && python3 scripts/mc_architect.py selfte
 python3 scripts/mc_architect.py build blueprint.json -o build_out --schem-version 3
 python3 scripts/mc_architect.py site site_plan.json -o site_out --schem-version 3
 python3 scripts/mc_architect.py structure list
-python3 scripts/mc_architect.py structure ship -o structure_out --schem-version 3
+python3 scripts/mc_architect.py structure watchtower -o structure_out --biome desert --ruined 0.25 --skirt 4 --nbt --schem-version 3
+python3 scripts/mc_architect.py pack -o pack_out --count 12 --biome default --ruined-ratio 0.25 --skirt 4 --nbt --schem-version 3
 python3 scripts/mc_architect.py scatter assets/examples_locations/world_scatter_showcase.json -o scatter_out --schem-version 3
 python3 scripts/mc_architect.py vision blueprint.json -o build_out
 python3 scripts/mc_architect.py motif search "lamp fountain"

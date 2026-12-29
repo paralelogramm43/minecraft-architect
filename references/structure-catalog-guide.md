@@ -5,19 +5,32 @@
 ## CLI Commands
 
 ```bash
-# List all 13 archetypes with category, placement, and approx_size
+# List all 14 archetypes with category, placement, and approx_size
 python3 scripts/mc_architect.py structure list
 
-# Export a single structure (.schem + _overview.png + _meta.json)
+# Export a single structure (.schem + _overview.png + _meta.json, optional .nbt with structure_void)
 python3 scripts/mc_architect.py structure ship -o out/ship --seed 42 --schem-version 3
+python3 scripts/mc_architect.py structure watchtower -o out/desert_ruin --biome desert --ruined 0.25 --skirt 4 --nbt --schem-version 3
 python3 scripts/mc_architect.py structure khrushchyovka -o out/panelka --variant brick
 python3 scripts/mc_architect.py structure palace -o out/palace --variant prismarine
+
+# Generate a balanced POI asset pool (micro ~40%, medium ~40%, major ~20%) + pack_manifest.json
+python3 scripts/mc_architect.py pack -o out/asset_pack --count 12 --seed 42 --biome default --ruined-ratio 0.25 --skirt 4 --nbt --schem-version 3
 
 # Scatter multiple structures across generated terrain (flat | rolling | coastal)
 python3 scripts/mc_architect.py scatter assets/examples_locations/world_scatter_showcase.json -o out/scatter --schem-version 3
 ```
 
-## 13 Archetypes
+## Universal Worldgen, Biome, Ruin & NBT Flags
+
+- **`--biome <default|desert|taiga|swamp|snowy>`**: Recolors wood, stone, and foliage while preserving valid block-state properties (`facing`, `half`, `hinge`, `open`, `axis`, etc.). `desert` maps stone/deepslate to sandstone variants and spruce to acacia/birch; `taiga` pairs spruce with deepslate and podzol; `swamp` uses dark oak/mangrove with mud bricks, mossy cobble, and moss; `snowy` pairs spruce with deepslate and adds open-sky `minecraft:snow[layers=1..2]` caps clear of doorways.
+- **`--ruined <0.0..0.45>`**: Subtly ages stone/deepslate/mud bricks (`cracked_*`, `mossy_*`, `cobblestone`), erodes small upper-wall and roof-edge breaches (strictly protecting doors, door jambs, ladders, chests/barrels, panes/bars, and water), adds rare exterior `vine`, upper corner `cobweb`, and base rubble piles. `v5.resolve_derived_block_states()` always runs afterwards.
+- **`--skirt <N>`**: For `land` structures, shifts the build upward by `N` blocks and extends a solid stone/deepslate foundation skirt down to `y = 0` so random-terrain spawns never float on slopes. Sets `paste_anchor_y = N` (`waterline_y` for `water` structures).
+- **`--nbt`**: Additionally exports `<id>.nbt` with `use_structure_void=True`. A 3D BFS flood-fill from all 6 bounding-box faces marks exterior air as `minecraft:structure_void` (so surrounding terrain/trees/water stay untouched when placed), while keeping enclosed interior room air as `minecraft:air`.
+- **Universal `*_meta.json` Fields**: Always emitted for every `structure` and `pack` export: `paste_anchor_y`, `placement` (`"land"` | `"water"`), `poi_tier` (`"micro"` | `"medium"` | `"major"`), `biome_tags`, `ruined`, `skirt`, and auto-extracted `loot_spots` (`[{"pos": [x, y, z], "block": "chest"|"barrel", "tier": 1|2|3, "zone": "ground"|"upper"|"tower"}]` with zero hardcoded loot tables).
+- **`pack` Output Layout**: Writes `assets/<id>.schem`, optional `assets/<id>.nbt`, `assets/<id>_meta.json`, and `pack_manifest.json` summarizing `id`, `archetype`, `poi_tier`, `size`, `paste_anchor_y`, `placement`, `biome_tags`, `ruined`, `loot_spots_count`, `schem_file`, `nbt_file`, and `qa_status`.
+
+## 14 Archetypes
 
 | Archetype | Category | Placement | Approx Size (W×H×L) | Key Features |
 | :--- | :--- | :--- | :--- | :--- |

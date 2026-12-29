@@ -3320,18 +3320,543 @@ def audit_structure(grid: VoxelGrid, meta: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+_POI_TIER_MAP: Dict[str, str] = {
+    "tent": "micro",
+    "raft": "micro",
+    "camp": "micro",
+    "fishing_hut": "micro",
+    "watchtower": "micro",
+    "outpost": "medium",
+    "warehouse": "medium",
+    "church": "medium",
+    "manor": "medium",
+    "ship": "medium",
+    "khrushchyovka": "medium",
+    "castle": "major",
+    "palace": "major",
+    "citadel": "major",
+}
+
+_DEFAULT_BIOME_TAGS: Dict[str, List[str]] = {
+    "tent": ["plains", "forest", "taiga", "savanna"],
+    "camp": ["plains", "forest", "taiga"],
+    "raft": ["river", "ocean", "coastal", "swamp"],
+    "ship": ["ocean", "coastal", "deep_ocean"],
+    "fishing_hut": ["river", "coastal", "swamp", "lake"],
+    "outpost": ["plains", "forest", "taiga", "hills"],
+    "watchtower": ["plains", "forest", "taiga", "hills"],
+    "warehouse": ["plains", "coastal", "river", "forest"],
+    "church": ["plains", "forest", "taiga"],
+    "manor": ["plains", "forest", "meadow"],
+    "castle": ["plains", "hills", "taiga", "forest"],
+    "palace": ["plains", "meadow", "coastal"],
+    "citadel": ["hills", "mountain", "taiga", "basalt"],
+    "khrushchyovka": ["plains", "urban", "taiga"],
+}
+
+_BIOME_TAG_OVERRIDES: Dict[str, Dict[str, List[str]]] = {
+    "desert": {
+        "land": ["desert", "badlands", "savanna"],
+        "water": ["desert", "river", "coastal"],
+    },
+    "taiga": {
+        "land": ["taiga", "old_growth_taiga", "forest"],
+        "water": ["taiga", "river", "coastal"],
+    },
+    "swamp": {
+        "land": ["swamp", "mangrove_swamp", "marsh"],
+        "water": ["swamp", "mangrove_swamp", "river"],
+    },
+    "snowy": {
+        "land": ["snowy_plains", "snowy_taiga", "frozen_peaks"],
+        "water": ["frozen_river", "cold_ocean", "snowy_beach"],
+    },
+}
+
+_NON_FOUNDATION_BLOCKS: Set[str] = {
+    "air", "cave_air", "void_air", "water", "lava",
+    "short_grass", "tall_grass", "fern", "large_fern", "dead_bush",
+    "poppy", "dandelion", "cornflower", "oxeye_daisy", "azure_bluet", "allium",
+    "rose_bush", "peony", "lilac", "sunflower", "vine", "cobweb", "snow",
+    "torch", "wall_torch", "soul_torch", "lantern", "soul_lantern",
+    "campfire", "soul_campfire", "ladder", "candle", "flower_pot",
+    "oak_sapling", "spruce_sapling", "birch_sapling", "acacia_sapling", "dark_oak_sapling",
+    "oak_leaves", "spruce_leaves", "birch_leaves", "acacia_leaves", "dark_oak_leaves",
+    "mangrove_leaves", "azalea_leaves", "flowering_azalea_leaves",
+}
+
+_WOOD_FAMILY_SUFFIXES: Tuple[str, ...] = (
+    "_log", "_wood", "_planks", "_stairs", "_slab", "_fence", "_fence_gate",
+    "_door", "_trapdoor", "_button", "_pressure_plate", "_sign", "_wall_sign",
+    "_hanging_sign", "_wall_hanging_sign", "_leaves",
+)
+
+_RUIN_PROTECTED_SUBSTRINGS: Tuple[str, ...] = (
+    "_door", "chest", "barrel", "_bed", "ladder", "bell", "water", "lava",
+    "campfire", "lantern", "torch", "_sign", "_banner", "decorated_pot",
+    "potted_", "bookshelf", "furnace", "crafting_table", "anvil", "lectern",
+    "cauldron", "candle", "flower_pot", "_pane", "iron_bars",
+)
+
+_NON_SNOW_SUBSTRINGS: Tuple[str, ...] = (
+    "_stairs", "_slab", "_door", "_trapdoor", "_fence", "_wall", "_pane",
+    "iron_bars", "ladder", "lantern", "torch", "campfire", "chest", "barrel",
+    "_bed", "_sign", "_banner", "_carpet", "_button", "_pressure_plate",
+    "glass", "ice", "water", "lava", "candle", "pot", "grass", "fern",
+    "poppy", "dandelion", "vine", "cobweb", "snow", "bell", "anvil",
+    "chain", "rail", "leaves", "dead_bush", "sapling", "flower",
+)
+
+
+def _biome_tags_for(archetype: str, placement: str, biome: str) -> List[str]:
+    if biome in _BIOME_TAG_OVERRIDES:
+        return list(_BIOME_TAG_OVERRIDES[biome][placement])
+    return list(_DEFAULT_BIOME_TAGS.get(archetype, ["plains", "forest"]))
+
+
+def _extract_loot_spots(grid: VoxelGrid, meta: Dict[str, Any], paste_anchor_y: int) -> List[Dict[str, Any]]:
+    poi_tier = str(meta.get("poi_tier", _POI_TIER_MAP.get(meta.get("archetype", ""), "micro")))
+    base_tier = {"micro": 1, "medium": 2, "major": 3}.get(poi_tier, 1)
+    h = int(meta["size"][1])
+    arch = str(meta.get("archetype", ""))
+    spots: List[Dict[str, Any]] = []
+    for (x, y, z), blk in sorted(grid.blocks.items()):
+        sn = blk.short_name
+        if sn not in ("chest", "barrel"):
+            continue
+        rel_y = y - paste_anchor_y
+        if rel_y >= max(8, int(h * 0.58)) or (arch == "watchtower" and rel_y >= 6):
+            zone = "tower"
+        elif rel_y >= 4:
+            zone = "upper"
+        else:
+            zone = "ground"
+        if zone == "tower":
+            tier = min(3, base_tier + 1)
+        elif zone == "ground" and sn == "barrel" and base_tier > 1:
+            tier = base_tier - 1
+        elif zone == "upper" and sn == "chest" and base_tier == 1:
+            tier = 2
+        else:
+            tier = base_tier
+        spots.append({"pos": [x, y, z], "block": sn, "tier": tier, "zone": zone})
+    return spots
+
+
+def _apply_foundation_skirt(grid: VoxelGrid, meta: Dict[str, Any], skirt: int, seed: int) -> int:
+    """Shift a land structure upward by `skirt` blocks and build a solid stone/deepslate skirt beneath its footprint."""
+    if skirt <= 0 or meta.get("placement") != "land" or not grid.blocks:
+        return 0
+    old_blocks = dict(grid.blocks)
+    old_roles = dict(grid.roles)
+    old_bes = {k: {"id": v.get("id", ""), "data": dict(v.get("data", {}))} for k, v in grid.block_entities.items()}
+    grid.blocks.clear()
+    grid.roles.clear()
+    grid.block_entities.clear()
+    for (x, y, z), blk in old_blocks.items():
+        grid.blocks[(x, y + skirt, z)] = blk
+        grid.roles[(x, y + skirt, z)] = old_roles.get((x, y, z), "wall")
+    for (x, y, z), be in old_bes.items():
+        grid.block_entities[(x, y + skirt, z)] = be
+    for rm in meta.get("rooms", []):
+        rm["origin"][1] = int(rm["origin"][1]) + skirt
+
+    support_xz: Set[Tuple[int, int]] = set()
+    for (x, y, z), blk in grid.blocks.items():
+        if y != skirt:
+            continue
+        sn = blk.short_name
+        if sn in _NON_FOUNDATION_BLOCKS or sn.endswith("_carpet") or sn.endswith("_button") or sn.endswith("_pressure_plate") or sn.endswith("_banner") or sn.endswith("_sign") or sn.startswith("potted_"):
+            continue
+        support_xz.add((x, z))
+
+    if not support_xz:
+        # Fallback: derive footprint from lowest solid blocks near skirt level.
+        for (x, y, z), blk in grid.blocks.items():
+            if skirt <= y <= skirt + 1 and blk.short_name not in _NON_FOUNDATION_BLOCKS:
+                support_xz.add((x, z))
+
+    skirt_pal_hi = ("cobbled_deepslate", "deepslate_bricks", "stone_bricks", "andesite")
+    skirt_pal_lo = ("cobbled_deepslate", "deepslate", "deepslate_bricks")
+    for (x, z) in support_xz:
+        for y in range(0, skirt):
+            pal = skirt_pal_lo if y < max(1, skirt // 2) else skirt_pal_hi
+            grid.blocks[(x, y, z)] = _pick(pal, x, y, z, seed + 1901)
+            grid.roles[(x, y, z)] = "foundation"
+
+    meta["skirt"] = skirt
+    _, _, _, mx, my, mz = grid.bounds()
+    meta["size"] = [mx + 1, my + 1, mz + 1]
+    meta["block_count"] = len(grid.blocks)
+    return skirt
+
+
+def _swap_wood_species(sn: str, src_prefix: str, dst_prefix: str) -> Optional[str]:
+    if sn.startswith(f"stripped_{src_prefix}_"):
+        rest = sn[len(f"stripped_{src_prefix}"):]
+        if rest in _WOOD_FAMILY_SUFFIXES:
+            return f"stripped_{dst_prefix}{rest}"
+    if sn.startswith(f"{src_prefix}_"):
+        rest = sn[len(src_prefix):]
+        if rest in _WOOD_FAMILY_SUFFIXES:
+            return f"{dst_prefix}{rest}"
+    return None
+
+
+def _apply_biome_skin(grid: VoxelGrid, biome: str, seed: int, paste_anchor_y: int) -> None:
+    """Recolor wood/stone/foliage for a target biome while preserving valid block-state properties."""
+    b = str(biome or "default").strip().lower()
+    if b == "default":
+        return
+    if b not in ("desert", "taiga", "swamp", "snowy"):
+        raise ValueError(f"Unsupported biome '{biome}'. Choose from: default, desert, taiga, swamp, snowy")
+
+    desert_soft = ("sandstone", "smooth_sandstone")
+    desert_brick = ("cut_sandstone", "sandstone", "smooth_sandstone")
+    taiga_stone = ("deepslate_bricks", "cobbled_deepslate")
+    swamp_stone = ("mud_bricks", "mossy_cobblestone", "mossy_stone_bricks")
+    snowy_stone = ("deepslate_bricks", "cobbled_deepslate", "deepslate")
+
+    soft_stone = {"stone", "andesite", "cobblestone", "mossy_cobblestone", "gravel", "tuff"}
+    brick_stone = {
+        "stone_bricks", "chiseled_stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks",
+        "deepslate_bricks", "polished_deepslate", "cobbled_deepslate", "deepslate_tiles",
+        "deepslate", "polished_blackstone_bricks", "blackstone", "bricks",
+    }
+    stone_stairs = {
+        "stone_brick_stairs", "cobblestone_stairs", "mossy_cobblestone_stairs",
+        "deepslate_brick_stairs", "cobbled_deepslate_stairs", "deepslate_tile_stairs",
+        "polished_deepslate_stairs", "polished_blackstone_brick_stairs", "andesite_stairs",
+    }
+    stone_slabs = {
+        "stone_brick_slab", "cobblestone_slab", "mossy_cobblestone_slab",
+        "deepslate_brick_slab", "cobbled_deepslate_slab", "deepslate_tile_slab",
+        "polished_deepslate_slab", "polished_blackstone_brick_slab", "andesite_slab",
+    }
+    stone_walls = {
+        "stone_brick_wall", "cobblestone_wall", "mossy_cobblestone_wall",
+        "deepslate_brick_wall", "cobbled_deepslate_wall", "deepslate_tile_wall",
+        "polished_deepslate_wall", "polished_blackstone_brick_wall", "andesite_wall",
+    }
+
+    updates: Dict[Tuple[int, int, int], Block] = {}
+    for (x, y, z), blk in grid.blocks.items():
+        sn = blk.short_name
+        if sn in ("water", "lava", "air", "chest", "barrel") or sn.endswith("_bed") or sn.endswith("_pane") or sn == "iron_bars":
+            continue
+
+        new_blk: Optional[Block] = None
+        if b == "desert":
+            if sn in soft_stone:
+                new_blk = _pick(desert_soft, x, y, z, seed + 17)
+            elif sn in ("chiseled_deepslate", "chiseled_polished_blackstone"):
+                new_blk = _b("chiseled_sandstone")
+            elif sn in brick_stone:
+                new_blk = _pick(desert_brick, x, y, z, seed + 23)
+            elif sn in stone_stairs:
+                new_blk = Block("minecraft:sandstone_stairs", blk.props)
+            elif sn in stone_slabs:
+                new_blk = Block("minecraft:sandstone_slab", blk.props)
+            elif sn in stone_walls:
+                new_blk = Block("minecraft:sandstone_wall", blk.props)
+            elif sn in ("grass_block", "podzol", "moss_block", "coarse_dirt", "dirt"):
+                new_blk = _b("sand")
+            elif sn in ("short_grass", "fern"):
+                new_blk = _b("dead_bush")
+            elif sn in ("tall_grass", "large_fern"):
+                new_blk = AIR
+            elif sn == "spruce_planks":
+                new_blk = Block("minecraft:birch_planks", blk.props)
+            else:
+                ws = _swap_wood_species(sn, "spruce", "acacia")
+                if ws is not None:
+                    new_blk = Block(f"minecraft:{ws}", blk.props)
+
+        elif b == "taiga":
+            if sn in soft_stone or sn in brick_stone:
+                new_blk = _pick(taiga_stone, x, y, z, seed + 31)
+            elif sn in stone_stairs:
+                new_blk = Block("minecraft:deepslate_brick_stairs", blk.props)
+            elif sn in stone_slabs:
+                new_blk = Block("minecraft:cobbled_deepslate_slab", blk.props)
+            elif sn in stone_walls:
+                new_blk = Block("minecraft:deepslate_brick_wall", blk.props)
+            elif sn in ("grass_block", "sand", "dirt"):
+                new_blk = _b("podzol")
+            else:
+                for src in ("oak", "birch", "acacia"):
+                    ws = _swap_wood_species(sn, src, "spruce")
+                    if ws is not None:
+                        new_blk = Block(f"minecraft:{ws}", blk.props)
+                        break
+
+        elif b == "swamp":
+            if sn in ("cobblestone", "cobbled_deepslate", "mossy_cobblestone"):
+                new_blk = _pick(("mossy_cobblestone", "mud_bricks"), x, y, z, seed + 41)
+            elif sn in soft_stone or sn in brick_stone:
+                if y <= paste_anchor_y + 1 and _h3(x, y, z, seed + 43) < 0.22:
+                    new_blk = _b("moss_block")
+                else:
+                    new_blk = _pick(swamp_stone, x, y, z, seed + 47)
+            elif sn in stone_stairs:
+                new_blk = Block("minecraft:mud_brick_stairs" if "brick" in sn else "minecraft:mossy_cobblestone_stairs", blk.props)
+            elif sn in stone_slabs:
+                new_blk = Block("minecraft:mud_brick_slab" if "brick" in sn else "minecraft:mossy_cobblestone_slab", blk.props)
+            elif sn in stone_walls:
+                new_blk = Block("minecraft:mud_brick_wall" if "brick" in sn else "minecraft:mossy_cobblestone_wall", blk.props)
+            elif sn == "grass_block":
+                new_blk = _pick(("moss_block", "moss_block", "grass_block"), x, y, z, seed + 53)
+            else:
+                for src, dst in (("spruce", "dark_oak"), ("birch", "dark_oak"), ("oak", "mangrove"), ("acacia", "mangrove")):
+                    ws = _swap_wood_species(sn, src, dst)
+                    if ws is not None:
+                        new_blk = Block(f"minecraft:{ws}", blk.props)
+                        break
+
+        elif b == "snowy":
+            if sn in soft_stone or sn in brick_stone:
+                new_blk = _pick(snowy_stone, x, y, z, seed + 61)
+            elif sn in stone_stairs:
+                new_blk = Block("minecraft:deepslate_brick_stairs", blk.props)
+            elif sn in stone_slabs:
+                new_blk = Block("minecraft:cobbled_deepslate_slab", blk.props)
+            elif sn in stone_walls:
+                new_blk = Block("minecraft:deepslate_brick_wall", blk.props)
+            else:
+                for src in ("oak", "birch", "acacia"):
+                    ws = _swap_wood_species(sn, src, "spruce")
+                    if ws is not None:
+                        new_blk = Block(f"minecraft:{ws}", blk.props)
+                        break
+
+        if new_blk is not None:
+            updates[(x, y, z)] = new_blk
+
+    for pos, blk in updates.items():
+        if blk == AIR:
+            grid.set(pos[0], pos[1], pos[2], AIR)
+        else:
+            grid.blocks[pos] = blk
+
+    if b == "snowy" and grid.blocks:
+        # Collect door coordinates so snow never piles in front of doorways.
+        door_clear: Set[Tuple[int, int]] = set()
+        for (x, y, z), blk in grid.blocks.items():
+            if blk.short_name.endswith("_door"):
+                for dx in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        door_clear.add((x + dx, z + dz))
+        snow_add: List[Tuple[int, int, int, Block]] = []
+        for (x, y, z), blk in grid.blocks.items():
+            if (x, y + 1, z) in grid.blocks:
+                continue
+            if (x, z) in door_clear:
+                continue
+            sn = blk.short_name
+            if any(tok in sn for tok in _NON_SNOW_SUBSTRINGS) or sn.startswith("potted_"):
+                continue
+            # Require open sky above so snow doesn't spawn inside rooms.
+            above_blocked = False
+            for cy in range(y + 1, y + 20):
+                if (x, cy, z) in grid.blocks:
+                    above_blocked = True
+                    break
+            if above_blocked:
+                continue
+            layers = 2 if _h3(x, y, z, seed + 79) > 0.72 else 1
+            snow_add.append((x, y + 1, z, _b(f"snow[layers={layers}]")))
+        for x, y, z, sblk in snow_add:
+            grid.set(x, y, z, sblk, "accent")
+
+
+def _apply_ruined_weathering(grid: VoxelGrid, ruined: float, seed: int, paste_anchor_y: int) -> None:
+    """Subtly age and partially breach a structure while protecting doors, jambs, storage, ladders, panes, and water."""
+    amt = max(0.0, min(0.45, float(ruined)))
+    if amt <= 0.0 or not grid.blocks:
+        return
+    x0, y0, z0, x1, y1, z1 = grid.bounds()
+
+    # Protected cells against hole-punching and rubble obstruction.
+    protected: Set[Tuple[int, int, int]] = set()
+    door_no_rubble: Set[Tuple[int, int]] = set()
+    for (x, y, z), blk in grid.blocks.items():
+        sn = blk.short_name
+        if sn.endswith("_door"):
+            if dict(blk.props).get("half") == "lower":
+                for dx in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        for dy in (-1, 0, 1, 2):
+                            protected.add((x + dx, y + dy, z + dz))
+            for dx in range(-2, 3):
+                for dz in range(-2, 3):
+                    door_no_rubble.add((x + dx, z + dz))
+        elif sn.endswith("_pane") or sn == "iron_bars":
+            protected.add((x, y, z))
+            for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                protected.add((x + dx, y + dy, z + dz))
+        elif any(tok in sn for tok in _RUIN_PROTECTED_SUBSTRINGS) or (x, y, z) in grid.block_entities:
+            protected.add((x, y, z))
+            protected.add((x, y - 1, z))
+
+    # 1. Surface weathering (cracked / mossy / cobbled)
+    has_sandstone = any("sandstone" in b.short_name for b in grid.blocks.values())
+    has_deepslate = any("deepslate" in b.short_name for b in grid.blocks.values())
+    for pos, blk in list(grid.blocks.items()):
+        x, y, z = pos
+        sn = blk.short_name
+        if any(tok in sn for tok in _RUIN_PROTECTED_SUBSTRINGS) or pos in grid.block_entities:
+            continue
+        r = _h3(x, y, z, seed + 307)
+        if r >= amt * 1.45:
+            continue
+        sub_r = _h3(x, y, z, seed + 311)
+        new_name: Optional[str] = None
+        if sn == "stone_bricks":
+            new_name = "cracked_stone_bricks" if sub_r < 0.55 else ("mossy_stone_bricks" if sub_r < 0.85 else "cobblestone")
+        elif sn == "deepslate_bricks":
+            new_name = "cracked_deepslate_bricks" if sub_r < 0.65 else "cobbled_deepslate"
+        elif sn == "deepslate_tiles":
+            new_name = "cracked_deepslate_tiles" if sub_r < 0.70 else "cobbled_deepslate"
+        elif sn == "polished_deepslate":
+            new_name = "cobbled_deepslate"
+        elif sn == "polished_blackstone_bricks":
+            new_name = "cracked_polished_blackstone_bricks"
+        elif sn == "stone":
+            new_name = "cobblestone" if sub_r < 0.6 else "mossy_cobblestone"
+        elif sn == "cobblestone":
+            new_name = "mossy_cobblestone"
+        elif sn == "andesite":
+            new_name = "cobblestone" if sub_r < 0.5 else "mossy_cobblestone"
+        elif sn == "sandstone":
+            new_name = "cut_sandstone" if sub_r < 0.45 else ("smooth_sandstone" if sub_r < 0.8 else "chiseled_sandstone")
+        elif sn == "cut_sandstone":
+            new_name = "sandstone"
+        elif sn == "mud_bricks":
+            new_name = "mossy_cobblestone" if sub_r < 0.55 else "packed_mud"
+        if new_name is not None:
+            grid.blocks[pos] = _b(new_name)
+
+    # 2. Small edge/roof/upper-wall breaches (avoid Swiss-cheese holes in 1-thick mid walls!)
+    to_carve: List[Tuple[int, int, int]] = []
+    breach_tokens = ("_stairs", "_slab", "_bricks", "_tiles", "cobblestone", "deepslate", "stone", "sandstone", "planks", "mud_bricks")
+    upper_zone_y = max(paste_anchor_y + 4, y1 - max(6, int((y1 - paste_anchor_y) * 0.28)))
+    for (x, y, z), blk in grid.blocks.items():
+        if y < paste_anchor_y + 3 or (x, y, z) in protected:
+            continue
+        sn = blk.short_name
+        if not any(tok in sn for tok in breach_tokens):
+            continue
+        # Don't drop fragile attachments sitting on top
+        above = grid.blocks.get((x, y + 1, z))
+        if above is not None and any(tok in above.short_name for tok in _RUIN_PROTECTED_SUBSTRINGS):
+            continue
+        n_air = (x, y, z - 1) not in grid.blocks
+        s_air = (x, y, z + 1) not in grid.blocks
+        e_air = (x + 1, y, z) not in grid.blocks
+        w_air = (x - 1, y, z) not in grid.blocks
+        h_air = int(n_air) + int(s_air) + int(e_air) + int(w_air)
+        up_air = (x, y + 1, z) not in grid.blocks
+        # Only erode exposed roof/crenellation edges, projecting corners (>=3 air), or upper parapet rims.
+        is_opposite_wall = (n_air and s_air and not e_air and not w_air) or (e_air and w_air and not n_air and not s_air)
+        if not (up_air and h_air >= 1) and h_air < 3:
+            if y < upper_zone_y or is_opposite_wall or h_air < 2:
+                continue
+        if _h3(x, y, z, seed + 409) < amt * 0.36:
+            to_carve.append((x, y, z))
+    for x, y, z in to_carve:
+        grid.set(x, y, z, AIR)
+
+    # 3. Rare vines on exterior vertical walls (skip in arid sandstone builds; grow 1-2 block trails)
+    if not has_sandstone:
+        vine_dirs = ((1, 0, "east"), (-1, 0, "west"), (0, 1, "south"), (0, -1, "north"))
+        vine_adds: List[Tuple[int, int, int, Block]] = []
+        solid_wall_exclude = ("water", "lava", "vine", "cobweb", "_pane", "iron_bars", "_fence", "_wall", "_stairs", "_slab", "_door", "_trapdoor", "ladder", "leaves", "snow", "chest", "barrel", "_bed")
+        for (x, y, z), blk in grid.blocks.items():
+            if y < paste_anchor_y + 2:
+                continue
+            sn = blk.short_name
+            if any(tok in sn for tok in solid_wall_exclude):
+                continue
+            for dx, dz, face in vine_dirs:
+                vx, vz = x - dx, z - dz
+                if not (x0 <= vx <= x1 and z0 <= vz <= z1):
+                    continue
+                if (vx, y, vz) in grid.blocks or (vx, vz) in door_no_rubble:
+                    continue
+                if _h3(vx, y, vz, seed + 503) < amt * 0.08:
+                    vblk = _b(f"vine[{face}=true]")
+                    vine_adds.append((vx, y, vz, vblk))
+                    if y - 1 >= paste_anchor_y + 1 and (vx, y - 1, vz) not in grid.blocks:
+                        vine_adds.append((vx, y - 1, vz, vblk))
+        for x, y, z, vblk in vine_adds:
+            if (x, y, z) not in grid.blocks:
+                grid.set(x, y, z, vblk, "accent")
+
+    # 4. Cobwebs in upper interior ceiling corners
+    web_adds: List[Tuple[int, int, int]] = []
+    for y in range(paste_anchor_y + 3, y1):
+        for z in range(z0 + 1, z1):
+            for x in range(x0 + 1, x1):
+                if (x, y, z) in grid.blocks:
+                    continue
+                if (x, y + 1, z) not in grid.blocks:
+                    continue
+                ns = (x, y, z - 1) in grid.blocks
+                ss = (x, y, z + 1) in grid.blocks
+                es = (x + 1, y, z) in grid.blocks
+                ws = (x - 1, y, z) in grid.blocks
+                if (ns or ss) and (es or ws):
+                    if _h3(x, y, z, seed + 607) < amt * 0.30:
+                        web_adds.append((x, y, z))
+    for x, y, z in web_adds:
+        grid.set(x, y, z, _b("cobweb"), "accent")
+
+    # 5. Small rubble piles at wall base
+    if has_sandstone:
+        rubble_opts = ("sandstone_slab[type=bottom]", "sandstone")
+    elif has_deepslate:
+        rubble_opts = ("cobbled_deepslate_slab[type=bottom]", "cobbled_deepslate")
+    else:
+        rubble_opts = ("cobblestone_slab[type=bottom]", "mossy_cobblestone")
+    rubble_adds: List[Tuple[int, int, int, Block]] = []
+    ry = paste_anchor_y + 1 if paste_anchor_y >= y0 and any((x, paste_anchor_y, z) in grid.blocks for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)) else paste_anchor_y
+    if ry > y0:
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                if (x, ry, z) in grid.blocks or (x, z) in door_no_rubble:
+                    continue
+                below = grid.blocks.get((x, ry - 1, z))
+                if below is None or any(tok in below.short_name for tok in ("water", "lava", "_slab", "_stairs", "leaves", "grass", "fern", "snow", "vine")):
+                    continue
+                h_solid = sum(1 for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x + dx, ry, z + dz) in grid.blocks and grid.blocks[(x + dx, ry, z + dz)].short_name not in ("vine", "cobweb", "short_grass", "dead_bush"))
+                if 1 <= h_solid <= 2 and _h3(x, ry, z, seed + 709) < amt * 0.28:
+                    rubble_adds.append((x, ry, z, _pick(rubble_opts, x, ry, z, seed + 719)))
+    for x, y, z, rblk in rubble_adds:
+        grid.set(x, y, z, rblk, "accent")
+
+
 def build_structure(
     archetype: str,
     seed: int = 42,
     style: str = "default",
     variant: Optional[str] = None,
     fill_underwater: Optional[bool] = None,
+    biome: str = "default",
+    ruined: float = 0.0,
+    skirt: int = 0,
 ) -> Tuple[VoxelGrid, Dict[str, Any]]:
     key = str(archetype).strip().lower()
     if key not in _BUILDERS:
         raise ValueError(f"Unknown archetype '{archetype}'. Available: {', '.join(sorted(_BUILDERS))}")
+    biome_norm = str(biome or "default").strip().lower()
+    if biome_norm not in ("default", "desert", "taiga", "swamp", "snowy"):
+        raise ValueError(f"Unsupported biome '{biome}'. Choose from: default, desert, taiga, swamp, snowy")
+    ruined_val = max(0.0, min(0.45, float(ruined)))
+    skirt_val = max(0, int(skirt))
+
     grid, meta = _BUILDERS[key](int(seed), style, variant)
-    if meta.get("placement") == "water":
+    placement = str(meta.get("placement", "land"))
+    if placement == "water":
         do_fill = (key == "fishing_hut") if fill_underwater is None else bool(fill_underwater)
         if do_fill:
             wl = int(meta.get("waterline_y", 0))
@@ -3339,8 +3864,30 @@ def build_structure(
             filled = _fill_underwater_air(grid, wl, w=meta["size"][0], l=meta["size"][2], exterior_only=ext_only)
             meta["fill_underwater"] = True
             meta["underwater_water_filled"] = int(meta.get("underwater_water_filled", 0)) + filled
-            meta["block_count"] = len(grid.blocks)
+        paste_anchor_y = int(meta.get("waterline_y", 0))
+        applied_skirt = 0
+    else:
+        applied_skirt = _apply_foundation_skirt(grid, meta, skirt_val, int(seed))
+        paste_anchor_y = applied_skirt
+
+    if biome_norm != "default":
+        _apply_biome_skin(grid, biome_norm, int(seed), paste_anchor_y)
+    if ruined_val > 0.0:
+        _apply_ruined_weathering(grid, ruined_val, int(seed), paste_anchor_y)
+
     state_stats = v5.resolve_derived_block_states(grid)
+    _, _, _, mx, my, mz = grid.bounds()
+    meta["size"] = [mx + 1, my + 1, mz + 1]
+    meta["block_count"] = len(grid.blocks)
+    meta["block_entity_count"] = len(grid.block_entities)
+    meta["paste_anchor_y"] = paste_anchor_y
+    meta["placement"] = placement
+    meta["poi_tier"] = _POI_TIER_MAP.get(key, "micro")
+    meta["biome"] = biome_norm
+    meta["biome_tags"] = _biome_tags_for(key, placement, biome_norm)
+    meta["ruined"] = round(ruined_val, 4)
+    meta["skirt"] = applied_skirt
+    meta["loot_spots"] = _extract_loot_spots(grid, meta, paste_anchor_y)
     meta["derived_states"] = state_stats
     return grid, meta
 
@@ -3378,15 +3925,26 @@ def export_structure_cli(
     schem_version: int = 3,
     style: str = "default",
     variant: Optional[str] = None,
+    biome: str = "default",
+    ruined: float = 0.0,
+    skirt: int = 0,
+    export_nbt: bool = False,
 ) -> Dict[str, Any]:
     os.makedirs(out_dir, exist_ok=True)
-    grid, meta = build_structure(archetype, seed=seed, style=style, variant=variant)
+    grid, meta = build_structure(
+        archetype, seed=seed, style=style, variant=variant,
+        biome=biome, ruined=ruined, skirt=skirt,
+    )
     stem = _slug(archetype)
     schem_path = os.path.join(out_dir, f"{stem}.schem")
+    nbt_path: Optional[str] = None
     ov_path = os.path.join(out_dir, f"{stem}_overview.png")
     meta_path = os.path.join(out_dir, f"{stem}_meta.json")
 
     sa._export_schem_fast(grid, meta["name"], "Minecraft Architect Structure Catalog", schem_path, version=schem_version)
+    if export_nbt:
+        nbt_path = os.path.join(out_dir, f"{stem}.nbt")
+        mca.export_structure_nbt(grid, nbt_path, use_structure_void=True)
     _render_single_overview(grid, meta, ov_path)
 
     audit = audit_structure(grid, meta)
@@ -3400,6 +3958,7 @@ def export_structure_cli(
     meta_out = dict(meta)
     meta_out.update({
         "schem_path": schem_path,
+        "nbt_path": nbt_path,
         "schem_version": schem_version,
         "overview_png": ov_path,
         "room_vision_png": room_vision_png,
@@ -3419,6 +3978,140 @@ def export_structure_cli(
         json.dump(meta_out, f, indent=2, ensure_ascii=False)
     meta_out["meta_path"] = meta_path
     return meta_out
+
+
+def pack_structures(
+    out_dir: str,
+    count: int = 12,
+    seed: int = 42,
+    biome: str = "default",
+    ruined_ratio: float = 0.25,
+    skirt: int = 4,
+    export_nbt: bool = True,
+    schem_version: int = 3,
+) -> Dict[str, Any]:
+    """Generate a balanced pool of micro/medium/major structure assets with manifest and optional .nbt structure_void templates."""
+    total = max(1, int(count))
+    rr = max(0.0, min(1.0, float(ruined_ratio)))
+    rng = random.Random(int(seed))
+    assets_dir = os.path.join(out_dir, "assets")
+    os.makedirs(assets_dir, exist_ok=True)
+
+    micro_pool = [k for k, t in _POI_TIER_MAP.items() if t == "micro"]
+    medium_pool = [k for k, t in _POI_TIER_MAP.items() if t == "medium"]
+    major_pool = [k for k, t in _POI_TIER_MAP.items() if t == "major"]
+    rng.shuffle(micro_pool)
+    rng.shuffle(medium_pool)
+    rng.shuffle(major_pool)
+
+    n_major = max(1, round(total * 0.20)) if total >= 3 else 0
+    n_micro = max(1, round(total * 0.40)) if total >= 2 else total
+    n_medium = max(0, total - n_micro - n_major)
+
+    selected: List[str] = []
+    for i in range(n_micro):
+        selected.append(micro_pool[i % len(micro_pool)])
+    for i in range(n_medium):
+        selected.append(medium_pool[i % len(medium_pool)])
+    for i in range(n_major):
+        selected.append(major_pool[i % len(major_pool)])
+
+    n_ruined = int(round(total * rr))
+    ruined_indices = set(rng.sample(range(total), n_ruined)) if n_ruined > 0 else set()
+
+    tier_counts = {"micro": 0, "medium": 0, "major": 0}
+    manifest_assets: List[Dict[str, Any]] = []
+    all_pass = True
+
+    for idx, arch in enumerate(selected):
+        item_seed = int(seed) + idx * 101 + 17
+        ruined_val = round(rng.uniform(0.18, 0.34), 2) if idx in ruined_indices else 0.0
+        suffix = "_ruin" if ruined_val > 0.0 else ""
+        asset_id = f"{idx + 1:02d}_{_slug(arch)}{suffix}"
+        grid, meta = build_structure(
+            arch,
+            seed=item_seed,
+            biome=biome,
+            ruined=ruined_val,
+            skirt=skirt,
+            fill_underwater=True if ARCHETYPES[arch]["placement"] == "water" else None,
+        )
+        schem_rel = os.path.join("assets", f"{asset_id}.schem").replace("\\", "/")
+        schem_abs = os.path.join(assets_dir, f"{asset_id}.schem")
+        sa._export_schem_fast(grid, meta["name"], "Minecraft Architect Asset Pack", schem_abs, version=schem_version)
+
+        nbt_rel: Optional[str] = None
+        if export_nbt:
+            nbt_rel = os.path.join("assets", f"{asset_id}.nbt").replace("\\", "/")
+            nbt_abs = os.path.join(assets_dir, f"{asset_id}.nbt")
+            mca.export_structure_nbt(grid, nbt_abs, use_structure_void=True)
+
+        audit = audit_structure(grid, meta)
+        if audit["qa_status"] != "PASS":
+            all_pass = False
+
+        meta_rel = os.path.join("assets", f"{asset_id}_meta.json").replace("\\", "/")
+        meta_abs = os.path.join(assets_dir, f"{asset_id}_meta.json")
+        meta_out = dict(meta)
+        meta_out.update({
+            "id": asset_id,
+            "schem_file": schem_rel,
+            "nbt_file": nbt_rel,
+            "schem_version": schem_version,
+            "disconnected_panes_count": audit["disconnected_panes_count"],
+            "gapped_doors_count": audit["gapped_doors_count"],
+            "underwater_air_count": audit["underwater_air_count"],
+            "seabed_blocks": audit["seabed_blocks"],
+            "interior_vision_score": audit["interior_vision_score"],
+            "interior_grade": audit["interior_grade"],
+            "rooms_evaluated": audit["rooms_evaluated"],
+            "qa_status": audit["qa_status"],
+        })
+        with open(meta_abs, "w", encoding="utf-8") as f:
+            json.dump(meta_out, f, indent=2, ensure_ascii=False)
+
+        tier = str(meta["poi_tier"])
+        tier_counts[tier] = tier_counts.get(tier, 0) + 1
+        manifest_assets.append({
+            "id": asset_id,
+            "archetype": arch,
+            "poi_tier": tier,
+            "size": meta["size"],
+            "paste_anchor_y": meta["paste_anchor_y"],
+            "placement": meta["placement"],
+            "biome_tags": meta["biome_tags"],
+            "ruined": meta["ruined"],
+            "skirt": meta["skirt"],
+            "loot_spots_count": len(meta["loot_spots"]),
+            "schem_file": schem_rel,
+            "nbt_file": nbt_rel,
+            "meta_file": meta_rel,
+            "disconnected_panes_count": audit["disconnected_panes_count"],
+            "gapped_doors_count": audit["gapped_doors_count"],
+            "underwater_air_count": audit["underwater_air_count"],
+            "seabed_blocks": audit["seabed_blocks"],
+            "interior_vision_score": audit["interior_vision_score"],
+            "qa_status": audit["qa_status"],
+        })
+
+    manifest = {
+        "pack_name": os.path.basename(os.path.abspath(out_dir)) or "asset_pack",
+        "count": len(manifest_assets),
+        "seed": int(seed),
+        "biome": biome,
+        "ruined_ratio": rr,
+        "skirt": int(skirt),
+        "schem_version": schem_version,
+        "export_nbt": bool(export_nbt),
+        "tier_counts": tier_counts,
+        "all_pass": all_pass,
+        "assets": manifest_assets,
+    }
+    manifest_path = os.path.join(out_dir, "pack_manifest.json")
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
+    manifest["manifest_path"] = manifest_path
+    return manifest
 
 
 # ---------------------------------------------------------------------------

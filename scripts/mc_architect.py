@@ -4834,7 +4834,7 @@ def export_schem(grid: VoxelGrid, name: str, author: str, out_path: str, version
     with open(out_path, "wb") as f: f.write(nbt.to_gzip_bytes())
 
 
-def export_structure_nbt(grid: VoxelGrid, out_path: str) -> None:
+def export_structure_nbt(grid: VoxelGrid, out_path: str, use_structure_void: bool = False) -> None:
     norm, _ = grid.normalized()
     _, _, _, mx, my, mz = norm.bounds()
     w, h, l = mx + 1, my + 1, mz + 1
@@ -4843,6 +4843,79 @@ def export_structure_nbt(grid: VoxelGrid, out_path: str) -> None:
     nbt = NBTWriter()
     nbt.start_compound(""); nbt.write_int("DataVersion", 3953)
     nbt.start_list("size", TAG_INT, 3); nbt.write_int(None, w); nbt.write_int(None, h); nbt.write_int(None, l)
+    if use_structure_void:
+        from collections import deque
+        sv_blk = Block("minecraft:structure_void")
+        if sv_blk not in pm:
+            pm[sv_blk] = len(pal)
+            pal.append(sv_blk)
+        air_names = ("air", "cave_air", "void_air")
+
+        def _is_empty(px: int, py: int, pz: int) -> bool:
+            b = norm.blocks.get((px, py, pz))
+            return b is None or b.short_name in air_names
+
+        exterior_air = set()
+        q = deque()
+        for y in range(h):
+            for z in range(l):
+                for x in range(w):
+                    if x in (0, w - 1) or y in (0, h - 1) or z in (0, l - 1):
+                        if _is_empty(x, y, z):
+                            pos = (x, y, z)
+                            if pos not in exterior_air:
+                                exterior_air.add(pos)
+                                q.append(pos)
+        while q:
+            cx, cy, cz = q.popleft()
+            for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                nx, ny, nz = cx + dx, cy + dy, cz + dz
+                if 0 <= nx < w and 0 <= ny < h and 0 <= nz < l:
+                    npos = (nx, ny, nz)
+                    if npos not in exterior_air and _is_empty(nx, ny, nz):
+                        exterior_air.add(npos)
+                        q.append(npos)
+
+        nbt.start_list("palette", TAG_COMPOUND, len(pal))
+        for blk in pal:
+            nbt.write_string("Name", blk.name)
+            if blk.props:
+                nbt.start_compound("Properties")
+                for k, val in blk.props: nbt.write_string(k, val)
+                nbt.end_compound()
+            nbt.end_compound()
+
+        sv_idx = pm[sv_blk]
+        air_idx = pm[AIR]
+        nbt.start_list("blocks", TAG_COMPOUND, w * h * l)
+        for y in range(h):
+            for z in range(l):
+                for x in range(w):
+                    pos = (x, y, z)
+                    blk = norm.blocks.get(pos)
+                    if blk is not None and blk.short_name not in air_names:
+                        state = pm[blk]
+                        be = be_map.get(pos)
+                    elif pos in exterior_air:
+                        state = sv_idx
+                        be = None
+                    else:
+                        state = air_idx
+                        be = None
+                    nbt.start_list("pos", TAG_INT, 3); nbt.write_int(None, x); nbt.write_int(None, y); nbt.write_int(None, z)
+                    nbt.write_int("state", state)
+                    if be:
+                        nbt.start_compound("nbt")
+                        nbt.write_string("id", be.get("id", ""))
+                        for dk, dv in (be.get("data") or {}).items():
+                            if dk != "id":
+                                nbt.write_any(str(dk), dv)
+                        nbt.end_compound()
+                    nbt.end_compound()
+        nbt.start_list("entities", TAG_COMPOUND, 0); nbt.end_compound()
+        with open(out_path, "wb") as f: f.write(nbt.to_gzip_bytes())
+        return
+
     nbt.start_list("palette", TAG_COMPOUND, len(pal))
     for blk in pal:
         nbt.write_string("Name", blk.name)
@@ -5386,6 +5459,10 @@ def main() -> None:
         ap.add_argument("--seed", type=int, default=42)
         ap.add_argument("--style", default="default")
         ap.add_argument("--variant", default=None)
+        ap.add_argument("--biome", default="default", choices=["default", "desert", "taiga", "swamp", "snowy"])
+        ap.add_argument("--ruined", type=float, default=0.0, help="Weathering/ruin intensity (0.0..0.45)")
+        ap.add_argument("--skirt", type=int, default=0, help="Foundation skirt depth below ground for land structures")
+        ap.add_argument("--nbt", action="store_true", help="Also export .nbt structure template with minecraft:structure_void")
         ap.add_argument("--schem-version", type=int, default=3, choices=[2, 3])
         sa_args = ap.parse_args(_sys.argv[2:])
         if sa_args.archetype.lower() == "list":
@@ -5394,6 +5471,27 @@ def main() -> None:
         res = scat.export_structure_cli(
             sa_args.archetype, sa_args.out, seed=sa_args.seed,
             schem_version=sa_args.schem_version, style=sa_args.style, variant=sa_args.variant,
+            biome=sa_args.biome, ruined=sa_args.ruined, skirt=sa_args.skirt, export_nbt=sa_args.nbt,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return
+
+    if len(_sys.argv) >= 2 and _sys.argv[1] == "pack":
+        import structure_catalog as scat
+        ap = argparse.ArgumentParser(prog="mc_architect.py pack")
+        ap.add_argument("-o", "--out", "--out-dir", dest="out", default="pack_out", help="Output directory")
+        ap.add_argument("--count", type=int, default=12)
+        ap.add_argument("--seed", type=int, default=42)
+        ap.add_argument("--biome", default="default", choices=["default", "desert", "taiga", "swamp", "snowy"])
+        ap.add_argument("--ruined-ratio", type=float, default=0.25)
+        ap.add_argument("--skirt", type=int, default=4)
+        ap.add_argument("--nbt", action="store_true", help="Also export .nbt templates with minecraft:structure_void")
+        ap.add_argument("--schem-version", type=int, default=3, choices=[2, 3])
+        pk_args = ap.parse_args(_sys.argv[2:])
+        res = scat.pack_structures(
+            pk_args.out, count=pk_args.count, seed=pk_args.seed,
+            biome=pk_args.biome, ruined_ratio=pk_args.ruined_ratio,
+            skirt=pk_args.skirt, export_nbt=pk_args.nbt, schem_version=pk_args.schem_version,
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return
