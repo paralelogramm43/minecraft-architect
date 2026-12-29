@@ -24,6 +24,7 @@ import inspect
 import json
 import math
 import os
+import random
 import sys
 import time
 from collections import Counter, deque
@@ -443,6 +444,13 @@ LANDMARK_ROOFS: List[str] = ["steep_gothic", "elven", "curved_ridge"]
 
 EXTRA_COLORS: Dict[str, Tuple[int, int, int]] = {
     "water": (52, 112, 198),
+    "snow": (244, 248, 252),
+    "snow_block": (238, 244, 250),
+    "powder_snow": (234, 240, 248),
+    "ice": (156, 198, 238),
+    "packed_ice": (138, 180, 230),
+    "blue_ice": (116, 166, 234),
+    "spruce_leaves": (52, 82, 62),
     "sand": (218, 206, 154),
     "stone": (126, 126, 128),
     "deepslate": (68, 68, 76),
@@ -730,6 +738,7 @@ def _build_compound_blueprint(
     story_count: Optional[int] = None,
     attach_garden_bed: bool = False,
     archetype: Optional[str] = None,
+    is_snowy: bool = False,
 ) -> Tuple[Dict[str, Any], Tuple[int, int]]:
     """
     Create a strictly orthogonal compound blueprint facing SOUTH (+Z).
@@ -756,21 +765,44 @@ def _build_compound_blueprint(
     is_landmark = scale in ("landmark", "grand", "monument") or arch_l in ("castle_keep", "cathedral")
     is_small = scale == "small" and not is_grand
 
+    rng_z = random.Random(int(seed) + 7919)
+    # Zeeno silhouette variety: mix 1-story cozy cottages, asymmetric 2-story houses, & tall 2.5-story merchant townhouses
     if story_count is None:
         if arch_l in ("castle_keep", "guildhall"):
             story_count = 3
         elif is_grand or is_landmark:
             story_count = 2
+        elif is_small:
+            story_count = 1
+        elif role_l in ("merchant", "library", "town_hall", "guildhall", "tavern", "alchemist", "wizard"):
+            story_count = 2
         else:
-            story_count = 1 if is_small else 2
+            story_count = 1 if rng_z.random() < 0.35 else 2
 
-    # Base hall dimensions
+    # Base hall dimensions & per-story height variation (never uniform hh=5 boxes!)
     if is_landmark:
-        hw, hh, hd = 13, 6, 11
+        hw, hh, hd = 13, rng_z.choice([5, 6]), 11
+        uh = rng_z.choice([4, 5])
     elif is_small:
-        hw, hh, hd = 8, 5, 7
+        hw, hh, hd = rng_z.choice([8, 9]), rng_z.choice([5, 6]), rng_z.choice([7, 8])
+        uh = 4
     else:
-        hw, hh, hd = 10, 5, 8
+        silhouette_pick = rng_z.choice(["classic", "tall_narrow", "wide_low"])
+        if silhouette_pick == "tall_narrow" and story_count >= 2:
+            hw, hh, hd = rng_z.choice([8, 9]), 5, rng_z.choice([7, 8])
+            uh = 5
+        elif silhouette_pick == "wide_low":
+            hw, hh, hd = rng_z.choice([10, 11]), 5, rng_z.choice([8, 9])
+            uh = 4
+        else:
+            hw, hh, hd = 10, rng_z.choice([5, 6]), 8
+            uh = rng_z.choice([4, 5])
+    wing_h = max(4, hh + rng_z.choice([-1, 0, 1])) if not is_landmark else hh
+
+    # Deterministic Zeeno roof trim, soffit, ridge & dormer style variety (uncorrelated with idx * 97!)
+    soffit_style = rng_z.choice(["stairs", "fence_gates", "trapdoors"])
+    ridge_style = rng_z.choice(["simple", "shelf_cap", "gothic_hook"])
+    dormer_style = rng_z.choice(["mini_subtle", "trim_contrast", "shallow_slab", "wide_2"])
 
     # Ensure every volume uses non-zero safe origins; will normalize after compile
     ox, oy, oz = 10, 0, 10
@@ -786,7 +818,7 @@ def _build_compound_blueprint(
             "y_offset": y_off,
             "height": height,
             "spacing": spacing,
-            "flowerbox": flower,
+            "flowerbox": False if is_snowy else flower,
             "shutters": True,
         }
 
@@ -798,7 +830,7 @@ def _build_compound_blueprint(
             "y_offset": y_off,
             "width": w,
             "height": h,
-            "flowerbox": flower,
+            "flowerbox": False if is_snowy else flower,
             "shutters": True,
         }
 
@@ -812,8 +844,16 @@ def _build_compound_blueprint(
     ) else "living_room"
     u_role = "library" if is_landmark else ("enchanting_study" if role_l in ("alchemist", "wizard") else "bedroom")
 
-    main_roof = {"type": roof_type if story_count == 1 else "none", "axis": "x", "overhang": 1, "trim": True, "ridge_detail": "alternating"}
-    upper_roof = {"type": roof_type, "axis": "x", "overhang": 2 if is_landmark else 1, "trim": True, "ridge_detail": "alternating"}
+    main_roof = {
+        "type": roof_type if story_count == 1 else "none",
+        "axis": "x", "overhang": 1, "trim": True,
+        "ridge_detail": "alternating", "soffit_style": soffit_style, "ridge_style": ridge_style,
+    }
+    upper_roof = {
+        "type": roof_type,
+        "axis": "x", "overhang": 2 if is_landmark else 1, "trim": True,
+        "ridge_detail": "alternating", "soffit_style": soffit_style, "ridge_style": ridge_style,
+    }
 
     # Clean medieval facade hygiene: NO beam buttons, NO overhanging jetties with floating columns,
     # restrained timber bracing on large hero/grand builds only!
@@ -829,7 +869,7 @@ def _build_compound_blueprint(
             "foundation_height": 2, "external_frame": False, "beam_buttons": False,
             "beam_ceiling": True, "bay_spacing": 5, "roof": {"type": "none"},
             "openings": [
-                {"kind": "double_door", "wall": "south", "offset": 0, "y_offset": 1},
+                {"kind": "archway", "wall": "south", "offset": 0, "y_offset": 1, "width": 2, "height": 3},
                 _arched_win("west", offset=0, w=2, h=3, y_off=2),
                 _arched_win("east", offset=0, w=2, h=3, y_off=2),
                 _arched_win("north", offset=0, w=2, h=3, y_off=2),
@@ -1392,21 +1432,79 @@ def _build_compound_blueprint(
         details.append({"kind": "spiral_stairs", "volume_id": "attached_tower", "height": max(6, th - 6)})
         door_local = (ox + hw // 2 + (-1 if hw >= 10 else 0), oz + 1 + hd)
 
-    # Signature medieval/fantasy details for standard compound houses
+    # Signature medieval/fantasy Zeeno details for standard compound houses
+    accent_picked = "none"
     if not arch_l:
+        # Step upper volume height asymmetrically so neighboring roofs break into distinct silhouettes!
+        for vv in volumes:
+            if vv.get("id") == "main_upper" and vv["origin"][1] == oy + hh:
+                vv["size"][1] = uh
+            elif vv.get("id") in ("l_wing", "t_stem", "u_west", "u_east", "trap_mid"):
+                vv["size"][1] = wing_h
+                if "roof" in vv and vv["roof"].get("type") not in ("none", "flat_parapet"):
+                    vv["roof"]["soffit_style"] = soffit_style
+                    vv["roof"]["ridge_style"] = ridge_style
+
+        top_vol_id = "main_upper" if story_count >= 2 else "main_ground"
+        top_vol = next((vv for vv in volumes if vv.get("id") == top_vol_id), volumes[0])
+        top_roof_t = str((top_vol.get("roof") or {}).get("type", "none")).lower()
+
         # Balcony NEVER hangs directly over front door AND NEVER shares wall/XZ with chimney!
         if story_count >= 2 and shape in ("L_shape", "U_courtyard", "twin_annex", "tower_wing"):
-            bal_wall = "west"
-            details.append({"kind": "balcony", "volume_id": "main_upper", "wall": bal_wall, "style": "lush", "width": 5, "depth": 2, "y_offset": 0})
-        details.append({"kind": "sculpted_chimney", "volume_id": "main_ground", "wall": "north", "offset": 1, "height": hh * story_count + 8, "smoke": True})
+            details.append({"kind": "balcony", "volume_id": "main_upper", "wall": "west", "style": "lush" if not is_snowy else "formal", "width": 5, "depth": 2, "y_offset": 0})
+
+        # Varied Zeeno Dormers on pitched roofs (never repeats same style across neighbors)
+        if top_roof_t in ("gable", "steep_gothic", "barn", "hip", "curved_ridge", "elven"):
+            dormer_wall = "south" if rng_z.random() < 0.7 else "north"
+            details.append({"kind": "dormer", "volume_id": top_vol_id, "wall": dormer_wall, "dormer_style": dormer_style})
+
+        # Varied Zeeno Chimneys (1x1 / 2x2, capped / open, campfire / pot)
+        ch_fp = "2x2" if (abs(seed // 7) % 2 == 0 and not is_small) else "1x1"
+        ch_cap = (abs(seed // 13) % 2 == 0)
+        ch_flue = "campfire" if (abs(seed // 17) % 3 != 0) else "pot"
+        ch_h = hh + (uh if story_count >= 2 else 0) + 7
+        if ch_fp == "2x2" or ch_flue == "pot":
+            mg = volumes[0]
+            mgx, mgy, mgz = mg["origin"]
+            mgw, _, _ = mg["size"]
+            ch_off = rng_z.choice([-1, 1]) if mgw >= 9 else 0
+            details.append({
+                "kind": "chimney", "volume_id": "main_ground", "wall": "north",
+                "pos": [mgx + mgw // 2 + ch_off, mgy, mgz - (2 if ch_fp == "2x2" else 1)],
+                "height": ch_h, "footprint": ch_fp, "capped": ch_cap, "flue": ch_flue, "smoke": (ch_flue == "campfire"),
+            })
+        else:
+            details.append({"kind": "sculpted_chimney", "volume_id": "main_ground", "wall": "north", "offset": 1, "height": ch_h + 1, "smoke": True})
+
+        # Deterministic unique architectural accent per building
+        accent_pool = ["bay_window", "porch", "awning", "side_staircase"]
+        if not is_snowy and not is_small:
+            accent_pool.append("conservatory")
+        if attach_garden_bed and not is_snowy:
+            accent_pool.append("garden_bed")
+        accent_picked = accent_pool[abs(seed // 19 + len(b_id)) % len(accent_pool)]
+        free_side = "east" if shape != "tower_wing" else "west"
         if role_l in ("bakery", "tavern", "market", "shop"):
             details.append({"kind": "awning", "volume_id": "main_ground", "wall": "south", "width": min(6, hw - 2), "depth": 2, "y_offset": 4})
-        if is_landmark:
-            details.append({"kind": "roof_moss"})
-        elif seed % 3 == 0:
-            details.append({"kind": "vines_drape", "volume_id": "main_ground"})
-        if attach_garden_bed:
-            details.append({"kind": "garden_bed", "volume_id": "main_ground", "wall": "east" if shape != "tower_wing" else "west"})
+            accent_picked = "awning"
+        elif accent_picked == "bay_window" and shape not in ("L_shape", "U_courtyard"):
+            details.append({"kind": "bay_window", "volume_id": "main_ground", "wall": free_side, "y_offset": 1, "width": 5, "height": 3})
+        elif accent_picked == "conservatory" and shape in ("L_shape", "stepped_trapezoid") and not is_snowy:
+            details.append({"kind": "conservatory", "volume_id": "main_ground", "wall": "west", "offset": 0, "width": 5, "depth": 3, "height": 4})
+        elif accent_picked == "porch" and door_kind == "door":
+            details.append({"kind": "porch", "volume_id": door_wall_vol_id, "wall": "south", "width": 5, "depth": 3})
+        elif accent_picked == "side_staircase" and story_count >= 2:
+            details.append({"kind": "side_staircase", "volume_id": "main_ground", "wall": "north", "offset": -2, "direction": 1, "height": hh})
+        if attach_garden_bed and not is_snowy:
+            details.append({"kind": "garden_bed", "volume_id": "main_ground", "wall": "east" if shape not in ("tower_wing", "twin_annex") else "west"})
+
+        if not is_snowy:
+            if is_landmark:
+                details.append({"kind": "roof_moss"})
+            elif seed % 3 == 0:
+                details.append({"kind": "vines_drape", "volume_id": "main_ground"})
+    elif is_snowy:
+        details = [d for d in details if d.get("kind") not in ("roof_moss", "vines_drape")]
 
     # Final safety guard: ensure chimney/fireplace/sculpted_chimney and balcony/porch/bay_window
     # are ALWAYS on strictly different walls across the building blueprint.
@@ -1425,7 +1523,8 @@ def _build_compound_blueprint(
                 for cand_w in ("north", "east", "west", "south"):
                     if cand_w not in _bal_walls and cand_w not in _door_walls:
                         dt["wall"] = cand_w
-                        dt["offset"] = 0
+                        if "offset" in dt:
+                            dt["offset"] = 0
                         break
 
     bp = {
@@ -1442,6 +1541,15 @@ def _build_compound_blueprint(
         "_archetype": arch_l or None,
         "_arch_passages": arch_passages,
         "_courtyard_props": extra_courtyard_props,
+        "_design_meta": {
+            "story_count": story_count,
+            "hh": hh,
+            "uh": uh,
+            "dormer_style": dormer_style,
+            "soffit_style": soffit_style,
+            "ridge_style": ridge_style,
+            "accent_kind": accent_picked,
+        },
     }
     return bp, door_local
 
@@ -2983,13 +3091,28 @@ def _astar_road(
 # 5. Main Site Compiler Pipeline
 # ---------------------------------------------------------------------------
 
-def _pick_ground_block(x: int, y: int, z: int, seed: int, is_slope: bool = False) -> Block:
+def _pick_ground_block(x: int, y: int, z: int, seed: int, is_slope: bool = False, is_snowy: bool = False) -> Block:
     """Spatially coherent FBM ground patches (~3-6 blocks wide) instead of white-noise speckles."""
     # Higher-frequency FBM gives crisp organic clusters of 3-6 blocks
     p1 = _fbm(x * 2.15, z * 2.15, seed + 17)
     p2 = _fbm(x * 2.0 + 37.3, z * 2.0 - 21.7, seed + 79)
     n_micro = _smooth_noise(x, z, 3.5, seed + 137)
     blend = 0.65 * p1 + 0.35 * n_micro
+
+    if is_snowy:
+        if is_slope:
+            if blend > 0.64:
+                return Block.parse("snow_block")
+            if p2 > 0.58:
+                return Block.parse("packed_ice" if blend > 0.52 else "cobbled_deepslate")
+            if blend > 0.40:
+                return Block.parse("andesite")
+            return Block.parse("tuff" if blend > 0.25 else "stone")
+        if blend > 0.42:
+            return Block.parse("snow_block")
+        if p2 > 0.72:
+            return Block.parse("coarse_dirt")
+        return Block.parse("grass_block")
 
     if is_slope:
         if blend > 0.66:
@@ -4011,13 +4134,15 @@ def _ensure_building_access(
                     if blocks.get((sx, sy, sz)) is None or blocks.get((sx, sy, sz)).short_name in ("air", "cave_air"):
                         b_raw_grid.set(sx, sy, sz, st_fill, "frame_roof")
                     for hy in (1, 2, 3):
-                        if not _passable(sx, sy + hy, sz):
+                        if not _passable(sx, sy + hy, sz) and not (blocks.get((sx, sy + hy, sz)) and blocks[(sx, sy + hy, sz)].short_name.endswith("_door")):
                             b_raw_grid.set(sx, sy + hy, sz, AIR)
                 # Ensure landing cell directly forward of top stair is clear & floored
                 lx_e, lz_e = tx + fdx, tz + fdz
                 if _is_support(lx_e, oyu, lz_e):
                     for hy in (1, 2):
-                        b_raw_grid.set(lx_e, oyu + hy, lz_e, AIR)
+                        cur_e = blocks.get((lx_e, oyu + hy, lz_e))
+                        if cur_e is None or not cur_e.short_name.endswith("_door"):
+                            b_raw_grid.set(lx_e, oyu + hy, lz_e, AIR)
                 repaired = True
                 break
 
@@ -4064,14 +4189,20 @@ def _ensure_building_access(
                         st_fill = _blk(stair_spec).with_props(facing=facing, half="bottom")
                         for step in range(rise):
                             sx, sy, sz = sx0 + step * fdx, oyl + 1 + step, sz0 + step * fdz
-                            b_raw_grid.set(sx, sy, sz, st_fill, "frame_roof")
+                            cur_st = blocks.get((sx, sy, sz))
+                            if cur_st is None or not cur_st.short_name.endswith("_door"):
+                                b_raw_grid.set(sx, sy, sz, st_fill, "frame_roof")
                             for hy in (1, 2, 3):
-                                b_raw_grid.set(sx, sy + hy, sz, AIR)
+                                cur_hy = blocks.get((sx, sy + hy, sz))
+                                if cur_hy is None or not cur_hy.short_name.endswith("_door"):
+                                    b_raw_grid.set(sx, sy + hy, sz, AIR)
                         # Solid landing support & headroom at upper floor
                         if not _is_support(ex, oyu, ez):
                             b_raw_grid.set(ex, oyu, ez, _blk(pal.get("floor", "spruce_planks")), "frame_roof")
                         for hy in (1, 2):
-                            b_raw_grid.set(ex, oyu + hy, ez, AIR)
+                            cur_le = blocks.get((ex, oyu + hy, ez))
+                            if cur_le is None or not cur_le.short_name.endswith("_door"):
+                                b_raw_grid.set(ex, oyu + hy, ez, AIR)
                         placed_st = True
                         break
                     if placed_st:
@@ -4414,6 +4545,8 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
     water_mode: bool = bool(plan.get("water_mode", is_venice or is_fishing))
     is_city: bool = (preset_name == "medieval_city" or max(W, L) >= 200) and not water_mode
     density: str = plan.get("density", "city" if is_city else "town")
+    biome: str = str(site_spec.get("biome", "default")).strip().lower()
+    is_snowy: bool = biome in ("snowy", "winter", "frost", "frozen_river", "snowy_taiga")
     edge_blend_flat: bool = bool(site_spec.get("edge_blend_flat", (max(W, L) >= 160) and not water_mode))
     water_mask: Set[Tuple[int, int]] = set(plan["water_mask"])
     quay_mask: Set[Tuple[int, int]] = set(plan.get("quay_mask", set()))
@@ -4665,6 +4798,7 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
             story_count=p_spec.get("story_count"),
             attach_garden_bed=use_garden_bed,
             archetype=archetype,
+            is_snowy=is_snowy,
         )
         if use_garden_bed:
             garden_beds_attached += 1
@@ -4681,7 +4815,7 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
         compiler = ArchitectCompiler(bp)
         b_raw_grid = compiler.compile()
 
-        # Carve guaranteed clean interior arch doorways inside grand archetypes (e.g. keep bastion towers!)
+        # Carve guaranteed clean interior arch doorways inside grand archetypes (never erase *_door!)
         for psg in bp.get("_arch_passages", []):
             p0x, p0y, p0z = psg["p0"]
             p1x, p1y, p1z = psg["p1"]
@@ -4694,7 +4828,8 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                 for ox_p in (0, 1):
                     for oz_p in (0, 1):
                         for dy_p in range(ch_p):
-                            b_raw_grid.set(cx_p + ox_p, p0y + dy_p, cz_p + oz_p, AIR)
+                            if not b_raw_grid.get(cx_p + ox_p, p0y + dy_p, cz_p + oz_p).short_name.endswith("_door"):
+                                b_raw_grid.set(cx_p + ox_p, p0y + dy_p, cz_p + oz_p, AIR)
         for cp in bp.get("_courtyard_props", []):
             cpx, cpy, cpz = cp["pos"]
             b_raw_grid.set(cpx, cpy, cpz, _blk(cp["block"]), "accent")
@@ -4738,13 +4873,24 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                 "lz1": max(c[1] for c in rot_c),
             })
 
-        # Ground-floor structural footprint (for AABB collision & road avoidance)
+        # Ground-floor structural footprint (REAL ground, plinth apron, exterior pillars & door columns so roads never clip walls!)
+        _fp_ignore = (
+            "air", "cave_air", "void_air", "water", "poppy", "dandelion", "cornflower", "azure_bluet",
+            "short_grass", "tall_grass", "fern", "carpet", "button", "lantern", "torch", "sign",
+            "flower_pot", "candle", "snow", "vine", "cobweb", "sapling", "banner",
+        )
         local_ground_cells: Set[Tuple[int, int]] = set()
         for (x, y, z), blk in b_grid.blocks.items():
-            if y <= 2 and blk.short_name not in NON_SOLID_SUPPORT:
+            sn = blk.short_name
+            if y <= 3 and (sn.endswith("_door") or not any(tok in sn for tok in _fp_ignore)):
                 local_ground_cells.add((x, z))
         if not local_ground_cells:
             local_ground_cells = {(x, z) for x in range(bw) for z in range(bl)}
+        double_door_count = sum(
+            1 for vol in bp.get("volumes", [])
+            for op in vol.get("openings", [])
+            if op.get("kind") == "double_door"
+        )
         gxs = [c[0] for c in local_ground_cells]
         gzs = [c[1] for c in local_ground_cells]
         gx0_l, gx1_l, gz0_l, gz1_l = min(gxs), max(gxs), min(gzs), max(gzs)
@@ -4857,6 +5003,8 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
             "door_pos": [door_wx, pad_y + 1, door_wz],
             "door_connected": False,
             "on_stilts": is_stilt_plot,
+            "double_door_count": double_door_count,
+            "design_meta": bp.get("_design_meta", {}),
             "volumes_world": [
                 {
                     "id": vm["id"],
@@ -4959,7 +5107,9 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
     terrace_top_b = _blk("mossy_stone_bricks")
     g_blocks = grid.blocks
     g_roles = grid.roles
-    b_grass = _blk("grass_block")
+    b_grass = _blk("snow_block" if is_snowy else "grass_block")
+    b_ice = _blk("ice")
+    b_packed_ice = _blk("packed_ice")
 
     for x in range(W):
         hx_col = heightmap[x]
@@ -5047,9 +5197,12 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                 surf_blk = terrace_top_a if _h2(x, z, seed + 7) > 0.40 else terrace_top_b
             elif is_natural_cliff:
                 lip_n = float(fbm_arr[x, z])
-                surf_blk = b_moss if lip_n > 0.52 else (b_andesite if lip_n > 0.36 else b_stone)
+                if is_snowy:
+                    surf_blk = _blk("snow_block") if lip_n > 0.48 else (b_andesite if lip_n > 0.30 else b_stone)
+                else:
+                    surf_blk = b_moss if lip_n > 0.52 else (b_andesite if lip_n > 0.36 else b_stone)
             else:
-                surf_blk = _pick_ground_block(x, gy, z, seed, is_slope=(max_drop >= 1))
+                surf_blk = _pick_ground_block(x, gy, z, seed, is_slope=(max_drop >= 1), is_snowy=is_snowy)
             g_blocks[(x, gy, z)] = surf_blk
 
             # Crisp masonry parapet ONLY on urban terraced walls (landmark / plaza)
@@ -5088,10 +5241,18 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                     elif water_level - gy >= 2 and hw_v > 0.72:
                         g_blocks[(x, gy + 1, z)] = b_seagrass
                 else:
-                    if water_level - gy >= 2 and _h2(x, z, seed + 71) > 0.80:
+                    if water_level - gy >= 2 and not is_snowy and _h2(x, z, seed + 71) > 0.80:
                         g_blocks[(x, gy + 1, z)] = b_seagrass
-                    if _h2(x, z, seed + 73) > 0.94 and (x, z) not in bridge_mask:
+                    if not is_snowy and _h2(x, z, seed + 73) > 0.94 and (x, z) not in bridge_mask:
                         g_blocks[(x, water_level + 1, z)] = b_lily
+                    if is_snowy and (x, z) not in bridge_mask:
+                        edge_near = any(
+                            not (0 <= x + dxi < W and 0 <= z + dzi < L) or (x + dxi, z + dzi) not in water_mask
+                            for dxi, dzi in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2))
+                        )
+                        ice_n = float(fbm_arr[x, z])
+                        if edge_near or ice_n > 0.64:
+                            g_blocks[(x, water_level, z)] = b_packed_ice if (edge_near and ice_n > 0.54) or ice_n > 0.78 else b_ice
                     if (x, z) not in bridge_mask and not any(
                         (x + dx_b, z + dz_b) in bridge_mask for dx_b in range(-1, 2) for dz_b in range(-1, 2)
                     ):
@@ -5111,6 +5272,18 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                                 g_blocks[(x, water_level, z)] = b_w_glass
                             else:
                                 g_blocks[(x, water_level + 1, z)] = b_w_pane
+
+    # Also freeze shoreline water strip on snowy water cities (venice / fishing harbors)
+    if water_mask and water_mode and is_snowy:
+        for (wx_i, wz_i) in water_mask:
+            if (wx_i, wz_i) in bridge_mask or (wx_i, wz_i) in pier_mask:
+                continue
+            edge_near = any(
+                (wx_i + dxi, wz_i + dzi) not in water_mask
+                for dxi, dzi in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2))
+            )
+            if edge_near:
+                grid.set(wx_i, water_level, wz_i, b_packed_ice if float(fbm_arr[wx_i, wz_i]) > 0.56 else b_ice, "water")
 
     # ------------------------------------------------------------------
     # Paste Compiled Buildings + Grounded Stone Foundation Skirting
@@ -5220,17 +5393,38 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
         hub_goals = {plaza_center}
 
     # Strip building footprints & walls from roads BEFORE connectivity BFS so paths never route "through" a landmark!
-    blocked_roads = building_footprints | wall_mask
-    big_roads -= blocked_roads
-    small_roads -= blocked_roads
-    all_roads_center -= blocked_roads
-    hub_goals -= blocked_roads
+    # Keep a +-1 routing buffer around every building EXCEPT the front door approach corridor so roads never scrape walls/pillars.
+    door_approach_cells: Set[Tuple[int, int]] = set()
+    for b in placed_buildings:
+        dx_a, _, dz_a = b["door_pos"]
+        fvx_a, fvz_a = FACING_VEC[b["facing"]]
+        pxv_a, pzv_a = -fvz_a, fvx_a
+        for step_a in (0, 1, 2, 3):
+            for u_a in (-1, 0, 1):
+                cx_a, cz_a = dx_a + fvx_a * step_a + pxv_a * u_a, dz_a + fvz_a * step_a + pzv_a * u_a
+                if 0 <= cx_a < W and 0 <= cz_a < L and (cx_a, cz_a) not in building_footprints:
+                    door_approach_cells.add((cx_a, cz_a))
+    building_buffer_1: Set[Tuple[int, int]] = {
+        (fx + ox_b, fz + oz_b)
+        for (fx, fz) in building_footprints
+        for ox_b in (-1, 0, 1) for oz_b in (-1, 0, 1)
+        if 0 <= fx + ox_b < W and 0 <= fz + oz_b < L
+    } - building_footprints - door_approach_cells
+
+    strict_blocked_roads = building_footprints | wall_mask
+    blocked_roads = strict_blocked_roads | building_buffer_1
+    big_roads -= strict_blocked_roads
+    small_roads -= strict_blocked_roads
+    all_roads_center -= strict_blocked_roads
+    hub_goals -= strict_blocked_roads
 
     rw_cost = 250.0 if water_mode else 14.0
     nav_bridges = (bridge_mask | pier_mask) if is_fishing else bridge_mask
     # 1. Connect gates & bridges -> plaza with big_road
     for anchor in gate_anchors + bridge_anchors:
         path = _astar_road(anchor, hub_goals, W, L, blocked_roads, heightmap, all_roads_center, water_mask, nav_bridges, seed, water_cost=rw_cost)
+        if not path:
+            path = _astar_road(anchor, hub_goals, W, L, strict_blocked_roads, heightmap, all_roads_center, water_mask, nav_bridges, seed, water_cost=rw_cost)
         for pt in path:
             big_roads.add(pt)
             all_roads_center.add(pt)
@@ -5266,6 +5460,8 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
         dx, _, dz = b["door_pos"]
         is_lm = b["elevation_tier"] >= 2
         path = _astar_road((dx, dz), hub_connected, W, L, blocked_roads, heightmap, all_roads_center, water_mask, nav_bridges, seed + len(b["id"]), water_cost=rw_cost)
+        if not path:
+            path = _astar_road((dx, dz), hub_connected, W, L, strict_blocked_roads, heightmap, all_roads_center, water_mask, nav_bridges, seed + len(b["id"]), water_cost=rw_cost)
         if path:
             target_set = big_roads if is_lm else small_roads
             for pt in path:
@@ -5273,7 +5469,8 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                 all_roads_center.add(pt)
                 hub_connected.add(pt)
 
-    # Expand road widths cleanly (never overwriting building footprints!)
+    # Expand road widths cleanly (never overwriting building footprints or +-1 pillar buffer outside door approaches!)
+    road_expand_block = building_footprints | wall_mask | building_buffer_1
     expanded_big: Set[Tuple[int, int]] = set()
     expanded_small: Set[Tuple[int, int]] = set()
     big_rad = 1 if density == "rural" else 2
@@ -5284,7 +5481,7 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
             for dz in range(-big_rad, big_rad + 1):
                 if dx * dx + dz * dz <= big_rad * big_rad:
                     nx, nz = rx + dx, rz + dz
-                    if 0 <= nx < W and 0 <= nz < L and (nx, nz) not in building_footprints and (nx, nz) not in wall_mask:
+                    if 0 <= nx < W and 0 <= nz < L and (nx, nz) not in road_expand_block:
                         if water_mode and (nx, nz) in water_mask and (nx, nz) not in bridge_mask and (nx, nz) not in pier_mask:
                             continue
                         expanded_big.add((nx, nz))
@@ -5293,15 +5490,19 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
             for dz in range(-small_rad, small_rad + 1):
                 if abs(dx) + abs(dz) <= 1:
                     nx, nz = rx + dx, rz + dz
-                    if 0 <= nx < W and 0 <= nz < L and (nx, nz) not in building_footprints and (nx, nz) not in wall_mask:
+                    if 0 <= nx < W and 0 <= nz < L and (nx, nz) not in road_expand_block:
                         if water_mode and (nx, nz) in water_mask and (nx, nz) not in bridge_mask and (nx, nz) not in pier_mask:
                             continue
                         expanded_small.add((nx, nz))
     expanded_small -= expanded_big
 
     # Paint textured roads + curb slabs + step smoothing!
-    cob_mix = ("cobblestone", "stone_bricks", "andesite", "gravel", "coarse_dirt", "mossy_cobblestone")
-    rural_mix = ("dirt_path", "coarse_dirt", "packed_mud", "cobblestone", "gravel")
+    if is_snowy:
+        cob_mix = ("cobblestone", "andesite", "gravel", "stone_bricks", "andesite", "packed_ice")
+        rural_mix = ("gravel", "andesite", "cobblestone", "packed_ice", "coarse_dirt")
+    else:
+        cob_mix = ("cobblestone", "stone_bricks", "andesite", "gravel", "coarse_dirt", "mossy_cobblestone")
+        rural_mix = ("dirt_path", "coarse_dirt", "packed_mud", "cobblestone", "gravel")
     road_all = expanded_big | expanded_small | plaza_mask
 
     bridge_built_cells: Set[Tuple[int, int]] = set()
@@ -5449,6 +5650,95 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                 if _h2(rx, rz, seed + 151) > 0.25 and not grid.has(rx, gy + 1, rz):
                     grid.set(rx, gy + 1, rz, Block.parse("stone_brick_slab").with_props(type="bottom"), "accent")
                 break
+
+    # Build grand 3-wide stone approach staircase for every elevated building door (pad_y > nearby road Y)
+    grand_stairs_cells: Set[Tuple[int, int]] = set()
+    grand_stairs_built = 0
+    _opp_facing = {"south": "north", "north": "south", "east": "west", "west": "east"}
+    for b in placed_buildings:
+        if b.get("on_stilts"):
+            continue
+        pad_y_b = int(b["pad_y"])
+        fdir_b = b["facing"]
+        fv_x, fv_z = FACING_VEC[fdir_b]
+        px_v, pz_v = -fv_z, fv_x
+        up_facing = _opp_facing.get(fdir_b, "north")
+        bx0, bz0, bx1, bz1 = b["bbox"]
+        dx_d, _, dz_d = b["door_pos"]
+        other_fp = building_footprints - set(map(tuple, b["footprint_cells"]))
+
+        # Find nearest road cell straight ahead (or slightly offset) to measure drop dy
+        road_gy_b: Optional[int] = None
+        for step_s in range(1, 9):
+            cand_ys: List[int] = []
+            for u_s in (-1, 0, 1):
+                rx_s, rz_s = dx_d + fv_x * step_s + px_v * u_s, dz_d + fv_z * step_s + pz_v * u_s
+                if 1 <= rx_s < W - 1 and 1 <= rz_s < L - 1 and (rx_s, rz_s) in road_all:
+                    cand_ys.append(heightmap[rx_s][rz_s])
+            if cand_ys:
+                road_gy_b = min(cand_ys)
+                break
+        if road_gy_b is None:
+            for u_s in (-2, -1, 0, 1, 2):
+                for step_s in range(0, 4):
+                    rx_s, rz_s = dx_d + fv_x * step_s + px_v * u_s, dz_d + fv_z * step_s + pz_v * u_s
+                    if 1 <= rx_s < W - 1 and 1 <= rz_s < L - 1 and (rx_s, rz_s) in road_all and heightmap[rx_s][rz_s] < pad_y_b:
+                        road_gy_b = heightmap[rx_s][rz_s] if road_gy_b is None else min(road_gy_b, heightmap[rx_s][rz_s])
+        if road_gy_b is None or pad_y_b - road_gy_b < 1:
+            continue
+
+        drop = min(6, pad_y_b - road_gy_b)
+        # Ensure we NEVER overwrite any *_door block when building the 3x2 landing + stone_brick_stairs
+        def _clear_air_safe(cx_a: int, cy_a: int, cz_a: int) -> None:
+            if not (1 <= cx_a < W - 1 and 1 <= cz_a < L - 1 and 1 <= cy_a < 155):
+                return
+            if not grid.get(cx_a, cy_a, cz_a).short_name.endswith("_door"):
+                grid.set(cx_a, cy_a, cz_a, AIR)
+
+        def _solid_subfill(cx_f: int, top_sub_y: int, cz_f: int) -> None:
+            for fy_s in range(top_sub_y, max(0, top_sub_y - 10), -1):
+                cur_f = grid.get(cx_f, fy_s, cz_f)
+                if cur_f != AIR and cur_f.short_name not in ("water", "short_grass", "tall_grass", "fern", "snow", "poppy", "dandelion", "cornflower", "azure_bluet"):
+                    if fy_s < top_sub_y:
+                        break
+                grid.set(cx_f, fy_s, cz_f, _blk("stone_bricks"), "frame_roof")
+
+        # 3x2 flat stone landing directly outside doorway (d = 0, 1)
+        for d_l in (0, 1):
+            for u_l in (-1, 0, 1):
+                tx_l, tz_l = dx_d + fv_x * d_l + px_v * u_l, dz_d + fv_z * d_l + pz_v * u_l
+                if not (1 <= tx_l < W - 1 and 1 <= tz_l < L - 1) or (tx_l, tz_l) in other_fp or (tx_l, tz_l) in water_mask:
+                    continue
+                if grid.get(tx_l, pad_y_b + 1, tz_l).short_name.endswith("_door"):
+                    continue
+                mat_l = "polished_andesite" if u_l == 0 else "stone_bricks"
+                grid.set(tx_l, pad_y_b, tz_l, _blk(mat_l), "accent")
+                _solid_subfill(tx_l, pad_y_b - 1, tz_l)
+                for hy_c in (1, 2, 3):
+                    _clear_air_safe(tx_l, pad_y_b + hy_c, tz_l)
+                heightmap[tx_l][tz_l] = pad_y_b
+                grand_stairs_cells.add((tx_l, tz_l))
+                road_all.add((tx_l, tz_l))
+                expanded_small.add((tx_l, tz_l))
+
+        # Smooth 3-wide stone_brick_stairs descending 0.5-block/half-step cleanly to road_gy_b
+        st_blk = _blk(f"stone_brick_stairs[facing={up_facing},half=bottom]")
+        for s_i in range(drop):
+            d_s = 2 + s_i
+            ty_s = pad_y_b - s_i
+            for u_s in (-1, 0, 1):
+                tx_s, tz_s = dx_d + fv_x * d_s + px_v * u_s, dz_d + fv_z * d_s + pz_v * u_s
+                if not (1 <= tx_s < W - 1 and 1 <= tz_s < L - 1) or (tx_s, tz_s) in other_fp or (tx_s, tz_s) in water_mask:
+                    continue
+                grid.set(tx_s, ty_s, tz_s, st_blk, "frame_roof")
+                _solid_subfill(tx_s, ty_s - 1, tz_s)
+                for hy_c in (1, 2, 3):
+                    _clear_air_safe(tx_s, ty_s + hy_c, tz_s)
+                heightmap[tx_s][tz_s] = ty_s - 1
+                grand_stairs_cells.add((tx_s, tz_s))
+                road_all.add((tx_s, tz_s))
+                expanded_small.add((tx_s, tz_s))
+        grand_stairs_built += 1
 
     # Compute door positions & plaza distance map BEFORE arch placement
     door_set = {(b["door_pos"][0], b["door_pos"][2]) for b in placed_buildings}
@@ -5647,7 +5937,7 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
     cattails_count = 0
     cattail_pts: Set[Tuple[int, int]] = set()
     if water_mask and not is_venice:
-        bank_blocked = road_all | building_footprints | plaza_mask | wall_mask | farm_mask | bridge_built_cells | door_set | pier_mask
+        bank_blocked = road_all | building_footprints | plaza_mask | wall_mask | farm_mask | bridge_built_cells | door_set | pier_mask | grand_stairs_cells
         bridge_margin = {
             (bx_m + ox_m, bz_m + oz_m)
             for (bx_m, bz_m) in bridge_built_cells
@@ -5658,6 +5948,14 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                 continue
             gy_r = heightmap[bx_r][bz_r]
             mn = _fbm(bx_r * 2.2, bz_r * 2.2, seed + 503)
+            if is_snowy:
+                b_spec = ("packed_ice" if mn > 0.62 else ("snow_block" if mn > 0.30 else "gravel")) if wd_val == 1 else ("snow_block" if mn > 0.35 else "coarse_dirt")
+                grid.set(bx_r, gy_r, bz_r, Block.parse(b_spec), "wall")
+                if wd_val == 2 and not grid.has(bx_r, gy_r + 1, bz_r) and (bx_r, bz_r) not in decor_occupied:
+                    if _h2(bx_r, bz_r, seed + 569) > 0.78:
+                        grid.set(bx_r, gy_r + 1, bz_r, Block.parse("fern"), "accent")
+                        decor_occupied.add((bx_r, bz_r))
+                continue
             if wd_val == 1:
                 if mn > 0.72:
                     b_spec = "sand"
@@ -5919,9 +6217,9 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
             decor_occupied.add((px, pz))
             lamp_posts += 1
         elif hv > (0.91 if is_venice else 0.80):
-            # Planter box in trapdoors
-            _safe_grid_set(grid, px, gy + 1, pz, Block.parse("grass_block"), W, L, "accent")
-            flower = ("poppy", "dandelion", "cornflower", "azure_bluet")[int(hv * 17) % 4]
+            # Planter box in trapdoors (frost-safe evergreen in snowy biome)
+            _safe_grid_set(grid, px, gy + 1, pz, Block.parse("coarse_dirt" if is_snowy else "grass_block"), W, L, "accent")
+            flower = ("fern", "spruce_sapling")[int(hv * 17) % 2] if is_snowy else ("poppy", "dandelion", "cornflower", "azure_bluet")[int(hv * 17) % 4]
             _safe_grid_set(grid, px, gy + 2, pz, Block.parse(flower), W, L, "accent")
             for sdx, sdz, sf in ((1, 0, "east"), (-1, 0, "west"), (0, 1, "south"), (0, -1, "north")):
                 if not grid.has(px + sdx, gy + 1, pz + sdz):
@@ -6054,7 +6352,15 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
             hv = _h2(x, z, seed + 613)
             patch = _smooth_noise(x, z, 9.0 if not is_venice else 6.5, seed + 617)
             if not grid.has(x, gy + 1, z):
-                if is_venice:
+                if is_snowy:
+                    if hv > 0.962 and patch > 0.52:
+                        grid.set(x, gy, z, _blk("snow_block"), "wall")
+                        grid.set(x, gy + 1, z, _blk("spruce_leaves[persistent=true]"), "accent")
+                        decor_occupied.add((x, z))
+                    elif patch > 0.62 and hv > 0.92:
+                        grid.set(x, gy + 1, z, _blk("fern"), "accent")
+                        decor_occupied.add((x, z))
+                elif is_venice:
                     # Lush Venetian courtyard/island bush mounds & flowerbed clusters
                     if patch > 0.50 and hv > 0.78:
                         grid.set(x, gy, z, _blk("moss_block"), "wall")
@@ -6099,7 +6405,7 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                         decor_occupied.add((x, z))
 
     # Drape hanging vines & glow berries along non-Venice river/harbor stone banks
-    if water_mask and not is_venice:
+    if water_mask and not is_venice and not is_snowy:
         bridge_buf_v = {(bx + ox, bz + oz) for (bx, bz) in bridge_built_cells for ox in range(-2, 3) for oz in range(-2, 3)}
         for (wx, wz) in sorted(water_mask):
             if (wx, wz) in bridge_buf_v or (wx, wz) in pier_mask or (wx, wz) in boat_clear_set:
@@ -6189,7 +6495,10 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
             t_scale = "small"
         near_water = any((tx + dx, tz + dz) in water_mask for dx in (-4, 0, 4) for dz in (-4, 0, 4))
         hv = _h2(tx, tz, seed + 733)
-        species = "willow" if near_water and hv > 0.4 else ("spruce" if heightmap[tx][tz] >= plaza_y + 3 else ("birch" if hv > 0.72 else "oak"))
+        if is_snowy:
+            species = "spruce"
+        else:
+            species = "willow" if near_water and hv > 0.4 else ("spruce" if heightmap[tx][tz] >= plaza_y + 3 else ("birch" if hv > 0.72 else "oak"))
         if t_scale == "big":
             th = 14 + int(hv * 4) if species == "spruce" else 11 + int(hv * 4)
         elif t_scale == "medium":
@@ -6213,7 +6522,7 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                         continue
                     sgy = heightmap[sx_l][sz_l]
                     if not grid.has(sx_l, sgy + 1, sz_l) and _fbm(sx_l * 2.4, sz_l * 2.4, seed + 751) > 0.56 and _h2(sx_l, sz_l, seed + 757) > 0.45:
-                        sh_b = shrub_palette[0 if species != "spruce" else 2] if _h2(sx_l, sz_l, seed + 761) > 0.35 else shrub_palette[1]
+                        sh_b = "spruce_leaves[persistent=true]" if is_snowy else (shrub_palette[0 if species != "spruce" else 2] if _h2(sx_l, sz_l, seed + 761) > 0.35 else shrub_palette[1])
                         grid.set(sx_l, sgy + 1, sz_l, _blk(sh_b), "accent")
                         decor_occupied.add((sx_l, sz_l))
 
@@ -6275,7 +6584,7 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                 trees_placed.append({"pos": [tx, tz], "species": "cypress", "height": th, "scale_tier": "medium", "source": "venice_cypress"})
                 cypress_placed.append((tx, tz))
                 decor_occupied.add((tx, tz))
-    else:
+    elif not is_snowy:
         # Accent Mediterranean/courtyard cypresses near plazas & open urban pockets
         target_urban = 8 if is_city else 5
         c_cands_u: List[Tuple[float, int, int]] = []
@@ -6311,7 +6620,7 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
     )
     grass_flowers = ("poppy", "dandelion", "cornflower")
     grass_min_edge = 4 if edge_blend_flat else 1
-    for x in range(grass_min_edge, W - grass_min_edge):
+    for x in ([] if is_snowy else range(grass_min_edge, W - grass_min_edge)):
         for z in range(grass_min_edge, L - grass_min_edge):
             if (x, z) in grass_blocked:
                 continue
@@ -6355,6 +6664,72 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
                 for cy in range(gy_l + 1, arch_by + 4):
                     if grid.get(px, cy, pz) != AIR:
                         grid.set(px, cy, pz, AIR)
+
+    # Snowfall top pass for snowy/frost/winter biomes: frost warm foliage, then dust open ground, roofs, boulders & spruce crowns
+    if is_snowy:
+        # Swap any leftover warm exterior leaves (e.g. street arches / building trim) into winter spruce_leaves
+        _warm_leaves = {"oak_leaves", "birch_leaves", "azalea_leaves", "flowering_azalea_leaves", "jungle_leaves", "acacia_leaves", "dark_oak_leaves"}
+        _b_spruce_leaf = _blk("spruce_leaves[persistent=true]")
+        for pos_lf, blk_lf in list(grid.blocks.items()):
+            if blk_lf.short_name in _warm_leaves:
+                grid.set(pos_lf[0], pos_lf[1], pos_lf[2], _b_spruce_leaf, grid.roles.get(pos_lf, "accent"))
+            elif blk_lf.short_name == "moss_block" and pos_lf[1] >= heightmap[pos_lf[0]][pos_lf[2]]:
+                grid.set(pos_lf[0], pos_lf[1], pos_lf[2], _blk("snow_block"), grid.roles.get(pos_lf, "wall"))
+        snow_skip_cols = grand_stairs_cells | door_clear_set | road_all | plaza_mask | bridge_built_cells | arch_clear_cells | farm_mask
+        _snow_no_cap_exact = {
+            "air", "cave_air", "void_air", "water", "lava", "snow", "torch", "wall_torch",
+            "lantern", "soul_lantern", "campfire", "soul_campfire", "candle", "chain",
+            "lightning_rod", "iron_bars", "fern", "short_grass", "tall_grass", "cobweb",
+            "glass_pane", "poppy", "dandelion", "cornflower", "azure_bluet", "carved_pumpkin",
+            "sea_pickle", "lily_pad", "vine", "cave_vines", "sugar_cane", "wheat", "carrots", "potatoes",
+        }
+        _snow_no_cap_suffix = (
+            "_door", "_fence", "_wall", "_pane", "_banner", "_sign", "_carpet",
+            "_button", "_sapling", "_trapdoor", "_fence_gate", "_candle", "_pot",
+        )
+        col_max_y: Dict[Tuple[int, int], int] = {}
+        for (gx_s, gy_s, gz_s), gblk_s in grid.blocks.items():
+            if gblk_s.short_name not in ("air", "cave_air", "void_air"):
+                key_xz = (gx_s, gz_s)
+                prev_y = col_max_y.get(key_xz, -1)
+                if gy_s > prev_y:
+                    col_max_y[key_xz] = gy_s
+        snow_sets: List[Tuple[int, int, int, int]] = []
+        for (sx_c, sz_c), ty_c in col_max_y.items():
+            if not (0 <= sx_c < W and 0 <= sz_c < L) or ty_c + 1 >= 158:
+                continue
+            if (sx_c, sz_c) in snow_skip_cols:
+                continue
+            top_blk = grid.get(sx_c, ty_c, sz_c)
+            sn_t = top_blk.short_name
+            if sn_t in _snow_no_cap_exact or sn_t.endswith(_snow_no_cap_suffix):
+                continue
+            if (sx_c, sz_c) in water_mask:
+                if sn_t in ("ice", "packed_ice") and _h2(sx_c, sz_c, seed + 993) > 0.72:
+                    snow_sets.append((sx_c, ty_c + 1, sz_c, 1))
+                continue
+            if sn_t == "spruce_leaves":
+                layers_v = 1 if _h2(sx_c, sz_c, seed + 991) < 0.65 else 2
+            elif sn_t.endswith("_slab"):
+                if dict(top_blk.props).get("type", "bottom") == "bottom":
+                    continue
+                layers_v = 1
+            elif sn_t.endswith("_stairs"):
+                if dict(top_blk.props).get("half", "bottom") != "bottom":
+                    continue
+                if ty_c < heightmap[sx_c][sz_c] + 3:
+                    continue
+                layers_v = 1
+            elif ty_c > heightmap[sx_c][sz_c] + 2:
+                # Building roofs & upper ledges: crisp 1-2 layer snow cap
+                layers_v = 1 if _h2(sx_c, sz_c, seed + 995) < 0.75 else 2
+            else:
+                layers_v = max(1, min(3, 1 + int(_fbm(sx_c * 1.4, sz_c * 1.4, seed + 997) * 3.0)))
+            snow_sets.append((sx_c, ty_c + 1, sz_c, layers_v))
+        _snow_blks = {lv: _blk(f"snow[layers={lv}]") for lv in (1, 2, 3)}
+        for sx_c, sy_c, sz_c, lv in snow_sets:
+            if not grid.has(sx_c, sy_c, sz_c):
+                grid.set(sx_c, sy_c, sz_c, _snow_blks[lv], "accent")
 
     # Game-accurate derived block state pass (fences, walls, panes, persistent leaves!)
     try:
@@ -6472,10 +6847,58 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
     indoor_rooms_pct, upper_floors_pct, unreachable_rooms = _audit_building_walkability(grid, placed_buildings)
     sky_stairs_count, sky_stairs_samples = _audit_sky_stairs(grid, placed_buildings)
 
+    # Honest door integrity check (no unpaired halves, no missing left/right leaves of double_door!)
+    _door_map = {
+        pos: (blk.short_name, dict(blk.props))
+        for pos, blk in grid.blocks.items()
+        if blk.short_name.endswith("_door")
+    }
+    broken_double_doors = 0
+    for (dx_k, dy_k, dz_k), (dsn, dpr) in _door_map.items():
+        if dpr.get("half") == "lower" and (dx_k, dy_k + 1, dz_k) not in _door_map:
+            broken_double_doors += 1
+        elif dpr.get("half") == "upper" and (dx_k, dy_k - 1, dz_k) not in _door_map:
+            broken_double_doors += 1
+    for b in placed_buildings:
+        exp_dd = int(b.get("double_door_count", 0))
+        if exp_dd <= 0:
+            continue
+        bx0, bz0, bx1, bz1 = b["bbox"]
+        low_doors = [
+            ((x_d, y_d, z_d), sn_d, pr_d)
+            for (x_d, y_d, z_d), (sn_d, pr_d) in _door_map.items()
+            if pr_d.get("half") == "lower" and bx0 - 2 <= x_d <= bx1 + 2 and bz0 - 2 <= z_d <= bz1 + 2
+        ]
+        paired_cnt = 0
+        used_d: Set[Tuple[int, int, int]] = set()
+        for (px_d, py_d, pz_d), sn_d, pr_d in low_doors:
+            if (px_d, py_d, pz_d) in used_d:
+                continue
+            for oxd, ozd in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nb_pos = (px_d + oxd, py_d, pz_d + ozd)
+                if nb_pos in _door_map and nb_pos not in used_d:
+                    nsn, npr = _door_map[nb_pos]
+                    if nsn == sn_d and npr.get("half") == "lower" and npr.get("facing") == pr_d.get("facing") and npr.get("hinge") != pr_d.get("hinge"):
+                        paired_cnt += 1
+                        used_d.add((px_d, py_d, pz_d))
+                        used_d.add(nb_pos)
+                        break
+        if paired_cnt < exp_dd:
+            broken_double_doors += (exp_dd - paired_cnt)
+
+    # Honest building-vs-road overlap check (real ground/pillar/plinth footprint vs roads excluding grand stairs)
+    road_check_cells = (expanded_big | expanded_small | plaza_mask) - grand_stairs_cells
+    building_road_overlaps = len(building_footprints & road_check_cells)
+
+    snow_blocks = sum(1 for b_s in grid.blocks.values() if b_s.short_name in ("snow", "snow_block", "powder_snow"))
+    ice_blocks = sum(1 for b_s in grid.blocks.values() if b_s.short_name in ("ice", "packed_ice", "blue_ice"))
+
     if (
         diagonal_violations > 0
         or collision_count > 0
         or floating_buildings > 0
+        or broken_double_doors > 0
+        or building_road_overlaps > 0
         or indoor_rooms_pct < 100.0
         or upper_floors_pct < 100.0
         or sky_stairs_count > 0
@@ -6494,9 +6917,16 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
     qa: Dict[str, Any] = {
         "name": name,
         "mode": mode,
+        "biome": biome,
+        "is_snowy": is_snowy,
         "seed": seed,
         "size_xz": [W, L],
         "total_voxels": len(grid.blocks),
+        "snow_blocks": snow_blocks,
+        "ice_blocks": ice_blocks,
+        "broken_double_doors": broken_double_doors,
+        "building_road_overlaps": building_road_overlaps,
+        "grand_stairs_built": grand_stairs_built,
         "block_entity_count": len(be_log),
         "compile_seconds": round(time.time() - t0, 2),
         "building_count": len(placed_buildings),
@@ -6550,6 +6980,8 @@ def compile_site(site_spec: Dict[str, Any]) -> Tuple[VoxelGrid, Dict[str, Any]]:
     meta: Dict[str, Any] = {
         "name": name,
         "mode": mode,
+        "biome": biome,
+        "is_snowy": is_snowy,
         "W": W,
         "L": L,
         "heightmap": heightmap,
@@ -6673,13 +7105,14 @@ def render_masterplan(meta: Dict[str, Any], out_path: str) -> str:
     hmin = qa["elevation_range"]["min_y"]
     hspan = max(1, qa["elevation_range"]["span"])
     # Raster base map
-    base_px = Image.new("RGB", (W, L), (86, 130, 62))
+    is_snowy_map = bool(meta.get("is_snowy"))
+    base_px = Image.new("RGB", (W, L), (218, 228, 238) if is_snowy_map else (86, 130, 62))
     px = base_px.load()
     for x in range(W):
         for z in range(L):
             h = hm[x][z]
             shade = 0.78 + 0.38 * ((h - hmin) / hspan)
-            col = (int(96 * shade), int(146 * shade), int(70 * shade))
+            col = (int(208 * shade), int(218 * shade), int(228 * shade)) if is_snowy_map else (int(96 * shade), int(146 * shade), int(70 * shade))
             if (x, z) in meta["farm_mask"]:
                 if x % 5 == 0:
                     col = (62, 118, 192)
@@ -7330,11 +7763,17 @@ def main() -> None:
     res = build_site_cli(args.site_json, args.out_dir, schem_version=args.schem_version)
     print(json.dumps({
         "name": res["name"],
+        "biome": res.get("biome", "default"),
         "qa_status": res["qa_status"],
         "buildings": res["building_count"],
         "diagonal_violations": res["diagonal_violations"],
         "building_collisions": res["building_collisions"],
         "floating_buildings": res["floating_buildings"],
+        "broken_double_doors": res.get("broken_double_doors", 0),
+        "building_road_overlaps": res.get("building_road_overlaps", 0),
+        "grand_stairs_built": res.get("grand_stairs_built", 0),
+        "snow_blocks": res.get("snow_blocks", 0),
+        "ice_blocks": res.get("ice_blocks", 0),
         "doors_connected_to_roads_pct": res["doors_connected_to_roads_pct"],
         "indoor_rooms_reachable_pct": res["indoor_rooms_reachable_pct"],
         "upper_floors_reachable_pct": res["upper_floors_reachable_pct"],
