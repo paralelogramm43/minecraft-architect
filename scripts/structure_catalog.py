@@ -927,23 +927,98 @@ def _build_outpost(seed: int, style: str, variant: Optional[str]) -> Tuple[Voxel
 # 6. Watchtower
 # ---------------------------------------------------------------------------
 
+def _rotate_room_dict(rm: Dict[str, Any], mx: int, mz: int, rot_steps: int) -> Dict[str, Any]:
+    ox, oy, oz = [int(v) for v in rm["origin"]]
+    sx, sy, sz = [int(v) for v in rm["size"]]
+    corners = [
+        sa._rotate_local_point(ox, oz, mx, mz, rot_steps),
+        sa._rotate_local_point(ox + sx - 1, oz, mx, mz, rot_steps),
+        sa._rotate_local_point(ox, oz + sz - 1, mx, mz, rot_steps),
+        sa._rotate_local_point(ox + sx - 1, oz + sz - 1, mx, mz, rot_steps),
+    ]
+    x0, x1 = min(c[0] for c in corners), max(c[0] for c in corners)
+    z0, z1 = min(c[1] for c in corners), max(c[1] for c in corners)
+    return {
+        "id": rm["id"],
+        "role": rm["role"],
+        "origin": [x0, oy, z0],
+        "size": [x1 - x0 + 1, sy, z1 - z0 + 1],
+    }
+
+
+def _flip_x_grid(g: VoxelGrid, width: int) -> VoxelGrid:
+    """Mirror a VoxelGrid horizontally along X (swapping east<->west & hinge left<->right)."""
+    out = VoxelGrid()
+    mx = width - 1
+    flip_dir = {"east": "west", "west": "east"}
+    flip_hinge = {"left": "right", "right": "left"}
+    for (x, y, z), blk in g.blocks.items():
+        props = dict(blk.props)
+        if "facing" in props and props["facing"] in flip_dir:
+            props["facing"] = flip_dir[props["facing"]]
+        if "hinge" in props and props["hinge"] in flip_hinge:
+            props["hinge"] = flip_hinge[props["hinge"]]
+        if "east" in props or "west" in props:
+            e_v, w_v = props.get("east"), props.get("west")
+            if e_v is not None:
+                props["west"] = e_v
+            elif "west" in props:
+                props.pop("west", None)
+            if w_v is not None:
+                props["east"] = w_v
+            elif "east" in props:
+                props.pop("east", None)
+        nblk = Block(blk.name, tuple(sorted(props.items()))) if props else Block(blk.name, ())
+        out.set(mx - x, y, z, nblk, g.roles.get((x, y, z), "wall"))
+    for (x, y, z), be in g.block_entities.items():
+        out.set_block_entity(mx - x, y, z, be.get("id", ""), dict(be.get("data", {})))
+    return out
+
+
 def _build_watchtower(seed: int, style: str, variant: Optional[str], compact: bool = False) -> Tuple[VoxelGrid, Dict[str, Any]]:
+    rng = random.Random(int(seed))
     g = VoxelGrid()
-    size = 7 if compact else 9
+    size = 7 if compact else rng.choice([7, 9])
     ox, oz = 1, 1
     cx, cz = ox + size // 2, oz + size // 2
-    base_h = 5
-    mid_h = 9
+    base_h = rng.choice([5, 6])
+    upper_h = rng.choice([4, 5])
+    mid_h = base_h + upper_h - 1
     top_y = mid_h + 1
-    stone_base = ["cobbled_deepslate", "deepslate_bricks", "tuff"]
-    stone_mid = ["stone_bricks", "cracked_stone_bricks", "andesite", "stone"]
+
+    # Seed-parametric themes & silhouettes
+    themes = [
+        (["cobbled_deepslate", "deepslate_bricks", "tuff"], ["stone_bricks", "cracked_stone_bricks", "andesite", "stone"], "dark_oak", "spruce", "deepslate_tiles", "deepslate_tile", "deepslate_bricks", "deepslate_brick"),
+        (["cobblestone", "mossy_cobblestone", "andesite"], ["stone_bricks", "andesite", "stone"], "spruce", "oak", "dark_oak_planks", "dark_oak", "stone_bricks", "stone_brick"),
+        (["tuff", "cobbled_deepslate", "tuff_bricks"], ["tuff_bricks", "andesite", "stone_bricks"], "dark_oak", "spruce", "spruce_planks", "spruce", "deepslate_tiles", "deepslate_tile"),
+        (["polished_blackstone_bricks", "cobbled_deepslate", "deepslate_bricks"], ["stone_bricks", "deepslate_bricks", "andesite"], "dark_oak", "spruce", "deepslate_tiles", "deepslate_tile", "polished_blackstone_bricks", "polished_blackstone_brick"),
+    ]
+    stone_base, stone_mid, frame_wood, plank_wood, roof_blk, roof_mat, trim_blk, trim_mat = rng.choice(themes)
+    accent_color = rng.choice(["red", "blue", "green", "orange", "purple"])
+    crown_style = rng.choice(["canopy", "battlements", "gable", "spire"])
+    has_side_balcony = (not compact) and (size >= 9) and (rng.random() < 0.65)
+    balcony_side = rng.choice(["west", "east"])
+    rot_steps = 0 if compact else rng.choice([0, 1, 2, 3])
+    rot_deg = rot_steps * 90
+
+    floor_a = f"{plank_wood}_planks"
+    floor_b = f"{frame_wood}_planks"
+    frame_log = f"{frame_wood}_log[axis=y]"
+    beam_x = f"{frame_wood}_log[axis=x]"
+    fence_blk = f"{plank_wood}_fence"
+    carpet_blk = f"{accent_color}_carpet"
+    roof_slab_b = f"{roof_mat}_slab[type=bottom]"
+    roof_stair_name = f"{roof_mat}_stairs"
+    trim_slab_b = f"{trim_mat}_slab[type=bottom]"
+    trim_stair_name = f"{trim_mat}_stairs"
+    wall_slit = "deepslate_brick_wall" if "deepslate" in stone_base[0] else "stone_brick_wall"
 
     # Ground-level stepped plinth & Floor 1 foundation slab (y = 0, so door sits flush at y = 1!)
     for x in range(ox - 1, ox + size + 1):
         for z in range(oz - 1, oz + size + 1):
             g.set(x, 0, z, _pick(stone_base, x, 0, z, seed), "wall")
 
-    # Main stone shaft (hollow interior, Floor 1 walk y = 1..4)
+    # Main stone shaft (hollow interior, Floor 1 walk y = 1..base_h-1)
     for y in range(1, base_h + 1):
         for x in range(ox, ox + size):
             for z in range(oz, oz + size):
@@ -951,68 +1026,92 @@ def _build_watchtower(seed: int, style: str, variant: Optional[str], compact: bo
                     pal = stone_base if y <= 2 else stone_mid
                     g.set(x, y, z, _pick(pal, x, y, z, seed), "wall")
 
-    # Timber-framed upper shaft (Floor 2 walk y = 6..9)
+    # Timber-framed upper shaft (Floor 2 walk y = base_h+1..mid_h)
     for y in range(base_h + 1, mid_h + 1):
         for x in range(ox, ox + size):
             for z in range(oz, oz + size):
                 edge_x = x in (ox, ox + size - 1)
                 edge_z = z in (oz, oz + size - 1)
                 if edge_x and edge_z:
-                    g.set(x, y, z, _b("dark_oak_log[axis=y]"), "frame_roof")
+                    g.set(x, y, z, _b(frame_log), "frame_roof")
                 elif edge_x or edge_z:
-                    g.set(x, y, z, _b("spruce_planks") if y in (base_h + 1, mid_h) else _pick(stone_mid, x, y, z, seed), "wall")
+                    g.set(x, y, z, _b(floor_a) if y in (base_h + 1, mid_h) else _pick(stone_mid, x, y, z, seed), "wall")
 
-    # Overhanging watch parapet / machicolations (platform floor at top_y = 10, walk y = 11)
+    # Overhanging watch parapet / machicolations (platform floor at top_y, walk y = top_y + 1)
     for x in range(ox - 1, ox + size + 1):
         for z in range(oz - 1, oz + size + 1):
             edge_x = x in (ox - 1, ox + size)
             edge_z = z in (oz - 1, oz + size)
-            g.set(x, top_y, z, _b("spruce_planks") if not (edge_x or edge_z) else _b("deepslate_tiles"), "frame_roof")
+            g.set(x, top_y, z, _b(floor_a) if not (edge_x or edge_z) else _b(trim_blk), "frame_roof")
             if edge_x or edge_z:
                 if edge_x and edge_z:
-                    # Continuous corner timber roof posts (never overwritten by lanterns)
-                    for py in range(top_y + 1, top_y + 4):
-                        g.set(x, py, z, _b("dark_oak_log[axis=y]"), "frame_roof")
+                    if crown_style == "battlements":
+                        g.set(x, top_y + 1, z, _b(trim_blk), "frame_roof")
+                        g.set(x, top_y + 2, z, _b(trim_slab_b), "frame_roof")
+                        _lantern(g, x, top_y + 3, z, hanging=False)
+                    else:
+                        # Continuous corner timber roof posts (never overwritten by lanterns)
+                        for py in range(top_y + 1, top_y + 4):
+                            g.set(x, py, z, _b(frame_log), "frame_roof")
                 elif (x + z) % 2 == 0:
-                    g.set(x, top_y + 1, z, _b("deepslate_bricks"), "frame_roof")
-                    g.set(x, top_y + 2, z, _b("deepslate_tile_slab[type=bottom]"), "frame_roof")
+                    g.set(x, top_y + 1, z, _b(trim_blk), "frame_roof")
+                    g.set(x, top_y + 2, z, _b(trim_slab_b), "frame_roof")
                 else:
-                    g.set(x, top_y + 1, z, _b("spruce_fence"), "frame_roof")
+                    g.set(x, top_y + 1, z, _b(fence_blk), "frame_roof")
 
-    # Interior floor slabs (hatch opening is carved cleanly AFTER all furnishing & beams!)
+    # Interior floor slabs (1x1 hatch carved cleanly AFTER all furnishing & beams!)
     for x in range(ox + 1, ox + size - 1):
         for z in range(oz + 1, oz + size - 1):
-            g.set(x, 0, z, _b("spruce_planks" if (x + z) % 2 == 0 else "cobblestone"), "wall")
-            g.set(x, base_h, z, _b("spruce_planks" if (x + z) % 2 == 0 else "dark_oak_planks"), "wall")
+            g.set(x, 0, z, _b(floor_a if (x + z) % 2 == 0 else "cobblestone"), "wall")
+            g.set(x, base_h, z, _b(floor_a if (x + z) % 2 == 0 else floor_b), "wall")
 
     # Doorway facing +Z, flush at y = 1 above paste_anchor_y
     _clear(g, cx, 1, oz + size - 1, cx, 2, oz + size)
-    _door(g, cx, 1, oz + size - 1, kind="spruce_door", facing="south")
+    _door(g, cx, 1, oz + size - 1, kind=f"{plank_wood}_door", facing="south")
     g.set(cx, 3, oz + size - 1, _b("stone_bricks"), "wall")
     g.set(cx, 0, oz + size, _b("stone_bricks"), "wall")
-    g.set(cx - 1, 1, oz + size, _b("spruce_fence"), "frame_roof")
-    g.set(cx + 1, 1, oz + size, _b("spruce_fence"), "frame_roof")
-    g.set(cx - 1, 2, oz + size, _b("spruce_fence"), "frame_roof")
-    g.set(cx + 1, 2, oz + size, _b("spruce_fence"), "frame_roof")
+    g.set(cx - 1, 1, oz + size, _b(fence_blk), "frame_roof")
+    g.set(cx + 1, 1, oz + size, _b(fence_blk), "frame_roof")
+    g.set(cx - 1, 2, oz + size, _b(fence_blk), "frame_roof")
+    g.set(cx + 1, 2, oz + size, _b(fence_blk), "frame_roof")
     _lantern(g, cx, 3, oz + size, hanging=True)
 
     # Arrow slits (north slits flank cx so solid backing wall behind ladder stays 100% intact)
-    for wy, include_south in ((3, False), (4, True), (7, True)):
-        g.set(ox, wy, cz, _b("deepslate_brick_wall"), "accent")
-        g.set(ox + size - 1, wy, cz, _b("deepslate_brick_wall"), "accent")
-        if wy in (3, 7):
-            g.set(cx - 2, wy, oz, _b("deepslate_brick_wall"), "accent")
-            g.set(cx + 2, wy, oz, _b("deepslate_brick_wall"), "accent")
+    for wy, include_south in ((3, False), (4, True), (base_h + 2, True)):
+        if wy >= mid_h:
+            continue
+        g.set(ox, wy, cz, _b(wall_slit), "accent")
+        g.set(ox + size - 1, wy, cz, _b(wall_slit), "accent")
+        if wy in (3, base_h + 2):
+            g.set(cx - 2, wy, oz, _b(wall_slit), "accent")
+            g.set(cx + 2, wy, oz, _b(wall_slit), "accent")
         if include_south:
-            g.set(cx, wy, oz + size - 1, _b("deepslate_brick_wall"), "accent")
+            g.set(cx, wy, oz + size - 1, _b(wall_slit), "accent")
 
-    # Exterior facade banner
-    _banner(g, cx, base_h + 2, oz + size, color="red", wall=True, facing="south")
+    # Optional cantilevered Floor 2 side lookout balcony
+    if has_side_balcony:
+        bx_out = (ox - 1) if balcony_side == "west" else (ox + size)
+        bx_wall = ox if balcony_side == "west" else (ox + size - 1)
+        for dz_b in (-1, 0, 1):
+            bz_b = cz + dz_b
+            g.set(bx_out, base_h, bz_b, _b(floor_b), "frame_roof")
+            g.set(bx_out, base_h + 1, bz_b, _b(fence_blk), "frame_roof")
+            if dz_b == 0:
+                g.set(bx_out, base_h + 2, bz_b, _b(fence_blk), "frame_roof")
+                _lantern(g, bx_out, base_h + 3, bz_b, hanging=False)
+                g.set(bx_wall, base_h + 1, bz_b, _b(f"{plank_wood}_stairs[facing={'west' if balcony_side == 'west' else 'east'},half=top]"), "frame_roof")
+                g.set(bx_wall, base_h + 2, bz_b, _b(wall_slit), "accent")
 
-    # Furnish Floor 1: Armory (y = 1 walk, y = 1..4 headroom)
+    # Exterior facade banner(s)
+    _banner(g, cx, base_h + 2, oz + size, color=accent_color, wall=True, facing="south")
+    if size >= 9 and rng.random() < 0.7:
+        _banner(g, ox - 1, base_h + 2, cz, color=accent_color, wall=True, facing="west")
+        _banner(g, ox + size, base_h + 2, cz, color=accent_color, wall=True, facing="east")
+
+    # Furnish Floor 1: Armory (y = 1 walk, y = 1..base_h-1 headroom)
     for x in range(cx - 1, cx + 2):
         for z in range(cz - 1, oz + size - 1):
-            g.set(x, 1, z, _b("red_carpet"), "accent")
+            g.set(x, 1, z, _b(carpet_blk), "accent")
     _chest(g, ox + 1, 1, oz + 1, facing="south")
     _barrel(g, ox + size - 2, 1, oz + 1, facing="up")
     _barrel(g, ox + size - 2, 2, oz + 1, facing="up")
@@ -1026,38 +1125,38 @@ def _build_watchtower(seed: int, style: str, variant: Optional[str], compact: bo
         g.set(ox + 1, 2, oz + 1, _b("bookshelf"), "accent")
         _barrel(g, ox + 2, 1, oz + 1, facing="up")
         _candle(g, ox + size - 2, 2, cz, candles=2, lit=True)
-        _banner(g, ox + 1, 3, oz + 2, color="red", wall=True, facing="east")
-        _banner(g, ox + size - 2, 3, oz + 2, color="red", wall=True, facing="west")
+        _banner(g, ox + 1, 3, oz + 2, color=accent_color, wall=True, facing="east")
+        _banner(g, ox + size - 2, 3, oz + 2, color=accent_color, wall=True, facing="west")
         # Floor 1 exposed ceiling beams (south of hatch opening)
         for bx in range(ox + 1, ox + size - 1):
-            g.set(bx, base_h - 1, cz + 1, _b("dark_oak_log[axis=x]"), "frame_roof")
+            g.set(bx, base_h - 1, cz + 1, _b(beam_x), "frame_roof")
     _lantern(g, cx, base_h - 1, cz, hanging=True)
 
-    # Furnish Floor 2: Guard Room (base_h = 5 floor, gy = 6 walk, y = 6..9 headroom)
+    # Furnish Floor 2: Guard Room (base_h floor, gy = base_h + 1 walk)
     gy = base_h + 1
     for x in range(cx - 1, cx + 2):
         for z in range(cz - 1, cz + 2):
-            g.set(x, gy, z, _b("red_carpet"), "accent")
+            g.set(x, gy, z, _b(carpet_blk), "accent")
     if not compact:
-        _bed(g, ox + 1, gy, oz + size - 3, color="red", facing="south")
+        _bed(g, ox + 1, gy, oz + size - 3, color=accent_color, facing="south")
         _barrel(g, ox + 1, gy, cz - 1, facing="up")
         _candle(g, ox + 1, gy + 1, cz - 1, candles=2, lit=True)
         g.set(ox + size - 2, gy, cz, _b("cartography_table"), "accent")
-        g.set(ox + size - 2, gy, cz + 1, _b("spruce_slab[type=top]"), "accent")
+        g.set(ox + size - 2, gy, cz + 1, _b(f"{plank_wood}_slab[type=top]"), "accent")
         _candle(g, ox + size - 2, gy + 1, cz + 1, candles=3, lit=True)
-        g.set(ox + size - 3, gy, cz, _b("spruce_stairs[facing=east,half=bottom]"), "accent")
+        g.set(ox + size - 3, gy, cz, _b(f"{plank_wood}_stairs[facing=east,half=bottom]"), "accent")
         _chest(g, ox + size - 2, gy, oz + 1, facing="south")
         g.set(ox + size - 2, gy, oz + 2, _b("bookshelf"), "accent")
         g.set(ox + size - 2, gy + 1, oz + 2, _b("bookshelf"), "accent")
         g.set(ox + size - 2, gy, oz + size - 2, _b("decorated_pot"), "accent")
         g.set(ox + size - 2, gy + 1, oz + size - 2, _b("spruce_leaves[persistent=true]"), "accent")
-        _banner(g, ox + 1, gy + 2, cz, color="red", wall=True, facing="east")
-        _banner(g, ox + size - 2, gy + 2, cz, color="red", wall=True, facing="west")
+        _banner(g, ox + 1, gy + 2, cz, color=accent_color, wall=True, facing="east")
+        _banner(g, ox + size - 2, gy + 2, cz, color=accent_color, wall=True, facing="west")
         # Floor 2 exposed ceiling beams (south of hatch opening)
         for bx in range(ox + 1, ox + size - 1):
-            g.set(bx, mid_h, cz + 1, _b("dark_oak_log[axis=x]"), "frame_roof")
+            g.set(bx, mid_h, cz + 1, _b(beam_x), "frame_roof")
     else:
-        _bed(g, ox + 1, gy, oz + size - 3, color="red", facing="south")
+        _bed(g, ox + 1, gy, oz + size - 3, color=accent_color, facing="south")
         _chest(g, ox + size - 2, gy, oz + 1, facing="south")
     _lantern(g, cx, mid_h, cz, hanging=True)
 
@@ -1068,44 +1167,83 @@ def _build_watchtower(seed: int, style: str, variant: Optional[str], compact: bo
     if not compact:
         g.set(ox + size - 2, top_y + 1, oz + 1, _b("target"), "accent")
 
-    # Compact pitched canopy roof above corner posts (total height: 21 for standalone, 20 for compact)
+    # Seed-varied crown silhouette
     r_y0 = top_y + 4
     span = (size + 2) // 2
-    eave_rad = span + 1
-    for dx in range(-eave_rad, eave_rad + 1):
-        for dz in range(-eave_rad, eave_rad + 1):
-            if abs(dx) == eave_rad or abs(dz) == eave_rad:
-                g.set(cx + dx, r_y0, cz + dz, _b("deepslate_tile_slab[type=bottom]"), "frame_roof")
-    for layer in range(span + 1):
-        rad = span - layer
-        y = r_y0 + layer
-        for dx in range(-rad, rad + 1):
-            for dz in range(-rad, rad + 1):
-                if abs(dx) == rad or abs(dz) == rad or layer == span:
-                    g.set(cx + dx, y, cz + dz, _b("deepslate_tiles" if layer % 2 == 0 else "deepslate_bricks"), "frame_roof")
-    # Compact peak lantern
-    _lantern(g, cx, r_y0 + span + 1, cz, hanging=False)
+    if crown_style == "battlements":
+        # Open crenellated tower with a tall corner banner flagpole / turret
+        pole_x, pole_z = ox - 1, oz - 1
+        for py in range(top_y + 1, top_y + 8):
+            g.set(pole_x, py, pole_z, _b(fence_blk), "frame_roof")
+        for bz_f in range(1, 4):
+            g.set(pole_x, top_y + 7, pole_z + bz_f, _b(f"{accent_color}_wool"), "accent")
+            g.set(pole_x, top_y + 6, pole_z + bz_f, _b(f"{accent_color}_wool"), "accent")
+        g.set(cx, top_y + 1, oz + size - 2, _b("campfire[facing=north,lit=true]"), "accent")
+    elif crown_style == "gable":
+        # Pitched gable roof oriented along X above corner posts
+        eave_z = span + 1
+        for dx in range(-span - 1, span + 2):
+            is_trim = abs(dx) == span + 1
+            st_n = trim_stair_name if is_trim else roof_stair_name
+            sl_n = trim_slab_b if is_trim else roof_slab_b
+            for step in range(eave_z + 1):
+                y = r_y0 + step
+                if step == eave_z:
+                    g.set(cx + dx, y, cz, _b(sl_n), "frame_roof")
+                    g.set(cx + dx, y - 1, cz, _b(beam_x), "frame_roof")
+                else:
+                    g.set(cx + dx, y, cz - eave_z + step, _b(f"{st_n}[facing=south,half=bottom]"), "frame_roof")
+                    g.set(cx + dx, y, cz + eave_z - step, _b(f"{st_n}[facing=north,half=bottom]"), "frame_roof")
+        for gx in (cx - span, cx + span):
+            for step in range(1, eave_z):
+                for gz in range(cz - eave_z + step + 1, cz + eave_z - step):
+                    g.set(gx, r_y0 + step, gz, _b(floor_a), "wall")
+        _lantern(g, cx, r_y0 + eave_z + 1, cz, hanging=False)
+        for px in (ox, ox + size - 1):
+            for pz in (oz, oz + size - 1):
+                _lantern(g, px, top_y + 3, pz, hanging=True)
+    else:
+        # "canopy" or taller stepped "spire"
+        eave_rad = span + 1
+        for dx in range(-eave_rad, eave_rad + 1):
+            for dz in range(-eave_rad, eave_rad + 1):
+                if abs(dx) == eave_rad or abs(dz) == eave_rad:
+                    g.set(cx + dx, r_y0, cz + dz, _b(roof_slab_b), "frame_roof")
+        extra_spire = 2 if crown_style == "spire" else 0
+        for layer in range(span + 1):
+            rad = span - layer
+            y = r_y0 + layer * (1 if layer < span - 1 or extra_spire == 0 else 1)
+            for dx in range(-rad, rad + 1):
+                for dz in range(-rad, rad + 1):
+                    if abs(dx) == rad or abs(dz) == rad or layer == span:
+                        g.set(cx + dx, y, cz + dz, _b(roof_blk if layer % 2 == 0 else trim_blk), "frame_roof")
+        if extra_spire:
+            for sy in range(1, extra_spire + 2):
+                g.set(cx, r_y0 + span + sy, cz, _b(fence_blk if sy < extra_spire + 1 else "lightning_rod[facing=up]"), "frame_roof")
+            _lantern(g, cx, r_y0 + span + extra_spire + 2, cz, hanging=False)
+        else:
+            _lantern(g, cx, r_y0 + span + 1, cz, hanging=False)
+        for px in (ox, ox + size - 1):
+            for pz in (oz, oz + size - 1):
+                _lantern(g, px, top_y + 3, pz, hanging=True)
 
-    # Hang corner lanterns cleanly beneath roof eaves without breaking posts
-    for px in (ox, ox + size - 1):
-        for pz in (oz, oz + size - 1):
-            _lantern(g, px, top_y + 3, pz, hanging=True)
-
-    # FINAL PASS: guaranteed solid ladder backing wall + open 2x2 floor hatches + clear landing pads + continuous ladder
+    # FINAL PASS: guaranteed solid ladder backing wall + STRICT 1x1 hatch opening + solid surrounding floors + continuous ladder
     lx, lz = cx, oz + 1
     for y in range(0, top_y + 1):
-        g.set(lx, y, oz, _b("deepslate_tiles" if y == top_y else "stone_bricks"), "wall")
+        g.set(lx, y, oz, _b(trim_blk if y == top_y else "stone_bricks"), "wall")
     for fy in (base_h, top_y):
-        for hx in (lx, lx + 1):
-            for hz in (lz, lz + 1):
-                g.set(hx, fy, hz, AIR)
-                g.set(hx, fy + 1, hz, AIR)
-                g.set(hx, fy + 2, hz, AIR)
-        # Clear landing pad on west side of hatch (solid floor + 2 blocks headroom)
-        for lz_off in (lz, lz + 1):
-            g.set(lx - 1, fy, lz_off, _b("spruce_planks"), "wall")
-            g.set(lx - 1, fy + 1, lz_off, AIR)
-            g.set(lx - 1, fy + 2, lz_off, AIR)
+        # Strictly 1x1 opening at (lx, fy, lz) — zero extra floor holes!
+        g.set(lx, fy, lz, AIR)
+        g.set(lx, fy + 1, lz, AIR)
+        g.set(lx, fy + 2, lz, AIR)
+        # Guarantee ALL surrounding floor cells are solid planks with clear 2-block headroom to step off safely
+        for sx_p, sz_p in ((lx - 1, lz), (lx, lz + 1), (lx - 1, lz + 1), (lx + 1, lz), (lx + 1, lz + 1)):
+            if ox + 1 <= sx_p <= ox + size - 2 and oz + 1 <= sz_p <= oz + size - 2:
+                g.set(sx_p, fy, sz_p, _b(floor_a), "wall")
+        for sx_p, sz_p in ((lx - 1, lz), (lx, lz + 1), (lx - 1, lz + 1)):
+            if ox + 1 <= sx_p <= ox + size - 2 and oz + 1 <= sz_p <= oz + size - 2:
+                g.set(sx_p, fy + 1, sz_p, AIR)
+                g.set(sx_p, fy + 2, sz_p, AIR)
     # Clear Floor 1 ladder approach and install continuous ladder from y = 1 through top_y
     for hz in (lz, lz + 1):
         g.set(lx, 1, hz, AIR)
@@ -1116,9 +1254,26 @@ def _build_watchtower(seed: int, style: str, variant: Optional[str], compact: bo
         {"id": "armory_floor1", "role": "armory", "origin": [ox, 0, oz], "size": [size, base_h, size]},
         {"id": "guard_room_floor2", "role": "bedroom", "origin": [ox, base_h, oz], "size": [size, top_y - base_h, size]},
     ]
-    meta = _meta("watchtower", g, "Watchtower", seed, style, variant, door_local=(cx, oz + size),
-                 foundation_palette=["cobbled_deepslate", "deepslate_bricks", "stone_bricks"], rooms=wt_rooms)
-    norm, _ = g.normalized()
+    norm, (min_x, min_y, min_z) = g.normalized()
+    door_pt = (cx - min_x, oz + size - min_z)
+    adj_rooms = None if wt_rooms is None else [
+        {"id": r["id"], "role": r["role"], "origin": [r["origin"][0] - min_x, r["origin"][1] - min_y, r["origin"][2] - min_z], "size": list(r["size"])}
+        for r in wt_rooms
+    ]
+    if rot_steps:
+        _, _, _, rmx, _rmy, rmz = norm.bounds()
+        norm = v5.transform_grid(norm, VoxelGrid, rotate_deg=rot_deg)
+        door_pt = sa._rotate_local_point(door_pt[0], door_pt[1], rmx, rmz, rot_steps)
+        if adj_rooms is not None:
+            adj_rooms = [_rotate_room_dict(r, rmx, rmz, rot_steps) for r in adj_rooms]
+
+    meta = _meta("watchtower", norm, "Watchtower", seed, style, variant, door_local=door_pt,
+                 foundation_palette=stone_base, rooms=adj_rooms)
+    meta["watchtower_crown"] = crown_style
+    meta["watchtower_size"] = size
+    meta["watchtower_door_side"] = sa.ROT_STEPS_TO_FACING[rot_steps]
+    meta["watchtower_balcony"] = balcony_side if has_side_balcony else None
+    meta["watchtower_floors_y"] = [base_h, top_y]
     return norm, meta
 
 
@@ -2790,11 +2945,40 @@ def _build_khrushchyovka(seed: int, style: str, variant: Optional[str]) -> Tuple
 # ---------------------------------------------------------------------------
 
 def _build_fishing_hut(seed: int, style: str, variant: Optional[str]) -> Tuple[VoxelGrid, Dict[str, Any]]:
+    rng = random.Random(int(seed))
     g = VoxelGrid()
-    W, L = 18, 18
+    extra_w = rng.choice([0, 1, 2])
+    extra_d = rng.choice([0, 1])
+    W, L = 18 + extra_w, 18 + extra_d
     water_y = 4
     deck_y = 5
     ceil_y = 9
+    hx0, hx1 = 2, 11 + extra_w
+    hz0, hz1 = 2, 10 + extra_d
+    h_cx = (hx0 + hx1) // 2
+    roof_type = rng.choice(["gable", "barn", "elven"])
+    chimney_side = rng.choice(["west", "east"])
+    rot_steps = rng.choice([0, 1, 2, 3])
+    rot_deg = rot_steps * 90
+    has_awning = rng.random() < 0.65
+    accent_theme = rng.choice([
+        ("blue", "brown", "blue_wool", "white_wool", "poppy", "cornflower", "spruce", "dark_oak"),
+        ("red", "white", "red_wool", "white_wool", "poppy", "dandelion", "spruce", "dark_oak"),
+        ("green", "brown", "green_wool", "white_wool", "cornflower", "azure_bluet", "oak", "spruce"),
+        ("orange", "yellow", "orange_wool", "yellow_wool", "dandelion", "poppy", "spruce", "dark_oak"),
+    ])
+    carp_a, carp_b, awn_a, awn_b, fl_a, fl_b, main_wood, trim_wood = accent_theme
+    roof_st_sn = f"{main_wood}_stairs"
+    roof_sl_sn = f"{main_wood}_slab"
+    trim_st_sn = "deepslate_tile_stairs" if main_wood == "spruce" else "dark_oak_stairs"
+    trim_sl_sn = "deepslate_tile_slab" if main_wood == "spruce" else "dark_oak_slab"
+    planks_a = f"{main_wood}_planks"
+    planks_b = f"{trim_wood}_planks"
+    trim_log_y = f"{trim_wood}_log[axis=y]"
+    trim_log_x = f"{trim_wood}_log[axis=x]"
+    trim_log_z = f"{trim_wood}_log[axis=z]"
+    fence_sn = f"{main_wood}_fence"
+    trap_sn = f"{main_wood}_trapdoor"
 
     # 1. Pure water surface sheet ONLY at y=4 — zero dirt/sand/stone/gravel/mud seabed below!
     water_blk = _b("water[level=0]")
@@ -2802,316 +2986,365 @@ def _build_fishing_hut(seed: int, style: str, variant: Optional[str]) -> Tuple[V
         for z in range(L):
             g.set(x, water_y, z, water_blk, "water")
 
-    # Helper to drop wooden stilts straight into water down to y=0 (never stone/dirt!)
-    def _stilt(sx: int, sz: int, y_top: int = deck_y - 1, wood: str = "stripped_spruce_log[axis=y]") -> None:
+    def _stilt(sx: int, sz: int, y_top: int = deck_y - 1, wood: str = f"stripped_{main_wood}_log[axis=y]") -> None:
         blk = _b(wood)
         for yy in range(0, y_top + 1):
             g.set(sx, yy, sz, blk, "frame_roof")
 
-    # 2. Wooden stilt deck & pier (y=5)
-    # Main hut deck: x in 2..11, z in 2..10
-    # Wrap-around porch apron: x in 1..12, z in 10..12
-    # West net-rack apron: x in 1..3, z in 13..14
-    # Front pier walkway: x in 4..8, z in 13..16
-    # East boat-side dock: x in 12..13, z in 4..10
+    # 2. Wooden stilt deck & pier (y=5) scaled cleanly with hut width/depth
     deck_cells: Set[Tuple[int, int]] = set()
-    for x in range(2, 12):
-        for z in range(2, 11):
+    for x in range(hx0, hx1 + 1):
+        for z in range(hz0, hz1 + 1):
             deck_cells.add((x, z))
-    for x in range(1, 13):
-        for z in range(10, 13):
+    for x in range(hx0 - 1, hx1 + 2):
+        for z in range(hz1, hz1 + 3):
             deck_cells.add((x, z))
-    for x in range(1, 4):
-        for z in range(13, 15):
+    for x in range(hx0 - 1, hx0 + 2):
+        for z in range(hz1 + 3, hz1 + 5):
             deck_cells.add((x, z))
-    for x in range(4, 9):
-        for z in range(13, 17):
+    pier_x0, pier_x1 = max(hx0 + 2, h_cx - 2), min(hx1 - 2, h_cx + 2)
+    for x in range(pier_x0, pier_x1 + 1):
+        for z in range(hz1 + 3, hz1 + 7):
             deck_cells.add((x, z))
-    for x in range(12, 14):
-        for z in range(4, 11):
+    for x in range(hx1 + 1, hx1 + 3):
+        for z in range(hz0 + 2, hz1 + 1):
             deck_cells.add((x, z))
 
     for (x, z) in deck_cells:
-        g.set(x, deck_y, z, _b("spruce_planks"), "wall")
+        g.set(x, deck_y, z, _b(planks_a), "wall")
 
-    # Corner & span wooden stilts extending down to y=0 (pure timber — zero seabed!)
     stilt_pts = [
-        (2, 2), (6, 2), (11, 2),
-        (2, 6), (11, 6),
-        (1, 5),  # supports exterior chimney base above water!
-        (1, 10), (2, 10), (6, 10), (11, 10), (12, 10),
-        (1, 12), (4, 12), (8, 12), (12, 12),
-        (1, 14), (3, 14),
-        (4, 16), (8, 16),
-        (13, 4), (13, 7), (13, 10),
+        (hx0, hz0), (h_cx, hz0), (hx1, hz0),
+        (hx0, (hz0 + hz1) // 2), (hx1, (hz0 + hz1) // 2),
+        (hx0 - 1, hz0 + 3),
+        (hx0 - 1, hz1), (hx0, hz1), (h_cx, hz1), (hx1, hz1), (hx1 + 1, hz1),
+        (hx0 - 1, hz1 + 2), (pier_x0, hz1 + 2), (pier_x1, hz1 + 2), (hx1 + 1, hz1 + 2),
+        (hx0 - 1, hz1 + 4), (hx0 + 1, hz1 + 4),
+        (pier_x0, hz1 + 6), (pier_x1, hz1 + 6),
+        (hx1 + 2, hz0 + 2), (hx1 + 2, (hz0 + hz1) // 2 + 1), (hx1 + 2, hz1),
     ]
     for sx, sz in stilt_pts:
-        _stilt(sx, sz, deck_y - 1, "dark_oak_log[axis=y]" if (sx + sz) % 3 == 0 else "stripped_spruce_log[axis=y]")
+        _stilt(sx, sz, deck_y - 1, trim_log_y if (sx + sz) % 3 == 0 else f"stripped_{main_wood}_log[axis=y]")
 
-    # Rich pier rim slab skirt under deck edges for grounded carpentry silhouette
     for (x, z) in deck_cells:
         if any((x + dx, z + dz) not in deck_cells for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-            if g.get(x, deck_y, z).short_name == "spruce_planks":
-                g.set(x, deck_y, z, _b("dark_oak_planks"), "frame_roof")
+            if g.get(x, deck_y, z).short_name == planks_a:
+                g.set(x, deck_y, z, _b(planks_b), "frame_roof")
 
-    # Interior parquet/checkered floor pattern (2 distinct materials inside x=3..10, z=3..9 -> +12 floor score!)
-    for x in range(3, 11):
-        for z in range(3, 10):
-            if (x + z) % 2 == 0:
-                g.set(x, deck_y, z, _b("spruce_planks"), "wall")
-            else:
-                g.set(x, deck_y, z, _b("dark_oak_planks"), "wall")
+    # Interior checkered floor
+    for x in range(hx0 + 1, hx1):
+        for z in range(hz0 + 1, hz1):
+            g.set(x, deck_y, z, _b(planks_a if (x + z) % 2 == 0 else planks_b), "wall")
 
     # Pier mooring posts with lanterns
-    for mx, mz in ((4, 16), (8, 16), (13, 4)):
-        _stilt(mx, mz, deck_y + 2, "stripped_spruce_log[axis=y]")
+    for mx, mz in ((pier_x0, hz1 + 6), (pier_x1, hz1 + 6), (hx1 + 2, hz0 + 2)):
+        _stilt(mx, mz, deck_y + 2, f"stripped_{main_wood}_log[axis=y]")
         _lantern(g, mx, deck_y + 3, mz, hanging=False)
-    # Mooring bollard beside boat
-    _stilt(12, 12, deck_y + 1, "dark_oak_log[axis=y]")
+    _stilt(hx1 + 1, hz1 + 2, deck_y + 1, trim_log_y)
 
-    # Pier fence railings (keep front pier mouth x=5..7,z=16 and door path x=6 open!)
+    # Pier railings (keep front pier mouth open!)
     fence_pts = [
-        (4, 13), (4, 14), (4, 15),
-        (8, 13), (8, 14), (8, 15),
-        (9, 12), (10, 12), (11, 12),
-        (1, 11), (1, 12),
-        (13, 5), (13, 6), (13, 8), (13, 9),
+        (pier_x0, hz1 + 3), (pier_x0, hz1 + 4), (pier_x0, hz1 + 5),
+        (pier_x1, hz1 + 3), (pier_x1, hz1 + 4), (pier_x1, hz1 + 5),
+        (hx0 - 1, hz1 + 1), (hx0 - 1, hz1 + 2),
+        (hx1 + 2, hz0 + 3), (hx1 + 2, hz0 + 4), (hx1 + 2, hz1 - 2), (hx1 + 2, hz1 - 1),
     ]
+    for fx_r in range(pier_x1 + 1, hx1 + 1):
+        fence_pts.append((fx_r, hz1 + 2))
     for fx, fz in fence_pts:
-        g.set(fx, deck_y + 1, fz, _b("spruce_fence"), "frame_roof")
+        g.set(fx, deck_y + 1, fz, _b(fence_sn), "frame_roof")
 
-    # Net-drying rack on west apron (x=1..3, z=13..14)
+    # Net-drying rack on west apron
     for ry in (deck_y + 1, deck_y + 2, deck_y + 3):
-        g.set(1, ry, 14, _b("spruce_fence"), "frame_roof")
-        g.set(3, ry, 14, _b("spruce_fence"), "frame_roof")
-    g.set(2, deck_y + 3, 14, _b("spruce_fence"), "frame_roof")
-    g.set(2, deck_y + 2, 14, _b("cobweb"), "accent")
-    g.set(2, deck_y + 1, 14, _b("cobweb"), "accent")
-    _barrel(g, 1, deck_y + 1, 13, facing="up")
-    _barrel(g, 3, deck_y + 1, 13, facing="up")
+        g.set(hx0 - 1, ry, hz1 + 4, _b(fence_sn), "frame_roof")
+        g.set(hx0 + 1, ry, hz1 + 4, _b(fence_sn), "frame_roof")
+    g.set(hx0, deck_y + 3, hz1 + 4, _b(fence_sn), "frame_roof")
+    g.set(hx0, deck_y + 2, hz1 + 4, _b("cobweb"), "accent")
+    g.set(hx0, deck_y + 1, hz1 + 4, _b("cobweb"), "accent")
+    _barrel(g, hx0 - 1, deck_y + 1, hz1 + 3, facing="up")
+    _barrel(g, hx0 + 1, deck_y + 1, hz1 + 3, facing="up")
 
     # Pier fish cargo & wash cauldron
-    _barrel(g, 12, deck_y + 1, 5, facing="up")
-    _barrel(g, 12, deck_y + 1, 6, facing="up")
-    g.set(12, deck_y + 1, 7, _b("water_cauldron[level=3]"), "accent")
-    _chest(g, 12, deck_y + 1, 8, facing="east")
-    _barrel(g, 9, deck_y + 1, 11, facing="up")
-    g.set(10, deck_y + 1, 11, _b("composter[level=4]"), "accent")
+    _barrel(g, hx1 + 1, deck_y + 1, hz0 + 3, facing="up")
+    _barrel(g, hx1 + 1, deck_y + 1, hz0 + 4, facing="up")
+    g.set(hx1 + 1, deck_y + 1, hz0 + 5, _b("water_cauldron[level=3]"), "accent")
+    _chest(g, hx1 + 1, deck_y + 1, hz0 + 6, facing="east")
+    _barrel(g, pier_x1 + 1, deck_y + 1, hz1 + 1, facing="up")
+    g.set(hx1 - 1, deck_y + 1, hz1 + 1, _b("composter[level=4]"), "accent")
 
-    # 3. Moored small fishing boat sitting directly on water (y=4..5, x=14..16, z=10..15)
-    # Zero seabed underneath; pure water surrounds the skiff!
-    for z in range(11, 15):
-        g.set(15, water_y, z, _b("spruce_planks"), "accent")
-    g.set(15, water_y, 10, _b("dark_oak_stairs[facing=south,half=bottom]"), "accent")
-    g.set(15, water_y, 15, _b("dark_oak_stairs[facing=north,half=bottom]"), "accent")
-    for z in range(11, 15):
-        g.set(14, water_y, z, _b("spruce_stairs[facing=east,half=bottom]"), "accent")
-        g.set(16, water_y, z, _b("spruce_stairs[facing=west,half=bottom]"), "accent")
-    g.set(14, water_y + 1, 11, _b("spruce_slab[type=bottom]"), "accent")
-    g.set(16, water_y + 1, 11, _b("spruce_slab[type=bottom]"), "accent")
-    g.set(14, water_y + 1, 14, _b("spruce_slab[type=bottom]"), "accent")
-    g.set(16, water_y + 1, 14, _b("spruce_slab[type=bottom]"), "accent")
-    # Boat catch barrel + tiny bow lantern post
-    _barrel(g, 15, water_y + 1, 12, facing="up")
-    g.set(15, water_y + 1, 14, _b("spruce_fence"), "frame_roof")
-    _lantern(g, 15, water_y + 2, 14, hanging=False)
-    # Mooring chain from dock post (12, 6, 12) across to boat (14, 6, 12)
-    g.set(13, deck_y + 1, 12, _b("chain[axis=x]"), "accent")
+    # 3. Moored small fishing boat sitting directly on water
+    bx_m = hx1 + 4
+    bz0 = hz1
+    for z in range(bz0 + 1, bz0 + 5):
+        g.set(bx_m, water_y, z, _b(planks_a), "accent")
+    g.set(bx_m, water_y, bz0, _b(f"{trim_wood}_stairs[facing=south,half=bottom]"), "accent")
+    g.set(bx_m, water_y, bz0 + 5, _b(f"{trim_wood}_stairs[facing=north,half=bottom]"), "accent")
+    for z in range(bz0 + 1, bz0 + 5):
+        g.set(bx_m - 1, water_y, z, _b(f"{main_wood}_stairs[facing=east,half=bottom]"), "accent")
+        g.set(bx_m + 1, water_y, z, _b(f"{main_wood}_stairs[facing=west,half=bottom]"), "accent")
+    for sbx in (bx_m - 1, bx_m + 1):
+        g.set(sbx, water_y + 1, bz0 + 1, _b(f"{main_wood}_slab[type=bottom]"), "accent")
+        g.set(sbx, water_y + 1, bz0 + 4, _b(f"{main_wood}_slab[type=bottom]"), "accent")
+    _barrel(g, bx_m, water_y + 1, bz0 + 2, facing="up")
+    g.set(bx_m, water_y + 1, bz0 + 4, _b(fence_sn), "frame_roof")
+    _lantern(g, bx_m, water_y + 2, bz0 + 4, hanging=False)
+    g.set(hx1 + 2, deck_y + 1, bz0 + 2, _b("chain[axis=x]"), "accent")
 
-    # 4. Cozy Orthogonal Fishing Hut Shell (x=2..11, z=2..10, floor y=5, ceiling y=9)
-    hx0, hx1, hz0, hz1 = 2, 11, 2, 10
-    # Corner timber posts
-    for cx, cz in ((hx0, hz0), (hx1, hz0), (hx0, hz1), (hx1, hz1)):
+    # 4. Cozy Orthogonal Fishing Hut Shell
+    for cx_p, cz_p in ((hx0, hz0), (hx1, hz0), (hx0, hz1), (hx1, hz1)):
         for y in range(deck_y, ceil_y + 1):
-            g.set(cx, y, cz, _b("dark_oak_log[axis=y]"), "frame_roof")
+            g.set(cx_p, y, cz_p, _b(trim_log_y), "frame_roof")
 
-    # Wall bands: lower warm spruce/deepslate dado (y=6), calm calcite/diorite plaster (y=7..8), dark_oak beam (y=9)
     for x in range(hx0 + 1, hx1):
         for z in (hz0, hz1):
-            g.set(x, deck_y + 1, z, _b("deepslate_bricks" if z == hz0 else "spruce_planks"), "wall")
+            g.set(x, deck_y + 1, z, _b("deepslate_bricks" if z == hz0 else planks_a), "wall")
             for y in (deck_y + 2, deck_y + 3):
                 g.set(x, y, z, _pick(("calcite", "calcite", "diorite"), x, y, z, seed + 19), "wall")
-            g.set(x, ceil_y, z, _b("dark_oak_log[axis=x]"), "frame_roof")
+            g.set(x, ceil_y, z, _b(trim_log_x), "frame_roof")
     for z in range(hz0 + 1, hz1):
         for x in (hx0, hx1):
-            g.set(x, deck_y + 1, z, _b("cobbled_deepslate" if x == hx0 and 4 <= z <= 6 else "spruce_planks"), "wall")
+            g.set(x, deck_y + 1, z, _b("cobbled_deepslate" if x == hx0 and hz0 + 2 <= z <= hz0 + 4 else planks_a), "wall")
             for y in (deck_y + 2, deck_y + 3):
                 g.set(x, y, z, _pick(("calcite", "calcite", "diorite"), x, y, z, seed + 23), "wall")
-            g.set(x, ceil_y, z, _b("dark_oak_log[axis=z]"), "frame_roof")
+            g.set(x, ceil_y, z, _b(trim_log_z), "frame_roof")
 
-    # Front door at (6, 6..7, 10) facing south — solid stripped_spruce_log jambs & dark_oak lintel (0 gapped doors!)
-    g.set(5, deck_y + 1, hz1, _b("stripped_spruce_log[axis=y]"), "frame_roof")
-    g.set(5, deck_y + 2, hz1, _b("stripped_spruce_log[axis=y]"), "frame_roof")
-    g.set(7, deck_y + 1, hz1, _b("stripped_spruce_log[axis=y]"), "frame_roof")
-    g.set(7, deck_y + 2, hz1, _b("stripped_spruce_log[axis=y]"), "frame_roof")
-    g.set(6, deck_y + 3, hz1, _b("dark_oak_log[axis=x]"), "frame_roof")
-    _door(g, 6, deck_y + 1, hz1, kind="spruce_door", facing="south", hinge="left")
-    # Hanging porch lanterns flanking front door
-    g.set(4, ceil_y - 1, hz1 + 1, _b("spruce_fence"), "frame_roof")
-    _lantern(g, 4, ceil_y - 2, hz1 + 1, hanging=True)
-    g.set(8, ceil_y - 1, hz1 + 1, _b("spruce_fence"), "frame_roof")
-    _lantern(g, 8, ceil_y - 2, hz1 + 1, hanging=True)
+    # Front door at h_cx facing south — solid jambs & lintel
+    g.set(h_cx - 1, deck_y + 1, hz1, _b(f"stripped_{main_wood}_log[axis=y]"), "frame_roof")
+    g.set(h_cx - 1, deck_y + 2, hz1, _b(f"stripped_{main_wood}_log[axis=y]"), "frame_roof")
+    g.set(h_cx + 1, deck_y + 1, hz1, _b(f"stripped_{main_wood}_log[axis=y]"), "frame_roof")
+    g.set(h_cx + 1, deck_y + 2, hz1, _b(f"stripped_{main_wood}_log[axis=y]"), "frame_roof")
+    g.set(h_cx, deck_y + 3, hz1, _b(trim_log_x), "frame_roof")
+    _door(g, h_cx, deck_y + 1, hz1, kind=f"{main_wood}_door", facing="south", hinge="left")
 
-    # Connected glass_pane windows (every pane enclosed by solid wall blocks -> 0 disconnected panes!)
+    # Porch lanterns or striped awning
+    if has_awning:
+        for ax_c in range(h_cx - 2, h_cx + 3):
+            g.set(ax_c, ceil_y - 1, hz1 + 1, _b(awn_a if ax_c % 2 == 0 else awn_b), "accent")
+            g.set(ax_c, ceil_y - 1, hz1 + 2, _b(awn_a if ax_c % 2 == 0 else awn_b), "accent")
+        g.set(h_cx - 2, ceil_y - 2, hz1 + 2, _b(fence_sn), "frame_roof")
+        g.set(h_cx + 2, ceil_y - 2, hz1 + 2, _b(fence_sn), "frame_roof")
+        _lantern(g, h_cx, ceil_y - 2, hz1 + 1, hanging=True)
+    else:
+        g.set(h_cx - 2, ceil_y - 1, hz1 + 1, _b(fence_sn), "frame_roof")
+        _lantern(g, h_cx - 2, ceil_y - 2, hz1 + 1, hanging=True)
+        g.set(h_cx + 2, ceil_y - 1, hz1 + 1, _b(fence_sn), "frame_roof")
+        _lantern(g, h_cx + 2, ceil_y - 2, hz1 + 1, hanging=True)
+
+    # Connected glass_pane windows
     win_pane = _b("glass_pane")
     for wx, wy, wz in (
-        (3, deck_y + 2, hz1), (4, deck_y + 2, hz1),
-        (8, deck_y + 2, hz1), (9, deck_y + 2, hz1),
-        (7, deck_y + 2, hz0), (8, deck_y + 2, hz0),
-        (hx1, deck_y + 2, 5), (hx1, deck_y + 2, 6),
-        (hx0, deck_y + 2, 8),
+        (hx0 + 1, deck_y + 2, hz1), (hx0 + 2, deck_y + 2, hz1),
+        (hx1 - 2, deck_y + 2, hz1), (hx1 - 1, deck_y + 2, hz1),
+        (h_cx + 1, deck_y + 2, hz0), (h_cx + 2, deck_y + 2, hz0),
+        (hx1, deck_y + 2, hz0 + 3), (hx1, deck_y + 2, hz0 + 4),
+        (hx0, deck_y + 2, hz1 - 2),
     ):
         g.set(wx, wy, wz, win_pane, "accent")
 
-    # Outside flower boxes beneath windows (poppy/cornflower/azalea)
     def _flower_box(fx: int, fy: int, fz: int, trap_face: str, flower: str) -> None:
         g.set(fx, fy, fz, _b("grass_block"), "accent")
         g.set(fx, fy + 1, fz, _b(flower), "accent")
-        g.set(fx, fy, fz + (1 if trap_face == "south" else (-1 if trap_face == "north" else 0)),
-              _b(f"spruce_trapdoor[facing={trap_face},half=bottom,open=true]"), "accent") if trap_face in ("north", "south") else None
-        if trap_face in ("east", "west"):
+        if trap_face in ("north", "south"):
+            off = 1 if trap_face == "south" else -1
+            if not g.has(fx, fy, fz + off):
+                g.set(fx, fy, fz + off, _b(f"{trap_sn}[facing={trap_face},half=bottom,open=true]"), "accent")
+        else:
             off = 1 if trap_face == "east" else -1
             if not g.has(fx + off, fy, fz):
-                g.set(fx + off, fy, fz, _b(f"spruce_trapdoor[facing={trap_face},half=bottom,open=true]"), "accent")
+                g.set(fx + off, fy, fz, _b(f"{trap_sn}[facing={trap_face},half=bottom,open=true]"), "accent")
 
-    _flower_box(3, deck_y + 1, hz1 + 1, "south", "poppy")
-    _flower_box(9, deck_y + 1, hz1 + 1, "south", "cornflower")
-    _flower_box(7, deck_y + 1, hz0 - 1, "north", "poppy")
-    _flower_box(8, deck_y + 1, hz0 - 1, "north", "cornflower")
-    _flower_box(hx1 + 1, deck_y + 1, 5, "east", "poppy")
-    _flower_box(hx1 + 1, deck_y + 1, 6, "east", "cornflower")
+    _flower_box(hx0 + 1, deck_y + 1, hz1 + 1, "south", fl_a)
+    _flower_box(hx1 - 1, deck_y + 1, hz1 + 1, "south", fl_b)
+    _flower_box(h_cx + 1, deck_y + 1, hz0 - 1, "north", fl_a)
+    _flower_box(h_cx + 2, deck_y + 1, hz0 - 1, "north", fl_b)
+    _flower_box(hx1 + 1, deck_y + 1, hz0 + 3, "east", fl_a)
+    _flower_box(hx1 + 1, deck_y + 1, hz0 + 4, "east", fl_b)
 
-    # 5. Exposed interior ceiling beams (y=9 -> 15/15 ceiling depth!)
+    # 5. Exposed interior ceiling beams
+    ridge_z = (hz0 + hz1) // 2
     for x in range(hx0 + 1, hx1):
         for z in range(hz0 + 1, hz1):
-            if x in (5, 8):
-                g.set(x, ceil_y, z, _b("dark_oak_log[axis=z]"), "frame_roof")
-            elif z == 6:
-                g.set(x, ceil_y, z, _b("dark_oak_log[axis=x]"), "frame_roof")
+            if x in (hx0 + 3, hx1 - 3):
+                g.set(x, ceil_y, z, _b(trim_log_z), "frame_roof")
+            elif z == ridge_z:
+                g.set(x, ceil_y, z, _b(trim_log_x), "frame_roof")
             elif (x + z) % 2 == 0:
-                g.set(x, ceil_y, z, _b("spruce_slab[type=top]"), "frame_roof")
+                g.set(x, ceil_y, z, _b(f"{roof_sl_sn}[type=top]"), "frame_roof")
             else:
-                g.set(x, ceil_y, z, _b("spruce_planks"), "wall")
-    # Hanging interior lantern directly under center beam (full 2-block headroom below at y=6..7!)
-    _lantern(g, 6, ceil_y - 1, 6, hanging=True)
+                g.set(x, ceil_y, z, _b(planks_a), "wall")
+    _lantern(g, h_cx, ceil_y - 1, ridge_z, hanging=True)
 
-    # 6. Steep East-West Gable Roof (deepslate_tile trim + spruce roof slopes, y=9..14) + South Dormer + Chimney
-    ridge_z = 6
+    # 6. Seed-varied roof profile: gable / barn / elven
+    half_d = (hz1 - hz0) // 2 + 1
     for x in range(hx0 - 1, hx1 + 2):
         is_trim = x in (hx0 - 1, hx1 + 1)
-        st_name = "deepslate_tile_stairs" if is_trim else "spruce_stairs"
-        sl_name = "deepslate_tile_slab" if is_trim else "spruce_slab"
-        # North slope (z=1..5) and South slope (z=7..11)
-        for step in range(6):
-            ry = ceil_y + step
-            zn = ridge_z - 5 + step
-            zs = ridge_z + 5 - step
-            if step == 5:
-                g.set(x, ry, ridge_z, _b(f"{sl_name}[type=bottom]"), "frame_roof")
-                g.set(x, ry - 1, ridge_z, _b("dark_oak_log[axis=x]"), "frame_roof")
-            else:
-                g.set(x, ry, zn, _b(f"{st_name}[facing=south,half=bottom]"), "frame_roof")
-                g.set(x, ry, zs, _b(f"{st_name}[facing=north,half=bottom]"), "frame_roof")
-                if not is_trim and step >= 1:
-                    # Underside inverted opposite stair for crisp watertight eave soffit!
-                    g.set(x, ry - 1, zn, _b(f"{st_name}[facing=north,half=top]"), "frame_roof")
-                    g.set(x, ry - 1, zs, _b(f"{st_name}[facing=south,half=top]"), "frame_roof")
+        st_name = trim_st_sn if is_trim else roof_st_sn
+        sl_name = trim_sl_sn if is_trim else roof_sl_sn
+        if roof_type == "barn":
+            # Steep lower gambrel walls + flatter upper crown
+            for side_s, z_dir, f_in, f_out in ((-1, -1, "south", "north"), (1, 1, "north", "south")):
+                for step in range(3):
+                    ry = ceil_y + step * 2
+                    zz = ridge_z + side_s * (half_d - step)
+                    g.set(x, ry, zz, _b(f"{st_name}[facing={f_in},half=bottom]"), "frame_roof")
+                    if step < 2:
+                        g.set(x, ry + 1, zz, _b(trim_log_x if is_trim else planks_b), "frame_roof")
+                # Upper shallow slope to ridge
+                g.set(x, ceil_y + 4, ridge_z + side_s * max(1, half_d - 3), _b(f"{sl_name}[type=bottom]"), "frame_roof")
+                g.set(x, ceil_y + 4, ridge_z + side_s * max(1, half_d - 4), _b(f"{sl_name}[type=top]"), "frame_roof")
+            g.set(x, ceil_y + 5, ridge_z, _b(f"{sl_name}[type=bottom]"), "frame_roof")
+            g.set(x, ceil_y + 4, ridge_z, _b(trim_log_x), "frame_roof")
+        elif roof_type == "elven":
+            # Swept concave upturned eaves + dramatic high ridge peak
+            for step in range(half_d + 1):
+                lift = 0 if step <= 1 else (step - 1) + (1 if step >= half_d - 1 else 0)
+                ry = ceil_y + lift
+                zn = ridge_z - half_d + step
+                zs = ridge_z + half_d - step
+                if step == half_d:
+                    g.set(x, ry, ridge_z, _b(trim_log_x if is_trim else f"{sl_name}[type=bottom]"), "frame_roof")
+                    if is_trim:
+                        g.set(x, ry + 1, ridge_z, _b(f"{trim_sl_sn}[type=bottom]"), "frame_roof")
+                else:
+                    g.set(x, ry, zn, _b(f"{st_name}[facing=south,half=bottom]"), "frame_roof")
+                    g.set(x, ry, zs, _b(f"{st_name}[facing=north,half=bottom]"), "frame_roof")
+                    if not is_trim and step >= 1:
+                        g.set(x, ry - 1, zn, _b(f"{st_name}[facing=north,half=top]"), "frame_roof")
+                        g.set(x, ry - 1, zs, _b(f"{st_name}[facing=south,half=top]"), "frame_roof")
+        else:
+            for step in range(half_d + 1):
+                ry = ceil_y + step
+                zn = ridge_z - half_d + step
+                zs = ridge_z + half_d - step
+                if step == half_d:
+                    g.set(x, ry, ridge_z, _b(f"{sl_name}[type=bottom]"), "frame_roof")
+                    g.set(x, ry - 1, ridge_z, _b(trim_log_x), "frame_roof")
+                else:
+                    g.set(x, ry, zn, _b(f"{st_name}[facing=south,half=bottom]"), "frame_roof")
+                    g.set(x, ry, zs, _b(f"{st_name}[facing=north,half=bottom]"), "frame_roof")
+                    if not is_trim and step >= 1:
+                        g.set(x, ry - 1, zn, _b(f"{st_name}[facing=north,half=top]"), "frame_roof")
+                        g.set(x, ry - 1, zs, _b(f"{st_name}[facing=south,half=top]"), "frame_roof")
 
-    # Fill gable triangles at x=2 and x=11 with plaster + framed attic windows
+    # Fill gable triangles at hx0 and hx1
     for gx in (hx0, hx1):
-        for step in range(1, 5):
+        for step in range(1, half_d):
             ry = ceil_y + step
-            for gz in range(ridge_z - 5 + step + 1, ridge_z + 5 - step):
+            for gz in range(ridge_z - half_d + step + 1, ridge_z + half_d - step):
                 g.set(gx, ry, gz, _pick(("calcite", "diorite"), gx, ry, gz, seed + 41), "wall")
         g.set(gx, ceil_y + 2, ridge_z, _b("glass_pane"), "accent")
 
-    # South Dormer centered at x=5..7 overlooking the front pier!
-    for dx_d in (5, 7):
-        for y in (ceil_y + 1, ceil_y + 2):
-            for z in (9, 10):
-                g.set(dx_d, y, z, _b("spruce_planks"), "wall")
-    for z in (9, 10):
-        g.set(5, ceil_y + 3, z, _b("deepslate_tile_stairs[facing=east,half=bottom]"), "frame_roof")
-        g.set(7, ceil_y + 3, z, _b("deepslate_tile_stairs[facing=west,half=bottom]"), "frame_roof")
-        g.set(6, ceil_y + 3, z, _b("deepslate_tile_slab[type=bottom]"), "frame_roof")
-    g.set(6, ceil_y + 1, 10, _b("spruce_planks"), "wall")
-    g.set(6, ceil_y + 2, 10, _b("glass_pane"), "accent")
+    # Dormer(s) on south slope
+    dormer_xs = [h_cx - 2, h_cx + 2] if extra_w >= 2 else [h_cx + (rng.choice([-1, 0, 1]) if roof_type == "gable" else 0)]
+    for dcx in dormer_xs:
+        dcx = max(hx0 + 2, min(hx1 - 2, dcx))
+        for dx_d in (dcx - 1, dcx + 1):
+            for y in (ceil_y + 1, ceil_y + 2):
+                for z in (hz1 - 1, hz1):
+                    g.set(dx_d, y, z, _b(planks_a), "wall")
+        for z in (hz1 - 1, hz1):
+            g.set(dcx - 1, ceil_y + 3, z, _b(f"{trim_st_sn}[facing=east,half=bottom]"), "frame_roof")
+            g.set(dcx + 1, ceil_y + 3, z, _b(f"{trim_st_sn}[facing=west,half=bottom]"), "frame_roof")
+            g.set(dcx, ceil_y + 3, z, _b(f"{trim_sl_sn}[type=bottom]"), "frame_roof")
+        g.set(dcx, ceil_y + 1, hz1, _b(planks_a), "wall")
+        g.set(dcx, ceil_y + 2, hz1, _b("glass_pane"), "accent")
 
-    # Stone chimney rising on west wall (ONLY from y=5 up! Wooden stilt sits underneath at y=0..4!)
-    for y in range(deck_y, 15):
-        g.set(1, y, 5, _pick(("cobbled_deepslate", "deepslate_bricks", "stone_bricks"), 1, y, 5, seed + 53), "frame_roof")
-    g.set(1, 15, 5, _b("campfire[facing=north,lit=true]"), "accent")
+    # Stone chimney rising on west wall (y=5 up; wooden stilt sits beneath at y=0..4!)
+    ch_z = hz0 + 3
+    ch_top = ceil_y + half_d + 1
+    for y in range(deck_y, ch_top):
+        g.set(hx0 - 1, y, ch_z, _pick(("cobbled_deepslate", "deepslate_bricks", "stone_bricks"), hx0 - 1, y, ch_z, seed + 53), "frame_roof")
+    g.set(hx0 - 1, ch_top, ch_z, _b("campfire[facing=north,lit=true]"), "accent")
     for dx_t, dz_t, tf in ((1, 0, "east"), (-1, 0, "west"), (0, 1, "south"), (0, -1, "north")):
-        tx, tz = 1 + dx_t, 5 + dz_t
+        tx, tz = hx0 - 1 + dx_t, ch_z + dz_t
         if 0 <= tx < W and 0 <= tz < L:
-            g.set(tx, 15, tz, _b(f"spruce_trapdoor[facing={tf},half=bottom,open=true]"), "accent")
+            g.set(tx, ch_top, tz, _b(f"{trap_sn}[facing={tf},half=bottom,open=true]"), "accent")
 
-    # 7. Dense Atmospheric Fisherman Interior (hut_main: origin [2,5,2], size [10,5,9])
-    # Cozy carpet rug across center
-    for x in range(5, 9):
-        for z in range(4, 8):
-            g.set(x, deck_y + 1, z, _b("blue_carpet" if (x + z) % 2 == 0 else "brown_carpet"), "accent")
+    # 7. Dense Atmospheric Fisherman Interior
+    for x in range(h_cx - 1, h_cx + 3):
+        for z in range(hz0 + 2, hz1 - 2):
+            g.set(x, deck_y + 1, z, _b(f"{carp_a}_carpet" if (x + z) % 2 == 0 else f"{carp_b}_carpet"), "accent")
 
-    # West wall (x=3): hearth/smoker fireplace + barrels + crafting station + potted plant
-    _barrel(g, 3, deck_y + 1, 3, facing="up")
-    _pot(g, 3, deck_y + 2, 3, "potted_fern")
-    _barrel(g, 3, deck_y + 1, 4, facing="up")
-    g.set(3, deck_y + 1, 5, _b("smoker[facing=east,lit=true]"), "accent")
-    g.set_block_entity(3, deck_y + 1, 5, "minecraft:smoker", {})
-    g.set(3, deck_y + 2, 5, _b("campfire[facing=east,lit=true]"), "accent")
-    g.set(3, deck_y + 3, 5, _b("deepslate_brick_slab[type=bottom]"), "frame_roof")
-    g.set(3, deck_y + 1, 6, _b("furnace[facing=east,lit=true]"), "accent")
-    g.set_block_entity(3, deck_y + 1, 6, "minecraft:furnace", {})
-    _candle(g, 3, deck_y + 2, 6, color="white", candles=2, lit=True)
-    g.set(3, deck_y + 1, 7, _b("crafting_table"), "accent")
-    g.set(3, deck_y + 1, 8, _b("spruce_planks"), "accent")
-    _pot(g, 3, deck_y + 2, 8, "potted_azalea_bush")
+    _barrel(g, hx0 + 1, deck_y + 1, hz0 + 1, facing="up")
+    _pot(g, hx0 + 1, deck_y + 2, hz0 + 1, "potted_fern")
+    _barrel(g, hx0 + 1, deck_y + 1, hz0 + 2, facing="up")
+    g.set(hx0 + 1, deck_y + 1, hz0 + 3, _b("smoker[facing=east,lit=true]"), "accent")
+    g.set_block_entity(hx0 + 1, deck_y + 1, hz0 + 3, "minecraft:smoker", {})
+    g.set(hx0 + 1, deck_y + 2, hz0 + 3, _b("campfire[facing=east,lit=true]"), "accent")
+    g.set(hx0 + 1, deck_y + 3, hz0 + 3, _b("deepslate_brick_slab[type=bottom]"), "frame_roof")
+    g.set(hx0 + 1, deck_y + 1, hz0 + 4, _b("furnace[facing=east,lit=true]"), "accent")
+    g.set_block_entity(hx0 + 1, deck_y + 1, hz0 + 4, "minecraft:furnace", {})
+    _candle(g, hx0 + 1, deck_y + 2, hz0 + 4, color="white", candles=2, lit=True)
+    g.set(hx0 + 1, deck_y + 1, hz0 + 5, _b("crafting_table"), "accent")
+    g.set(hx0 + 1, deck_y + 1, hz1 - 2, _b(planks_a), "accent")
+    _pot(g, hx0 + 1, deck_y + 2, hz1 - 2, "potted_azalea_bush")
 
-    # North wall (z=3): cozy bed + bookshelf + chest + barrels + urn tree
-    _bed(g, 5, deck_y + 1, 3, color="red", facing="west")
-    g.set(6, deck_y + 1, 3, _b("bookshelf"), "accent")
-    _lantern(g, 6, deck_y + 2, 3, hanging=False)
-    _chest(g, 7, deck_y + 1, 3, facing="south")
-    _barrel(g, 8, deck_y + 1, 3, facing="up")
-    _pot(g, 8, deck_y + 2, 3, "potted_cornflower")
-    g.set(9, deck_y + 1, 3, _b("chiseled_bookshelf[facing=south]"), "accent")
-    _urn_tree(g, 10, deck_y + 1, 3, leaves="flowering_azalea_leaves")
+    _bed(g, hx0 + 3, deck_y + 1, hz0 + 1, color=carp_a, facing="west")
+    g.set(hx0 + 4, deck_y + 1, hz0 + 1, _b("bookshelf"), "accent")
+    _lantern(g, hx0 + 4, deck_y + 2, hz0 + 1, hanging=False)
+    _chest(g, hx0 + 5, deck_y + 1, hz0 + 1, facing="south")
+    _barrel(g, hx0 + 6, deck_y + 1, hz0 + 1, facing="up")
+    _pot(g, hx0 + 6, deck_y + 2, hz0 + 1, "potted_cornflower")
+    g.set(hx1 - 2, deck_y + 1, hz0 + 1, _b("chiseled_bookshelf[facing=south]"), "accent")
+    _urn_tree(g, hx1 - 1, deck_y + 1, hz0 + 1, leaves="flowering_azalea_leaves")
 
-    # East wall (x=10): fisherman gear rack + shelves + cauldron + pot
-    _barrel(g, 10, deck_y + 1, 4, facing="up")
-    _pot(g, 10, deck_y + 2, 4, "potted_poppy")
-    _chest(g, 10, deck_y + 1, 5, facing="west")
-    g.set(10, deck_y + 1, 6, _b("cartography_table"), "accent")
-    g.set(10, deck_y + 1, 7, _b("water_cauldron[level=3]"), "accent")
-    g.set(10, deck_y + 1, 8, _b("bookshelf"), "accent")
-    _candle(g, 10, deck_y + 2, 8, color="yellow", candles=3, lit=True)
+    _barrel(g, hx1 - 1, deck_y + 1, hz0 + 2, facing="up")
+    _pot(g, hx1 - 1, deck_y + 2, hz0 + 2, "potted_poppy")
+    _chest(g, hx1 - 1, deck_y + 1, hz0 + 3, facing="west")
+    g.set(hx1 - 1, deck_y + 1, hz0 + 4, _b("cartography_table"), "accent")
+    g.set(hx1 - 1, deck_y + 1, hz0 + 5, _b("water_cauldron[level=3]"), "accent")
+    g.set(hx1 - 1, deck_y + 1, hz1 - 2, _b("bookshelf"), "accent")
+    _candle(g, hx1 - 1, deck_y + 2, hz1 - 2, color="yellow", candles=3, lit=True)
 
-    # South wall (z=9): keep doorway (6, 6, 9) clear; decorate corners & benches
-    _barrel(g, 3, deck_y + 1, 9, facing="up")
-    _lantern(g, 3, deck_y + 2, 9, hanging=False)
-    g.set(4, deck_y + 1, 9, _b("spruce_stairs[facing=north,half=bottom]"), "accent")
-    g.set(8, deck_y + 1, 9, _b("spruce_stairs[facing=north,half=bottom]"), "accent")
-    _chest(g, 9, deck_y + 1, 9, facing="north")
-    _urn_tree(g, 10, deck_y + 1, 9, leaves="spruce_leaves")
+    _barrel(g, hx0 + 1, deck_y + 1, hz1 - 1, facing="up")
+    _lantern(g, hx0 + 1, deck_y + 2, hz1 - 1, hanging=False)
+    g.set(hx0 + 2, deck_y + 1, hz1 - 1, _b(f"{roof_st_sn}[facing=north,half=bottom]"), "accent")
+    g.set(h_cx + 2, deck_y + 1, hz1 - 1, _b(f"{roof_st_sn}[facing=north,half=bottom]"), "accent")
+    _chest(g, hx1 - 2, deck_y + 1, hz1 - 1, facing="north")
+    _urn_tree(g, hx1 - 1, deck_y + 1, hz1 - 1, leaves="spruce_leaves")
 
-    # Center fisherman's map table + candles + chairs (walkable clearance around door!)
-    g.set(6, deck_y + 1, 5, _b("cartography_table"), "accent")
-    g.set(7, deck_y + 1, 5, _b("spruce_slab[type=top]"), "accent")
-    _candle(g, 7, deck_y + 2, 5, color="orange", candles=3, lit=True)
-    g.set(6, deck_y + 1, 6, _b("spruce_stairs[facing=north,half=bottom]"), "accent")
-    g.set(7, deck_y + 1, 6, _b("spruce_stairs[facing=north,half=bottom]"), "accent")
+    g.set(h_cx, deck_y + 1, hz0 + 3, _b("cartography_table"), "accent")
+    g.set(h_cx + 1, deck_y + 1, hz0 + 3, _b(f"{roof_sl_sn}[type=top]"), "accent")
+    _candle(g, h_cx + 1, deck_y + 2, hz0 + 3, color="orange", candles=3, lit=True)
+    g.set(h_cx, deck_y + 1, hz0 + 4, _b(f"{roof_st_sn}[facing=north,half=bottom]"), "accent")
+    g.set(h_cx + 1, deck_y + 1, hz0 + 4, _b(f"{roof_st_sn}[facing=north,half=bottom]"), "accent")
 
     hut_rooms = [
         {"id": "hut_main", "role": "fishing_hut", "origin": [hx0, deck_y, hz0], "size": [hx1 - hx0 + 1, ceil_y - deck_y + 1, hz1 - hz0 + 1]},
     ]
+    door_pt = (h_cx, hz1 + 6)
+    norm, (min_x, min_y, min_z) = g.normalized()
+    door_pt = (door_pt[0] - min_x, door_pt[1] - min_z)
+    adj_rooms = [
+        {"id": r["id"], "role": r["role"], "origin": [r["origin"][0] - min_x, r["origin"][1] - min_y, r["origin"][2] - min_z], "size": list(r["size"])}
+        for r in hut_rooms
+    ]
+    _, _, _, rmx, _rmy, rmz = norm.bounds()
+    if chimney_side == "east":
+        norm = _flip_x_grid(norm, rmx + 1)
+        door_pt = (rmx - door_pt[0], door_pt[1])
+        adj_rooms = [
+            {"id": r["id"], "role": r["role"], "origin": [rmx - (r["origin"][0] + r["size"][0] - 1), r["origin"][1], r["origin"][2]], "size": list(r["size"])}
+            for r in adj_rooms
+        ]
+    if rot_steps:
+        _, _, _, rmx2, _rmy2, rmz2 = norm.bounds()
+        norm = v5.transform_grid(norm, VoxelGrid, rotate_deg=rot_deg)
+        door_pt = sa._rotate_local_point(door_pt[0], door_pt[1], rmx2, rmz2, rot_steps)
+        adj_rooms = [_rotate_room_dict(r, rmx2, rmz2, rot_steps) for r in adj_rooms]
+
     meta = _meta(
-        "fishing_hut", g, "Riverside Fishing Hut", seed, style, variant,
+        "fishing_hut", norm, "Riverside Fishing Hut", seed, style, variant,
         waterline_y=water_y,
-        door_local=(6, 16),
-        foundation_palette=["stripped_spruce_log", "dark_oak_log"],
-        rooms=hut_rooms,
+        door_local=door_pt,
+        foundation_palette=[f"stripped_{main_wood}_log", f"{trim_wood}_log"],
+        rooms=adj_rooms,
     )
-    norm, _ = g.normalized()
+    meta["hut_roof_type"] = roof_type
+    meta["hut_chimney_side"] = chimney_side
+    meta["hut_pier_side"] = sa.ROT_STEPS_TO_FACING[rot_steps]
+    meta["hut_size_xz"] = [hx1 - hx0 + 1, hz1 - hz0 + 1]
+    meta["hut_awning"] = has_awning
     wl_norm = int(meta.get("waterline_y", water_y))
     _fill_underwater_air(norm, wl_norm, w=meta["size"][0], l=meta["size"][2], exterior_only=False)
     meta["block_count"] = len(norm.blocks)
@@ -3335,14 +3568,37 @@ def _check_watchtower_reachability(grid: VoxelGrid, meta: Dict[str, Any]) -> Dic
             for (x, y, z) in visited
         )
 
-    door_block = grid.get(dx_door, anchor_y + 1, dz_door - 1)
-    door_at_y1 = door_block.short_name.endswith("_door") and dict(door_block.props).get("half") == "lower"
+    door_at_y1 = False
+    for ddx, ddz in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+        cand = grid.get(dx_door + ddx, anchor_y + 1, dz_door + ddz)
+        if cand.short_name.endswith("_door") and dict(cand.props).get("half") == "lower":
+            door_at_y1 = True
+            break
+
+    # Verify strictly 1x1 ladder hatch opening on Floor 2 and Top Platform (extra_floor_holes == 0)
+    extra_floor_holes = 0
+    floor_hole_counts: Dict[str, int] = {}
+    for rm in rooms:
+        ox, oy, oz = [int(v) for v in rm["origin"]]
+        rx, ry, rz = [int(v) for v in rm["size"]]
+        fy = oy + ry
+        open_cells = 0
+        for x in range(ox + 1, ox + rx - 1):
+            for z in range(oz + 1, oz + rz - 1):
+                blk = grid.get(x, fy, z)
+                if blk.short_name == "ladder" or not _is_player_support(blk):
+                    open_cells += 1
+        floor_hole_counts[f"{rm['id']}_ceiling_y{fy}"] = open_cells
+        if open_cells > 1:
+            extra_floor_holes += open_cells - 1
     return {
-        "ok": bool(zones) and all(zones.values()) and door_at_y1,
+        "ok": bool(zones) and all(zones.values()) and door_at_y1 and extra_floor_holes == 0,
         "start": list(start),
         "door_at_y1": door_at_y1,
         "visited_cells": len(visited),
         "zones": zones,
+        "extra_floor_holes": extra_floor_holes,
+        "floor_hole_counts": floor_hole_counts,
     }
 
 
