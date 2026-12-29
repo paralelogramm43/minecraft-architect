@@ -7190,9 +7190,17 @@ def _encode_varint_bytes(flat: np.ndarray, pal_len: int) -> bytes:
     return bytes(bd)
 
 
-def _export_schem_fast(grid: VoxelGrid, name: str, author: str, out_path: str, version: int = 3) -> None:
+def _export_schem_fast(
+    grid: VoxelGrid,
+    name: str,
+    author: str,
+    out_path: str,
+    version: int = 3,
+    offset: Tuple[int, int, int] = (0, 0, 0),
+) -> None:
     """Vectorized Sponge Schematic v3/v2 writer (exact v5/mc_architect schema, 10-20x faster at 400x400)."""
     TAG_COMPOUND = 10
+    ox, oy, oz = int(offset[0]), int(offset[1]), int(offset[2])
     norm, _ = grid.normalized()
     _, _, _, mx, my, mz = norm.bounds()
     w, h, l = mx + 1, my + 1, mz + 1
@@ -7213,6 +7221,7 @@ def _export_schem_fast(grid: VoxelGrid, name: str, author: str, out_path: str, v
         nbt.write_short("Width", w)
         nbt.write_short("Height", h)
         nbt.write_short("Length", l)
+        nbt.write_int_array("Offset", [ox, oy, oz])
         nbt.start_compound("Metadata")
         nbt.write_string("Name", name)
         nbt.write_string("Author", author)
@@ -7249,12 +7258,13 @@ def _export_schem_fast(grid: VoxelGrid, name: str, author: str, out_path: str, v
         nbt.write_short("Height", h)
         nbt.write_short("Length", l)
         nbt.write_int("PaletteMax", len(pal))
+        nbt.write_int_array("Offset", [ox, oy, oz])
         nbt.start_compound("Metadata")
         nbt.write_string("Name", name)
         nbt.write_string("Author", author)
-        nbt.write_int("WEOffsetX", 0)
-        nbt.write_int("WEOffsetY", 0)
-        nbt.write_int("WEOffsetZ", 0)
+        nbt.write_int("WEOffsetX", ox)
+        nbt.write_int("WEOffsetY", oy)
+        nbt.write_int("WEOffsetZ", oz)
         nbt.end_compound()
         nbt.start_compound("Palette")
         for i, blk in enumerate(pal):

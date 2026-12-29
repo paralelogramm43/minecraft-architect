@@ -4795,9 +4795,17 @@ def export_litematic(grid: VoxelGrid, name: str, author: str, out_path: str) -> 
     with open(out_path, "wb") as f: f.write(nbt.to_gzip_bytes())
 
 
-def export_schem(grid: VoxelGrid, name: str, author: str, out_path: str, version: int = 3) -> None:
+def export_schem(
+    grid: VoxelGrid,
+    name: str,
+    author: str,
+    out_path: str,
+    version: int = 3,
+    offset: Tuple[int, int, int] = (0, 0, 0),
+) -> None:
+    ox, oy, oz = int(offset[0]), int(offset[1]), int(offset[2])
     if version == 3:
-        v5.export_schem_v3(grid, name, author, out_path, NBTWriter, _build_palette)
+        v5.export_schem_v3(grid, name, author, out_path, NBTWriter, _build_palette, offset=(ox, oy, oz))
         return
     norm, _ = grid.normalized()
     _, _, _, mx, my, mz = norm.bounds()
@@ -4815,8 +4823,9 @@ def export_schem(grid: VoxelGrid, name: str, author: str, out_path: str, version
     nbt.start_compound("Schematic")
     nbt.write_int("Version", 2); nbt.write_int("DataVersion", 3953)
     nbt.write_short("Width", w); nbt.write_short("Height", h); nbt.write_short("Length", l); nbt.write_int("PaletteMax", len(pal))
+    nbt.write_int_array("Offset", [ox, oy, oz])
     nbt.start_compound("Metadata"); nbt.write_string("Name", name); nbt.write_string("Author", author)
-    nbt.write_int("WEOffsetX", 0); nbt.write_int("WEOffsetY", 0); nbt.write_int("WEOffsetZ", 0); nbt.end_compound()
+    nbt.write_int("WEOffsetX", ox); nbt.write_int("WEOffsetY", oy); nbt.write_int("WEOffsetZ", oz); nbt.end_compound()
     nbt.start_compound("Palette")
     for i, blk in enumerate(pal): nbt.write_int(blk.to_string(), i)
     nbt.end_compound()
