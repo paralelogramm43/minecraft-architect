@@ -6,14 +6,38 @@ description: Pro-builder Minecraft architecture, interior AI Vision, terraformin
 
 Agent-native Minecraft worldcraft, architecture, terraforming, interior vision, bridges, statues, custom flora, datapack, and MCP engine built to run directly with any frontier multimodal LLM. **Atmosphere, architectural craft, and walkable, lived-in interiors are the primary quality gates**: fantasy/medieval builds keep warm craft with zero regressions, while cyberpunk/modern/expressionist builds get dedicated dark-tech palettes, curved shells, neon details, and sci-fi interiors with zero rustic wood/barrel leaks.
 
+## RULE #1 — ALWAYS DESIGN UNIQUE BUILDINGS (Blueprint DSL `build` + `vision`)
+
+- For **ANY** request to build a building or POI (fishing hut, watchtower, manor, tavern, church, fort, khrushchyovka, BR POI, etc.), the agent **MUST** design a **unique Blueprint DSL JSON from scratch** (custom non-diagonal compound `volumes`, story count, roof profile, dormers, bay windows/piers, palette, and `details[]`) and compile it via `mc_architect.py build` + `vision`!
+- **FORBIDDEN**: Simply running `mc_architect.py structure <archetype>` as the final deliverable for a unique building request. `structure_catalog.py` and `assets/examples/` are **proportion/palette references** and tools ONLY for **small reusable props** (`tent`, `raft`, `camp`, `ship`) or when the user explicitly requests a bulk `pack` or `scatter` run.
+
+## RULE #2 — MANDATORY LIVED-IN INTERIORS & PLAYABILITY
+
+- Every enclosed building **MUST** set `auto_interior: true`, include rich lived-in interior furnishing (**AI Vision >= 80/100**), guarantee **100% walkability** across all rooms and floors (open central clearance for movement/PvP, furniture along walls, stairs with inverted opposite underside soffit stairs), and provide **>= 2 exits** for medium/large gameplay buildings.
+
+### Material Logic Checklist (Логика материалов)
+
+- **Vertical Zoning**: Foundation / pilings (heavy stone `cobbled_deepslate`/`deepslate_bricks`, or dark logs `dark_oak_log`/`stripped_spruce_log` in water) → Walls (clear contrast vs. frame: **`W/F >= 0.35`** — e.g. `spruce_planks`/`stripped_oak_log` or `calcite`/`diorite`/`smooth_quartz` against `dark_oak_log`) → Roof (**ONE material family per house**; NO `dark_prismarine` on timber/village houses! Compatible pairs: `deepslate_tiles ↔ cobbled_deepslate/deepslate_bricks`, `spruce ↔ dark_oak`, `oxidized_cut_copper ↔ weathered_cut_copper`, `bricks ↔ granite/mud_bricks`, `stone_bricks ↔ cobblestone/andesite`).
+- **Walkable Perimeter Interiors**: Place ALL 3D furniture strictly **along perimeter walls** (1–2 blocks from walls) + flat bordered carpets (`*_carpet` with hidden `ochre_froglight`) in the center; keep a **central walkway `>= 2` blocks wide** always clear (internal partitions only in halls `>= 14×12`; towers with `spiral_stairs` keep a 100% clear circular ring with wall decor only at `y + 3`).
+
 ## Standard Agent Loop (Visual Grounding + Playbooks + Self-Repair)
 
 1. **Ground in visual references, playbooks & a matching JSON blueprint**:
    - Open 1 relevant contact sheet in `assets/moodboards/` (`moodboard_exterior_1/2.jpg`, `moodboard_interior_1/2.jpg`, `moodboard_details.jpg`, `moodboard_screenshots_1/2/3.jpg`) — or inspect full-res originals in `assets/references_raw/` when available.
    - Consult `references/pro-building-playbooks.md` when sculpting **terraforming/cliffs/rivers**, **historical room zoning & micro-decor**, **5-scale bridges**, or **organic statues**.
-   - Consult `references/multi-volume-and-repair-cookbook.md` and read 1 closest blueprint from `assets/examples/` (1–3 volumes) or `assets/examples_multivolume/` (9 QA-verified 4-volume complexes across all styles).
-2. **Draft a multi-volume Blueprint DSL JSON**: Combine 2–4 intersecting/adjacent volumes with staggered roof heights, run `python3 scripts/mc_architect.py motif search "<keywords>"` for props, and strictly isolate styles.
-3. **Compile, visually inspect, and self-repair**: Run `build` and `vision`, inspect both `*_overview.png` and `*_room_vision.png`, and apply instant fixes from `references/multi-volume-and-repair-cookbook.md` until `QA: PASS` and furnished rooms score **≥80/100**.
+   - Consult `references/multi-volume-and-repair-cookbook.md` and read 1 closest blueprint from `assets/examples/` (1–3 volumes) or `assets/examples_multivolume/` (9 QA-verified 4-volume complexes across all styles) **strictly as proportion/palette reference**.
+2. **Draft a unique multi-volume Blueprint DSL JSON**: Combine 2–4 intersecting/adjacent orthogonal volumes with staggered roof heights, run `python3 scripts/mc_architect.py motif search "<keywords>"` for props, and strictly isolate styles. For water/stilt builds, use `"waterline_y": 4`, `"stilt_foundation": true`, `"kind": "stilt_deck"`, and `"kind": "moored_boat"`; for elevated/terrain-pasted land builds, use `"skirt": 4` (or CLI `--skirt 4`).
+3. **Compile, visually inspect, and self-repair**: Run `build` (with `--nbt` when exporting vanilla `structure_void` `.nbt`, and `--skirt N` for land foundation skirts) and inspect both `*_overview.png` and `*_room_vision.png`; apply instant fixes from `references/multi-volume-and-repair-cookbook.md` until `QA: PASS`, `disconnected_panes_count == 0`, `underwater_air_count == 0` (water builds), and furnished rooms score **≥80/100**.
+
+### Water, Stilt, Skirt & Build Export Extensions (Blueprint DSL)
+
+- **Top-level fields**:
+  - `"waterline_y": int` (e.g. `4`) + `"stilt_foundation": true` — shifts the build so the ground-floor volume (`min_vol_oy`) sits strictly at `waterline_y + 1`, strips submerged foundation aprons/seabed blocks, drives **wooden pilings** (`dark_oak_log` corners + `stripped_spruce_log` every 3 blocks) down to `y = 0` under all volumes, `stilt_deck`, and `porch`, fills **all air at `y = 0..waterline_y` (`pad = 2`)** with pure `minecraft:water[level=0]` (`underwater_air_count == 0`, `seabed_blocks == 0`), and sets `paste_anchor_y = waterline_y` with Sponge `.schem` `Offset = [0, -waterline_y, 0]`.
+  - `"skirt": int` (e.g. `4`, or CLI `--skirt 4` on `build`) — non-water builds only: shifts the grid upward so `min_y == 0` with a solid stone/deepslate underground foundation skirt underneath, sets `paste_anchor_y = skirt`, and writes `Offset = [0, -skirt, 0]`.
+- **Maritime `details[]` kinds**:
+  - `{"kind": "stilt_deck", "pos": [x, y, z], "width": 8, "depth": 5, "railing": true, "lanterns": true}` — wooden pier/deck adjacent to the house with pilings down to `y = 0` (in water mode), auto-open wall-adjacent edges, outer railings, and lantern mooring posts.
+  - `{"kind": "moored_boat", "pos": [x, y, z], "facing": "north"|"south"|"east"|"west"}` — fishing skiff placed directly on water (`y = waterline_y` in water mode) with pointed bow/stern stairs, barrel (`BlockEntity`), and stern lantern post.
+- **`build` CLI flags & telemetry**: `--nbt` exports `<slug>.nbt` with 3D BFS exterior `minecraft:structure_void`, `--skirt <N>` overrides blueprint `skirt`, `resolve_derived_block_states()` is guaranteed (0 disconnected panes / 0 unpaired double doors), `*_room_vision.png` renders automatically (when `auto_interior` is not `false`), `BlockEntities` are auto-synced, and JSON output reports `paste_anchor_y`, `schem_offset`, `interior_vision_score`, `underwater_air_count`, `seabed_blocks`, `loot_spots_count`, `block_entity_count`, and `disconnected_panes_count`.
 
 ## Bundled Knowledge, Visual References & 30 QA-Verified Blueprints
 
@@ -94,7 +118,7 @@ Beyond individual houses and full `site` towns, `scripts/structure_catalog.py` p
 | `khrushchyovka` | `modern` | `land` | 5-story Soviet panelka, 2 entrances & canopies, stairwell windows, balconies, roof penthouses/vents/antennas, walkable stairs, 20 furnished Soviet apartments |
 | `fishing_hut` | `maritime` | `water` | Stilt fishing hut (`18×16×18`) over **pure `minecraft:water[level=0]` from `y=0..4` (`underwater_air_count == 0`, zero seabed/ground)** ready to paste straight into rivers/lakes, wooden pier, net-drying rack, moored skiff boat, steep spruce roof with dormer & smoking chimney, dense fisherman interior (AI Vision ≥80/100) |
 
-> **Mandatory QA, Variation & AI Vision Gate for `structure` / `pack`**: Every `structure` and `pack` export runs `v5_extensions.resolve_derived_block_states(grid)` (connecting all `glass_pane`, `*_stained_glass_pane`, `iron_bars`, `*_fence`, `*_wall`, and pairing double `*_door` hinges), checks `disconnected_panes_count == 0` and `gapped_doors_count == 0`, enforces strict `1×1` ladder hatches on `watchtower` (`extra_floor_holes == 0`, `reachability_ok == True`), and evaluates furnished interiors via `v15_vision_engine` (`<archetype>_room_vision.png` on single exports). For **unique standalone buildings**, always vary `--seed` / `--biome` / `--ruined` in `structure` (e.g., `watchtower` and `fishing_hut` vary dimensions, roofs, crowns, balconies, chimneys, orientations, and palettes parametrically from `--seed`), or design a custom Blueprint DSL JSON for `build`. Every `*_meta.json` now always includes universal worldgen fields: `paste_anchor_y`, `placement`, `poi_tier` (`micro`/`medium`/`major`), `biome_tags`, `ruined`, `skirt`, and auto-extracted `loot_spots` (`chest`/`barrel` coordinates, tier, and zone — no hardcoded game loot).
+> **Reference / Props / Bulk Only (`structure` / `pack` / `scatter`)**: Per **RULE #1**, NEVER use `structure <archetype>` as the final output for a unique building request — design a custom Blueprint DSL JSON and compile via `build` instead. Use `structure_catalog.py` only for small reusable props (`tent`, `raft`, `camp`, `ship`), proportion reference, or explicit bulk `pack` / `scatter` jobs. Every `structure` and `pack` export runs `v5_extensions.resolve_derived_block_states(grid)` (connecting all `glass_pane`, `*_stained_glass_pane`, `iron_bars`, `*_fence`, `*_wall`, and pairing double `*_door` hinges), checks `disconnected_panes_count == 0` and `gapped_doors_count == 0`, enforces strict `1×1` ladder hatches on `watchtower` (`extra_floor_holes == 0`, `reachability_ok == True`), and evaluates furnished interiors via `v15_vision_engine` (`<archetype>_room_vision.png` on single exports). Every `*_meta.json` always includes universal worldgen fields: `paste_anchor_y`, `placement`, `poi_tier` (`micro`/`medium`/`major`), `biome_tags`, `ruined`, `skirt`, and auto-extracted `loot_spots` (`chest`/`barrel` coordinates, tier, and zone — no hardcoded game loot).
 
 - **Universal Structure Flags (`structure`)**: `--biome default|desert|taiga|swamp|snowy` (property-preserving wood/stone/foliage skins + open-sky `snow[layers=1..2]` caps clear of doorways), `--ruined 0.0..0.45` (cracked/mossy aging, safe upper edge breaches, rare vines, corner cobwebs, and base rubble without breaking doors/jambs/ladders/storage/panes/water), `--skirt N` (solid stone/deepslate foundation skirt under land footprints with `paste_anchor_y = N`), and `--nbt` (exports `<id>.nbt` with 3D BFS exterior `minecraft:structure_void` while keeping interior room air as `minecraft:air`).
 - **Balanced Asset Pool (`pack`)**: Generates `count` diverse structures (`micro` ~40%, `medium` ~40%, `major` ~20%) with configurable `--biome`, `--ruined-ratio`, `--skirt`, and `--nbt` into `<out_dir>/assets/<id>.{schem,nbt,_meta.json}` plus `<out_dir>/pack_manifest.json`.
@@ -104,10 +128,11 @@ Beyond individual houses and full `site` towns, `scripts/structure_catalog.py` p
 
 ```bash
 python3 scripts/mc_architect.py doctor && python3 scripts/mc_architect.py selftest
-python3 scripts/mc_architect.py build blueprint.json -o build_out --schem-version 3
+python3 scripts/mc_architect.py build blueprint.json -o build_out --nbt --schem-version 3
+python3 scripts/mc_architect.py build blueprint.json -o build_out --skirt 4 --nbt --schem-version 3
 python3 scripts/mc_architect.py site site_plan.json -o site_out --schem-version 3
 python3 scripts/mc_architect.py structure list
-python3 scripts/mc_architect.py structure watchtower -o structure_out --biome desert --ruined 0.25 --skirt 4 --nbt --schem-version 3
+python3 scripts/mc_architect.py structure camp -o prop_out --biome desert --ruined 0.25 --skirt 2 --nbt --schem-version 3
 python3 scripts/mc_architect.py pack -o pack_out --count 12 --biome default --ruined-ratio 0.25 --skirt 4 --nbt --schem-version 3
 python3 scripts/mc_architect.py scatter assets/examples_locations/world_scatter_showcase.json -o scatter_out --schem-version 3
 python3 scripts/mc_architect.py vision blueprint.json -o build_out

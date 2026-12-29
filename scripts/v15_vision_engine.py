@@ -263,41 +263,87 @@ def critique_interiors(compiler: Any) -> Dict[str, Any]:
         wall_score = min(25, int(round(wall_cov * 28))) - min(8, len(bare_wall_runs) * 3)
         wall_score = max(0, wall_score)
 
-        # 4. Floor occupancy & 3x3 bare void detection (0-20)
-        occ_ratio = (occupied_walk + carpet_count * 0.45) / max(1, inner_area)
+        # 4. Floor occupancy, center carpet credit & center walkability check (0-20)
+        # Center carpet (*_carpet) counts as a decorated center — never force 3D clutter in the walkway!
+        occ_ratio = (occupied_walk + carpet_count * 0.85) / max(1, inner_area)
+        is_tower = (role == "tower")
         bare_voids: List[List[int]] = []
-        for x in range(ox + 2, ox + w - 2):
-            for z in range(oz + 2, oz + d - 2):
-                empty_3x3 = True
-                for dx in (-1, 0, 1):
-                    for dz in (-1, 0, 1):
-                        if (x + dx, z + dz) in occupied_2d or _short(grid.get(x + dx, y_walk, z + dz)) != "air":
-                            empty_3x3 = False
+        if not is_tower:
+            for x in range(ox + 2, ox + w - 2):
+                for z in range(oz + 2, oz + d - 2):
+                    empty_3x3 = True
+                    for dx in (-1, 0, 1):
+                        for dz in (-1, 0, 1):
+                            if (x + dx, z + dz) in occupied_2d or _short(grid.get(x + dx, y_walk, z + dz)) != "air":
+                                empty_3x3 = False
+                                break
+                        if not empty_3x3:
                             break
-                    if not empty_3x3:
+                    if empty_3x3:
+                        bare_voids.append([x, y_walk, z])
                         break
-                if empty_3x3:
-                    bare_voids.append([x, y_walk, z])
+                if bare_voids:
                     break
-            if bare_voids:
-                break
 
-        if 0.28 <= occ_ratio <= 0.72:
-            density_score = 20
-        elif 0.18 <= occ_ratio < 0.28 or 0.72 < occ_ratio <= 0.85:
-            density_score = 14
+        # Compute central walkway solid occupancy (excluding air & flat *_carpet)
+        if not is_tower:
+            inset = 2 if (w >= 6 and d >= 6) else 1
+            c_area = 0
+            c_solid = 0
+            for x in range(ox + inset, ox + w - inset):
+                for z in range(oz + inset, oz + d - inset):
+                    c_area += 1
+                    if (x, z) in occupied_2d:
+                        c_solid += 1
+            center_occ_pct = round(100.0 * c_solid / max(1, c_area), 1)
+            center_overcluttered = (c_area >= 4 and center_occ_pct > 55.0)
         else:
-            density_score = 7
-        if bare_voids:
+            cx_t, cz_t = ox + w // 2, oz + d // 2
+            shp_t = str(v.get("shape", "box")).lower()
+            r_area = 0
+            r_solid = 0
+            for x in range(ox + 1, ox + w - 1):
+                for z in range(oz + 1, oz + d - 1):
+                    if abs(x - cx_t) <= 1 and abs(z - cz_t) <= 1:
+                        continue
+                    # Skip clipped exterior wall corners of octagonal/circular towers (not interior floor!)
+                    if shp_t in ("octagonal", "circular") and x in (ox + 1, ox + w - 2) and z in (oz + 1, oz + d - 2):
+                        continue
+                    r_area += 1
+                    if (x, z) in occupied_2d:
+                        r_solid += 1
+            center_occ_pct = round(100.0 * r_solid / max(1, r_area), 1)
+            center_overcluttered = (r_area >= 4 and center_occ_pct > 30.0)
+
+        if is_tower:
+            # Clean unobstructed circular walkway around spiral stairs scores full density!
+            density_score = 20 if not center_overcluttered else 8
+        elif 0.22 <= occ_ratio <= 0.72 and not center_overcluttered:
+            density_score = 20
+        elif (0.14 <= occ_ratio < 0.22 or 0.72 < occ_ratio <= 0.85) and not center_overcluttered:
+            density_score = 15
+        elif center_overcluttered:
+            density_score = 8
+        else:
+            density_score = 10
+        if bare_voids and not is_tower:
             density_score = max(4, density_score - 5)
 
         # 5. Detail lighting (0-10) & greenery/stations (0-10)
         light_score = min(10, len(lights_found) * 5)
-        decor_bonus = 5 if (greenery_found or (is_scifi_build and accent_decor_found)) else 0
-        green_craft_score = min(10, decor_bonus + min(5, len(station_found) * 2))
+        if is_tower:
+            # Towers keep the floor ring clear and decorate walls (banners/lanterns at y+3)
+            green_craft_score = min(10, 4 + min(6, len(station_found) * 3 + len(lights_found) * 2))
+            if wall_score < 16 and (len(station_found) + len(lights_found)) >= 1:
+                wall_score = max(wall_score, 16)
+        else:
+            decor_bonus = 5 if (greenery_found or (is_scifi_build and accent_decor_found)) else 0
+            green_craft_score = min(10, decor_bonus + min(5, len(station_found) * 2))
 
         # 6. v16 Structural Interior Guards: MA0920 (exposed froglight + backwards chairs)
         suggestions: List[str] = []
+        if center_overcluttered:
+            suggestions.append("Overcluttered floor — keep center walkway clear!")
         exposed_lights: List[List[int]] = []
         for x in range(ox + 1, ox + w - 1):
             for z in range(oz + 1, oz + d - 1):
@@ -309,6 +355,8 @@ def critique_interiors(compiler: Any) -> Dict[str, Any]:
             suggestions.append(f"MA0920: {len(exposed_lights)} exposed ochre_froglight at {exposed_lights[0]} without carpet cover")
 
         total_score = min(100, floor_score + ceiling_score + wall_score + density_score + light_score + green_craft_score)
+        if center_overcluttered:
+            total_score = max(0, total_score - 8)
         if len(floor_types) < 2:
             suggestions.append(f"Add patterned/contrasting floor (e.g. parquet or checkered) at y={y_floor}")
         if ceiling_score < 10 and h >= 4:
@@ -316,10 +364,10 @@ def critique_interiors(compiler: Any) -> Dict[str, Any]:
         for run in bare_wall_runs[:2]:
             suggestions.append(f"Bare {run['wall']} wall ({run['length']} blocks) near {run['center_pos']}: add shelf, potted plant, barrel, or painting frame")
         if bare_voids:
-            suggestions.append(f"Empty 3x3 floor patch around {bare_voids[0]}: add rug, coffee table, or island")
-        if not greenery_found and not is_scifi_build:
+            suggestions.append(f"Empty 3x3 floor patch around {bare_voids[0]}: add flat rug (keep center clear of 3D clutter)")
+        if not is_tower and not greenery_found and not is_scifi_build:
             suggestions.append("No indoor plants detected: place a tall decorated_pot + flowering_azalea_leaves or potted_* plant")
-        elif is_scifi_build and not accent_decor_found:
+        elif is_scifi_build and not is_tower and not accent_decor_found:
             suggestions.append("No tech accent decor detected: add stained glass panels, end_rod, observer, or sea_lantern accents")
         if len(lights_found) < 2:
             suggestions.append("Add detail lighting (lit candles, lanterns, or hearth campfire) for cozy contrast")
@@ -339,6 +387,8 @@ def critique_interiors(compiler: Any) -> Dict[str, Any]:
                 "greenery_craft": green_craft_score,
             },
             "occupancy_pct": round(occ_ratio * 100, 1),
+            "center_occupancy_pct": center_occ_pct,
+            "center_walkability": "overcluttered" if center_overcluttered else "clear",
             "floor_materials": sorted(floor_types),
             "lights_found": sorted(lights_found),
             "greenery_found": sorted(greenery_found),

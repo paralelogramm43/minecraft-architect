@@ -87,6 +87,7 @@ LIGHT_EMISSION = {
 
 # Rich RGB catalog for color-theory math & rendering
 BLOCK_COLORS: Dict[str, Tuple[int, int, int]] = {
+    "water": (56, 118, 198),
     "chiseled_bookshelf": (162, 126, 78),
     "decorated_pot": (152, 92, 72),
     "scaffolding": (204, 174, 108),
@@ -180,6 +181,11 @@ BLOCK_COLORS: Dict[str, Tuple[int, int, int]] = {
     "exposed_copper": (158, 122, 102), "weathered_copper": (104, 152, 114),
     "oxidized_copper": (82, 162, 132), "oxidized_cut_copper": (78, 156, 128),
     "oxidized_cut_copper_stairs": (74, 152, 124), "oxidized_cut_copper_slab": (74, 152, 124),
+    "weathered_cut_copper": (104, 152, 114), "weathered_cut_copper_stairs": (104, 152, 114),
+    "weathered_cut_copper_slab": (104, 152, 114),
+    "granite_stairs": (152, 106, 88), "granite_slab": (152, 106, 88),
+    "andesite_stairs": (134, 134, 136), "andesite_slab": (134, 134, 136),
+    "cobblestone_stairs": (122, 122, 122), "cobblestone_slab": (122, 122, 122),
     "prismarine_bricks": (98, 172, 158), "prismarine_brick_stairs": (98, 172, 158),
     "prismarine_brick_slab": (98, 172, 158), "dark_prismarine": (52, 92, 76),
     "dark_prismarine_stairs": (52, 92, 76), "dark_prismarine_slab": (52, 92, 76),
@@ -314,38 +320,131 @@ def hue_dist(h1: float, h2: float) -> float:
     return min(d, 1.0 - d)
 
 
+_ROOF_FAMILY_MAP: Dict[str, str] = {
+    "deepslate_tiles": "deepslate",
+    "deepslate_tile_stairs": "deepslate",
+    "deepslate_bricks": "deepslate",
+    "deepslate_brick_stairs": "deepslate",
+    "cracked_deepslate_bricks": "deepslate",
+    "cobbled_deepslate": "deepslate",
+    "cobbled_deepslate_stairs": "deepslate",
+    "polished_deepslate": "deepslate",
+    "polished_deepslate_stairs": "deepslate",
+    "spruce_planks": "spruce_dark_oak",
+    "spruce_stairs": "spruce_dark_oak",
+    "dark_oak_planks": "spruce_dark_oak",
+    "dark_oak_stairs": "spruce_dark_oak",
+    "oak_planks": "warm_wood",
+    "oak_stairs": "warm_wood",
+    "oxidized_cut_copper": "copper",
+    "oxidized_cut_copper_stairs": "copper",
+    "oxidized_copper": "copper",
+    "weathered_cut_copper": "copper",
+    "weathered_cut_copper_stairs": "copper",
+    "weathered_copper": "copper",
+    "bricks": "brick_clay",
+    "brick_stairs": "brick_clay",
+    "granite": "brick_clay",
+    "granite_stairs": "brick_clay",
+    "terracotta": "brick_clay",
+    "mud_bricks": "brick_clay",
+    "mud_brick_stairs": "brick_clay",
+    "stone_bricks": "stone",
+    "stone_brick_stairs": "stone",
+    "mossy_stone_bricks": "stone",
+    "mossy_stone_brick_stairs": "stone",
+    "cobblestone": "stone",
+    "cobblestone_stairs": "stone",
+    "andesite": "stone",
+    "andesite_stairs": "stone",
+    "tuff_bricks": "stone",
+    "tuff_brick_stairs": "stone",
+    "polished_blackstone_bricks": "blackstone",
+    "polished_blackstone_brick_stairs": "blackstone",
+    "blackstone": "blackstone",
+    "polished_blackstone": "blackstone",
+    "dark_prismarine": "prismarine",
+    "dark_prismarine_stairs": "prismarine",
+    "prismarine_bricks": "prismarine",
+    "prismarine_brick_stairs": "prismarine",
+    "warped_planks": "warped",
+    "warped_stairs": "warped",
+    "crimson_planks": "crimson_wood",
+    "crimson_stairs": "crimson_wood",
+    "mangrove_planks": "crimson_wood",
+    "mangrove_stairs": "crimson_wood",
+    "cherry_planks": "crimson_wood",
+    "cherry_stairs": "crimson_wood",
+    "red_nether_bricks": "nether_red",
+    "red_nether_brick_stairs": "nether_red",
+    "nether_bricks": "nether_red",
+    "nether_brick_stairs": "nether_red",
+    "pale_oak_planks": "pale_wood",
+    "pale_oak_stairs": "pale_wood",
+    "birch_planks": "pale_wood",
+    "birch_stairs": "pale_wood",
+    "sandstone": "sandstone",
+    "sandstone_stairs": "sandstone",
+    "red_sandstone": "red_sandstone",
+    "red_sandstone_stairs": "red_sandstone",
+    "acacia_planks": "red_sandstone",
+    "acacia_stairs": "red_sandstone",
+    "bamboo_planks": "sandstone",
+    "bamboo_stairs": "sandstone",
+}
+
+
+def _roof_families_compatible(blk_a: str, blk_b: str) -> bool:
+    """Return True strictly when two roof materials belong to the same cohesive material family."""
+    a = (blk_a or "").split(":", 1)[-1]
+    b = (blk_b or "").split(":", 1)[-1]
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    fa = _ROOF_FAMILY_MAP.get(a)
+    fb = _ROOF_FAMILY_MAP.get(b)
+    if fa is None or fb is None:
+        return False
+    return fa == fb
+
+
 def _roof_texture_pair(roof_stair: str, roof_block: str, pal: Optional[Dict[str, Any]] = None) -> Tuple[str, str, str, str, str]:
-    """Return (alt_stair, alt_slab, alt_block, moss_stair, moss_block) for clustered roof weathering."""
+    """Return (alt_stair, alt_slab, alt_block, moss_stair, moss_block) strictly within ONE material family."""
     sn = (roof_block or "").split(":", 1)[-1]
     if pal and pal.get("roof_alt") and pal.get("roof_alt_block"):
         alt_st = pal["roof_alt"].split(":", 1)[-1]
         alt_blk = pal["roof_alt_block"].split(":", 1)[-1]
-        alt_sl = alt_st.replace("_stairs", "_slab") if alt_st.endswith("_stairs") else pal.get("roof_slab", "deepslate_tile_slab")
-        is_stone = any(k in sn for k in ("stone", "deepslate", "brick", "tuff", "slate", "copper"))
-        return (alt_st, alt_sl, alt_blk, "mossy_cobblestone_stairs" if is_stone else alt_st, "moss_block")
+        # Reject incompatible cross-family pairs (e.g. deepslate_tiles + dark_prismarine)!
+        if _roof_families_compatible(sn, alt_blk) and _roof_families_compatible(roof_stair, alt_st):
+            alt_sl = alt_st.replace("_stairs", "_slab") if alt_st.endswith("_stairs") else pal.get("roof_slab", "deepslate_tile_slab")
+            is_stone = any(k in sn for k in ("stone", "deepslate", "brick", "tuff", "slate", "copper"))
+            return (alt_st, alt_sl, alt_blk, "mossy_cobblestone_stairs" if is_stone else alt_st, "moss_block")
     pairs = {
         "deepslate_tiles": ("cobbled_deepslate_stairs", "cobbled_deepslate_slab", "cobbled_deepslate", "mossy_cobblestone_stairs", "moss_block"),
         "deepslate_bricks": ("deepslate_tile_stairs", "deepslate_tile_slab", "deepslate_tiles", "mossy_stone_brick_stairs", "moss_block"),
         "cobbled_deepslate": ("deepslate_tile_stairs", "deepslate_tile_slab", "deepslate_tiles", "mossy_cobblestone_stairs", "moss_block"),
-        "polished_blackstone_bricks": ("deepslate_tile_stairs", "deepslate_tile_slab", "deepslate_tiles", "mossy_cobblestone_stairs", "moss_block"),
+        "polished_blackstone_bricks": ("deepslate_tile_stairs", "deepslate_tile_slab", "deepslate_tiles", "deepslate_tile_stairs", "moss_block"),
         "spruce_planks": ("dark_oak_stairs", "dark_oak_slab", "dark_oak_planks", "dark_oak_stairs", "moss_block"),
         "dark_oak_planks": ("spruce_stairs", "spruce_slab", "spruce_planks", "spruce_stairs", "moss_block"),
         "oak_planks": ("spruce_stairs", "spruce_slab", "spruce_planks", "spruce_stairs", "moss_block"),
         "pale_oak_planks": ("birch_stairs" if "birch_stairs" in BLOCK_COLORS else "sandstone_stairs", "sandstone_slab", "birch_planks", "pale_oak_stairs", "moss_block"),
-        "stone_bricks": ("mossy_stone_brick_stairs", "mossy_stone_brick_slab", "mossy_stone_bricks", "mossy_cobblestone_stairs", "moss_block"),
+        "stone_bricks": ("cobblestone_stairs", "cobblestone_slab", "cobblestone", "mossy_stone_brick_stairs", "moss_block"),
         "tuff_bricks": ("stone_brick_stairs", "stone_brick_slab", "stone_bricks", "mossy_cobblestone_stairs", "moss_block"),
-        "bricks": ("mud_brick_stairs", "mud_brick_slab", "mud_bricks", "mossy_cobblestone_stairs", "moss_block"),
-        "mud_bricks": ("brick_stairs", "brick_slab", "bricks", "mossy_cobblestone_stairs", "moss_block"),
-        "red_nether_bricks": ("nether_bricks" if "nether_brick_stairs" in BLOCK_COLORS else "crimson_stairs", "crimson_slab", "nether_bricks", "crimson_stairs", "red_nether_bricks"),
-        "oxidized_cut_copper": ("prismarine_brick_stairs", "prismarine_brick_slab", "prismarine_bricks", "mossy_cobblestone_stairs", "moss_block"),
-        "dark_prismarine": ("prismarine_brick_stairs", "prismarine_brick_slab", "prismarine_bricks", "mossy_cobblestone_stairs", "moss_block"),
-        "prismarine_bricks": ("dark_prismarine_stairs", "dark_prismarine_slab", "dark_prismarine", "mossy_cobblestone_stairs", "moss_block"),
-        "warped_planks": ("dark_prismarine_stairs", "dark_prismarine_slab", "dark_prismarine", "dark_prismarine_stairs", "moss_block"),
+        "bricks": ("granite_stairs", "granite_slab", "granite", "mud_brick_stairs", "moss_block"),
+        "mud_bricks": ("brick_stairs", "brick_slab", "bricks", "mud_brick_stairs", "moss_block"),
+        "red_nether_bricks": ("nether_brick_stairs" if "nether_brick_stairs" in BLOCK_COLORS else "crimson_stairs", "crimson_slab", "nether_bricks", "crimson_stairs", "red_nether_bricks"),
+        "oxidized_cut_copper": ("weathered_cut_copper_stairs", "weathered_cut_copper_slab", "weathered_cut_copper", "weathered_cut_copper_stairs", "moss_block"),
+        "oxidized_copper": ("weathered_cut_copper_stairs", "weathered_cut_copper_slab", "weathered_cut_copper", "weathered_cut_copper_stairs", "moss_block"),
+        "weathered_cut_copper": ("oxidized_cut_copper_stairs", "oxidized_cut_copper_slab", "oxidized_cut_copper", "oxidized_cut_copper_stairs", "moss_block"),
+        "dark_prismarine": ("prismarine_brick_stairs", "prismarine_brick_slab", "prismarine_bricks", "prismarine_brick_stairs", "moss_block"),
+        "prismarine_bricks": ("dark_prismarine_stairs", "dark_prismarine_slab", "dark_prismarine", "dark_prismarine_stairs", "moss_block"),
+        "warped_planks": ("warped_stairs", "warped_slab", "warped_planks", "warped_stairs", "moss_block"),
         "crimson_planks": ("mangrove_stairs", "mangrove_slab", "mangrove_planks", "mangrove_stairs", "moss_block"),
         "mangrove_planks": ("crimson_stairs", "crimson_slab", "crimson_planks", "crimson_stairs", "moss_block"),
         "acacia_planks": ("red_sandstone_stairs", "red_sandstone_slab", "red_sandstone", "red_sandstone_stairs", "moss_block"),
         "bamboo_planks": ("sandstone_stairs", "sandstone_slab", "sandstone", "sandstone_stairs", "moss_block"),
-        "sandstone": ("mud_brick_stairs", "mud_brick_slab", "mud_bricks", "mossy_cobblestone_stairs", "moss_block"),
+        "sandstone": ("mud_brick_stairs", "mud_brick_slab", "mud_bricks", "sandstone_stairs", "moss_block"),
         "red_sandstone": ("acacia_stairs", "acacia_slab", "acacia_planks", "acacia_stairs", "moss_block"),
         "cherry_planks": ("mangrove_stairs", "mangrove_slab", "mangrove_planks", "mangrove_stairs", "moss_block"),
     }
@@ -427,13 +526,19 @@ def synthesize_palette(base_block: str = "terracotta", harmony: str = "split_com
             + sat_term * 0.45
         )
 
-    roof_field, roof_slab, roof_block = min(ROOF_POOL, key=_roof_score)
+    # Filter out aquatic prismarine roofs for rustic timber/stone/clay bases
+    _rustic_base = any(k in base_sn for k in ("planks", "log", "terracotta", "brick", "stone", "cobble", "calcite", "diorite", "mud", "sandstone"))
+    eligible_roofs = [
+        r for r in ROOF_POOL
+        if not (_rustic_base and any(x in r[2] for x in ("prismarine", "warped")))
+    ] or ROOF_POOL
+    roof_field, roof_slab, roof_block = min(eligible_roofs, key=_roof_score)
 
     # Contrasting Roof Trim (always dark/crisp edge framing the roof field)
     rv = block_hsv(roof_field)[2]
     trim_target_v = 0.22 if rv > 0.38 else min(0.62, max(0.18, bv - 0.20))
     roof_trim, roof_trim_slab, _ = min(
-        ROOF_POOL,
+        eligible_roofs,
         key=lambda r: abs(block_hsv(r[0])[2] - trim_target_v) * 2.5 + (5.0 if r[0] == roof_field else 0.0),
     )
 
@@ -441,9 +546,9 @@ def synthesize_palette(base_block: str = "terracotta", harmony: str = "split_com
     mid_v = block_hsv(mid_wall)[2]
     max_dark_v = mid_v - 0.16
     if min(block_hsv(roof_field)[2], block_hsv(roof_trim)[2]) > max_dark_v:
-        dark_cands = [r for r in ROOF_POOL if r[0] != roof_field and block_hsv(r[0])[2] <= max_dark_v]
+        dark_cands = [r for r in eligible_roofs if r[0] != roof_field and block_hsv(r[0])[2] <= max_dark_v]
         if not dark_cands:
-            dark_cands = [r for r in ROOF_POOL if r[0] != roof_field]
+            dark_cands = [r for r in eligible_roofs if r[0] != roof_field]
         roof_trim, roof_trim_slab, _ = min(
             dark_cands,
             key=lambda r: (block_hsv(r[0])[2], hue_dist(block_hsv(r[0])[0], target_roof_h) * 0.3),
@@ -680,6 +785,46 @@ _TUDOR_PALETTE: Dict[str, Any] = {
     },
 }
 
+_NORDIC_PALETTE: Dict[str, Any] = {
+    "foundation": ["cobbled_deepslate", "deepslate_bricks", "mossy_cobblestone"],
+    "wall_gradient": ["spruce_planks", "stripped_oak_log", "oak_planks"],
+    "upper_wall_gradient": ["calcite", "diorite", "smooth_quartz"],
+    "frame": "dark_oak_log",
+    "beam": "stripped_spruce_log",
+    "floor": "spruce_planks",
+    "roof_field": "deepslate_tile_stairs",
+    "roof_slab": "deepslate_tile_slab",
+    "roof_block": "deepslate_tiles",
+    "roof_alt": "cobbled_deepslate_stairs",
+    "roof_alt_block": "cobbled_deepslate",
+    "roof_trim": "spruce_stairs",
+    "roof_trim_slab": "spruce_slab",
+    "glass": "yellow_stained_glass_pane",
+    "shutter": "dark_oak_trapdoor",
+    "sill": "spruce_slab",
+    "corbel": "dark_oak_stairs",
+    "button": "dark_oak_button",
+    "wall_trim": "cobbled_deepslate_wall",
+    "fence": "spruce_fence",
+    "light": "lantern",
+    "accent": "white_wool",
+    "accent_alt": "cyan_wool",
+    "door": "spruce_door",
+    "chimney": "deepslate_bricks",
+    "leaves": "spruce_leaves",
+    "_theory_summary": {
+        "base": "stripped_oak_log",
+        "harmony": "nordic_timber_deepslate",
+        "tone": "neutral",
+        "wall_value": 0.69,
+        "frame_value": 0.21,
+        "roof_value": 0.24,
+        "roof_trim_value": 0.43,
+        "dark_roof_invariant_ok": True,
+        "wall_frame_contrast": 0.48,
+    },
+}
+
 DEFAULT_PRESETS = {
     "steampunk": synthesize_palette("bricks", "complementary", "high"),
     "medieval": _MEDIEVAL_PALETTE,
@@ -688,7 +833,7 @@ DEFAULT_PRESETS = {
     "cyberpunk": _CYBERPUNK_PALETTE,
     "expressionist": _EXPRESSIONIST_PALETTE,
     "scifi": _CYBERPUNK_PALETTE,
-    "nordic": synthesize_palette("spruce_planks", "analogous", "high"),
+    "nordic": _NORDIC_PALETTE,
     "fantasy": _FANTASY_PALETTE,
     "modern": _EXPRESSIONIST_PALETTE,
 }
@@ -923,6 +1068,12 @@ class ArchitectCompiler:
             for k, v in (blueprint.get(key) or {}).items():
                 self.pal[k] = v
 
+        # Sanitize incompatible cross-family roof_alt pairs (e.g. deepslate_tiles + dark_prismarine)
+        if self.pal.get("roof_field") and self.pal.get("roof_block"):
+            _ast, _asl, _ablk, _, _ = _roof_texture_pair(self.pal["roof_field"], self.pal["roof_block"], self.pal)
+            self.pal["roof_alt"] = _ast
+            self.pal["roof_alt_block"] = _ablk
+
         self.grid = VoxelGrid()
         self.volumes: Dict[str, Dict[str, Any]] = {}
         self.protected_walkways: set = set()
@@ -936,6 +1087,17 @@ class ArchitectCompiler:
         self.dark_spots_fixed: int = 0
         self.roof_peaks: Dict[str, int] = {}
         self._roof_placed_cells: List[Tuple[int, int, int, str]] = []
+        self._stilt_support_cells: Dict[Tuple[int, int], int] = {}
+        self._pending_moored_boats: List[Dict[str, Any]] = []
+        self._raw_waterline_y: int = int(blueprint.get("waterline_y") or 0)
+        self._is_water_mode: bool = (self._raw_waterline_y > 0) or bool(blueprint.get("stilt_foundation", False))
+        self.waterline_y: int = (self._raw_waterline_y if self._raw_waterline_y > 0 else 4) if self._is_water_mode else 0
+        self.skirt_applied: int = 0
+        self.paste_anchor_y: int = 0
+        self.schem_offset: List[int] = [0, 0, 0]
+        self.underwater_air_count: Optional[int] = None
+        self.seabed_blocks: Optional[int] = None
+        self.loot_spots: List[Dict[str, Any]] = []
         self.validation_stats: Dict[str, Any] = {"errors_fixed": 0, "floating_removed": 0, "status": "CLEAN"}
 
     def _pick_gradient(
@@ -963,9 +1125,11 @@ class ArchitectCompiler:
         return Block.parse(choices[int(val * len(choices))])
 
     def compile(self) -> VoxelGrid:
-        vols = self.bp.get("volumes", [])
+        vols = [dict(v, origin=list(v["origin"]), size=list(v["size"])) for v in self.bp.get("volumes", [])]
         for v in vols:
             self.volumes[v["id"]] = v
+        self._stilt_support_cells = {}
+        self._pending_moored_boats = []
 
         for v in vols:
             if not v14.build_shaped_volume_shell(self, v, Block, AIR):
@@ -1022,7 +1186,274 @@ class ArchitectCompiler:
         self.headroom_cleared = v14.enforce_walkway_headroom(self, AIR)
         self._validate_and_fix_block_states()
         self.derived_state_stats = v5.resolve_derived_block_states(self.grid)
+        if self._is_water_mode:
+            self._apply_waterline_and_stilts(vols)
+            self.derived_state_stats = v5.resolve_derived_block_states(self.grid)
+        else:
+            skirt_req = int(self.bp.get("skirt") or 0)
+            if skirt_req > 0:
+                self._apply_skirt(skirt_req)
+        self._sync_block_entities()
+        self.loot_spots = self._extract_loot_spots()
         return self.grid
+
+    _SEABED_NAMES: Set[str] = {
+        "dirt", "coarse_dirt", "rooted_dirt", "grass_block", "podzol", "mycelium",
+        "mud", "clay", "sand", "red_sand", "gravel", "stone", "cobblestone",
+        "mossy_cobblestone", "deepslate", "cobbled_deepslate", "deepslate_bricks",
+        "andesite", "granite", "diorite", "tuff", "prismarine", "dark_prismarine",
+        "sandstone", "red_sandstone", "bedrock", "moss_block",
+    }
+
+    _NON_FOUNDATION_NAMES: Set[str] = {
+        "air", "cave_air", "void_air", "water", "lava",
+        "short_grass", "tall_grass", "fern", "large_fern", "dead_bush",
+        "poppy", "dandelion", "cornflower", "oxeye_daisy", "azure_bluet", "allium",
+        "rose_bush", "peony", "lilac", "sunflower", "vine", "cobweb", "snow",
+        "torch", "wall_torch", "soul_torch", "lantern", "soul_lantern",
+        "campfire", "soul_campfire", "ladder", "candle", "flower_pot",
+        "oak_leaves", "spruce_leaves", "birch_leaves", "acacia_leaves", "dark_oak_leaves",
+        "mangrove_leaves", "azalea_leaves", "flowering_azalea_leaves",
+    }
+
+    _AUTO_BLOCK_ENTITY_IDS: Dict[str, str] = {
+        "chest": "minecraft:chest",
+        "trapped_chest": "minecraft:trapped_chest",
+        "barrel": "minecraft:barrel",
+        "furnace": "minecraft:furnace",
+        "smoker": "minecraft:smoker",
+        "blast_furnace": "minecraft:blast_furnace",
+        "lectern": "minecraft:lectern",
+        "campfire": "minecraft:campfire",
+        "soul_campfire": "minecraft:soul_campfire",
+        "brewing_stand": "minecraft:brewing_stand",
+        "bell": "minecraft:bell",
+        "decorated_pot": "minecraft:decorated_pot",
+    }
+
+    def _shift_grid_y(self, dy: int) -> None:
+        if dy == 0:
+            return
+        old_blocks = dict(self.grid.blocks)
+        old_roles = dict(self.grid.roles)
+        old_bes = {k: {"id": val.get("id", ""), "data": dict(val.get("data") or {})} for k, val in self.grid.block_entities.items()}
+        self.grid.blocks.clear()
+        self.grid.roles.clear()
+        self.grid.block_entities.clear()
+        for (x, y, z), blk in old_blocks.items():
+            self.grid.blocks[(x, y + dy, z)] = blk
+            self.grid.roles[(x, y + dy, z)] = old_roles.get((x, y, z), "wall")
+        for (x, y, z), be in old_bes.items():
+            self.grid.block_entities[(x, y + dy, z)] = be
+        for v in self.volumes.values():
+            v["origin"][1] = int(v["origin"][1]) + dy
+        self.light_map = {(x, y + dy, z): lv for (x, y, z), lv in self.light_map.items()}
+        self.protected_walkways = {(x, y + dy, z) for (x, y, z) in self.protected_walkways}
+        self.protected_zones = {(x, y + dy, z) for (x, y, z) in self.protected_zones}
+        self.passage_air_zones = {(x, y + dy, z) for (x, y, z) in self.passage_air_zones}
+        self.stair_treads = {(x, y + dy, z) for (x, y, z) in self.stair_treads}
+        self.stair_headroom = {(x, y + dy, z) for (x, y, z) in self.stair_headroom}
+        self.roof_peaks = {k: int(val) + dy for k, val in self.roof_peaks.items()}
+        self._stilt_support_cells = {xz: sy + dy for xz, sy in self._stilt_support_cells.items()}
+
+    def _build_moored_boat(self, detail: Dict[str, Any], force_y: Optional[int] = None) -> None:
+        pos = detail.get("pos", [0, 0, 0])
+        bx, by, bz = int(pos[0]), (int(force_y) if force_y is not None else int(pos[1])), int(pos[2])
+        facing = str(detail.get("facing", "south")).lower().strip()
+        if facing not in ("north", "south", "east", "west"):
+            facing = "south"
+
+        floor_sn = str(self.pal.get("floor", "spruce_planks")).replace("minecraft:", "")
+        main_wood = floor_sn[:-7] if floor_sn.endswith("_planks") else "spruce"
+        if main_wood not in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo"):
+            main_wood = "spruce"
+        trim_wood = "dark_oak" if main_wood != "dark_oak" else "spruce"
+        planks_a = f"{main_wood}_planks"
+        fence_sn = f"{main_wood}_fence"
+
+        # Map local (u in {-1, 0, +1}, v in {0..5}) to world (x, z) and local cardinal directions
+        if facing == "south":
+            def _to_w(u: int, v_i: int) -> Tuple[int, int]:
+                return (bx + u, bz + v_i)
+            bow_dir, stern_dir, in_left, in_right = "south", "north", "east", "west"
+        elif facing == "north":
+            def _to_w(u: int, v_i: int) -> Tuple[int, int]:
+                return (bx - u, bz - v_i)
+            bow_dir, stern_dir, in_left, in_right = "north", "south", "west", "east"
+        elif facing == "east":
+            def _to_w(u: int, v_i: int) -> Tuple[int, int]:
+                return (bx + v_i, bz - u)
+            bow_dir, stern_dir, in_left, in_right = "east", "west", "south", "north"
+        else:  # west
+            def _to_w(u: int, v_i: int) -> Tuple[int, int]:
+                return (bx - v_i, bz + u)
+            bow_dir, stern_dir, in_left, in_right = "west", "east", "north", "south"
+
+        for v_i in range(1, 5):
+            wx, wz = _to_w(0, v_i)
+            self.grid.set(wx, by, wz, Block.parse(planks_a), "accent")
+        wx0, wz0 = _to_w(0, 0)
+        self.grid.set(wx0, by, wz0, Block.parse(f"{trim_wood}_stairs[facing={bow_dir},half=bottom]"), "accent")
+        wx5, wz5 = _to_w(0, 5)
+        self.grid.set(wx5, by, wz5, Block.parse(f"{trim_wood}_stairs[facing={stern_dir},half=bottom]"), "accent")
+        for v_i in range(1, 5):
+            lx, lz = _to_w(-1, v_i)
+            rx, rz = _to_w(1, v_i)
+            self.grid.set(lx, by, lz, Block.parse(f"{main_wood}_stairs[facing={in_left},half=bottom]"), "accent")
+            self.grid.set(rx, by, rz, Block.parse(f"{main_wood}_stairs[facing={in_right},half=bottom]"), "accent")
+        for u in (-1, 1):
+            for v_i in (1, 4):
+                sx, sz = _to_w(u, v_i)
+                self.grid.set(sx, by + 1, sz, Block.parse(f"{main_wood}_slab[type=bottom]"), "accent")
+        cx_b, cz_b = _to_w(0, 2)
+        self.grid.set(cx_b, by + 1, cz_b, Block.parse("barrel[facing=up]"), "accent")
+        self.grid.set_block_entity(cx_b, by + 1, cz_b, "minecraft:barrel", {})
+        lx_p, lz_p = _to_w(0, 4)
+        self.grid.set(lx_p, by + 1, lz_p, Block.parse(fence_sn), "frame_roof")
+        self.grid.set(lx_p, by + 2, lz_p, Block.parse("lantern[hanging=false]"), "accent")
+
+    def _apply_waterline_and_stilts(self, vols: List[Dict[str, Any]]) -> None:
+        wl = max(1, int(self.waterline_y))
+        if not vols or not self.grid.blocks:
+            return
+        min_vol_oy = min(int(v["origin"][1]) for v in vols)
+        dy = (wl + 1) - min_vol_oy
+        self._shift_grid_y(dy)
+
+        # Strip any submerged foundation aprons or stray seabed blocks at y <= wl
+        for coord in list(self.grid.blocks.keys()):
+            x, y, z = coord
+            if y < 0 or y <= wl:
+                self.grid.blocks.pop(coord, None)
+                self.grid.roles.pop(coord, None)
+                self.grid.block_entities.pop(coord, None)
+
+        # Wooden pilings under volume corners + every 3 blocks grid, and under stilt_deck / porch
+        piling_targets: Dict[Tuple[int, int], Tuple[int, bool]] = {}
+        for v in self.volumes.values():
+            ox, oy, oz = int(v["origin"][0]), int(v["origin"][1]), int(v["origin"][2])
+            w, _h, d = int(v["size"][0]), int(v["size"][1]), int(v["size"][2])
+            xs = sorted({ox, ox + w - 1} | set(range(ox, ox + w, 3)))
+            zs = sorted({oz, oz + d - 1} | set(range(oz, oz + d, 3)))
+            corners = {(ox, oz), (ox + w - 1, oz), (ox, oz + d - 1), (ox + w - 1, oz + d - 1)}
+            for px in xs:
+                for pz in zs:
+                    is_edge = px in (ox, ox + w - 1) or pz in (oz, oz + d - 1)
+                    is_corner = (px, pz) in corners
+                    if is_corner or (is_edge and ((px - ox) % 3 == 0 or (pz - oz) % 3 == 0)) or ((px - ox) % 3 == 0 and (pz - oz) % 3 == 0):
+                        prev = piling_targets.get((px, pz))
+                        if prev is None or oy > prev[0]:
+                            piling_targets[(px, pz)] = (oy, is_corner or bool(prev and prev[1]))
+
+        if self._stilt_support_cells:
+            dx_vals = sorted({x for x, _z in self._stilt_support_cells})
+            dz_vals = sorted({z for _x, z in self._stilt_support_cells})
+            d_min_x, d_max_x = dx_vals[0], dx_vals[-1]
+            d_min_z, d_max_z = dz_vals[0], dz_vals[-1]
+            for (sx, sz), sy in self._stilt_support_cells.items():
+                nb_count = sum(1 for ddx, ddz in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (sx + ddx, sz + ddz) in self._stilt_support_cells)
+                is_deck_corner = nb_count <= 2
+                on_grid = ((sx - d_min_x) % 3 == 0) and ((sz - d_min_z) % 3 == 0)
+                on_border = (sx in (d_min_x, d_max_x) and (sz - d_min_z) % 3 == 0) or (sz in (d_min_z, d_max_z) and (sx - d_min_x) % 3 == 0)
+                if is_deck_corner or on_grid or on_border:
+                    prev = piling_targets.get((sx, sz))
+                    if prev is None or sy > prev[0]:
+                        piling_targets[(sx, sz)] = (sy, is_deck_corner or bool(prev and prev[1]))
+
+        log_corner = Block.parse("dark_oak_log[axis=y]")
+        log_grid = Block.parse("stripped_spruce_log[axis=y]")
+        for (px, pz), (top_y, is_corner) in sorted(piling_targets.items()):
+            piling_blk = log_corner if is_corner else log_grid
+            for py in range(0, max(wl + 1, top_y)):
+                self.grid.set(px, py, pz, piling_blk, "frame_roof")
+
+        # Place deferred moored boats right on the water surface (y = wl)
+        for boat_detail in self._pending_moored_boats:
+            self._build_moored_boat(boat_detail, force_y=wl)
+
+        # Fill all air at y = 0..wl (with pad = 2 around contour) with pure water[level=0]
+        x0, _y0, z0, x1, _y1, z1 = self.grid.bounds()
+        pad = 2
+        water_blk = Block.parse("water[level=0]")
+        for y in range(0, wl + 1):
+            for x in range(x0 - pad, x1 + pad + 1):
+                for z in range(z0 - pad, z1 + pad + 1):
+                    cur = self.grid.blocks.get((x, y, z))
+                    if cur is None or cur.short_name in ("air", "cave_air", "void_air"):
+                        self.grid.set(x, y, z, water_blk, "water")
+
+        # Audit underwater integrity across full bounds
+        bx0, _by0, bz0, bx1, _by1, bz1 = self.grid.bounds()
+        ua = 0
+        for y in range(0, wl + 1):
+            for x in range(bx0, bx1 + 1):
+                for z in range(bz0, bz1 + 1):
+                    cur = self.grid.blocks.get((x, y, z))
+                    if cur is None or cur.short_name in ("air", "cave_air", "void_air"):
+                        ua += 1
+        sb = sum(
+            1 for (_x, y, _z), blk in self.grid.blocks.items()
+            if y <= wl and blk.short_name in self._SEABED_NAMES
+        )
+        self.waterline_y = wl
+        self.paste_anchor_y = wl
+        self.schem_offset = [0, -wl, 0]
+        self.underwater_air_count = ua
+        self.seabed_blocks = sb
+
+    def _apply_skirt(self, skirt: int) -> None:
+        if skirt <= 0 or not self.grid.blocks:
+            return
+        _x0, min_y, _z0, _x1, _y1, _z1 = self.grid.bounds()
+        dy = skirt - min_y
+        self._shift_grid_y(dy)
+
+        support_xz: Set[Tuple[int, int]] = set()
+        for (x, y, z), blk in self.grid.blocks.items():
+            if y != skirt:
+                continue
+            sn = blk.short_name
+            if (
+                sn in self._NON_FOUNDATION_NAMES
+                or sn.endswith(("_carpet", "_button", "_pressure_plate", "_banner", "_sign"))
+                or sn.startswith("potted_")
+            ):
+                continue
+            support_xz.add((x, z))
+        if not support_xz:
+            for (x, y, z), blk in self.grid.blocks.items():
+                if skirt <= y <= skirt + 1 and blk.short_name not in self._NON_FOUNDATION_NAMES:
+                    support_xz.add((x, z))
+
+        pal_hi = ["cobbled_deepslate", "deepslate_bricks", "stone_bricks", "andesite"]
+        pal_lo = ["cobbled_deepslate", "deepslate", "deepslate_bricks"]
+        for (x, z) in sorted(support_xz):
+            for y in range(0, skirt):
+                choices = pal_lo if y < max(1, skirt // 2) else pal_hi
+                blk = Block.parse(choices[int(deterministic_hash(x, y, z, self.seed + 1901) * len(choices)) % len(choices)])
+                self.grid.set(x, y, z, blk, "frame_roof")
+
+        self.skirt_applied = skirt
+        self.paste_anchor_y = skirt
+        self.schem_offset = [0, -skirt, 0]
+
+    def _sync_block_entities(self) -> None:
+        for (x, y, z), blk in self.grid.blocks.items():
+            eid = self._AUTO_BLOCK_ENTITY_IDS.get(blk.short_name)
+            if eid and (x, y, z) not in self.grid.block_entities:
+                self.grid.set_block_entity(x, y, z, eid, {})
+
+    def _extract_loot_spots(self) -> List[Dict[str, Any]]:
+        spots: List[Dict[str, Any]] = []
+        for (x, y, z), blk in sorted(self.grid.blocks.items()):
+            sn = blk.short_name
+            if sn not in ("chest", "trapped_chest", "barrel"):
+                continue
+            rel_y = y - self.paste_anchor_y
+            zone = "upper" if rel_y >= 4 else "ground"
+            tier = 2 if (zone == "upper" and "chest" in sn) else 1
+            spots.append({"pos": [x, y, z], "block": sn, "tier": tier, "zone": zone})
+        return spots
 
     def _volume_interior_cells(self, v: Dict[str, Any]) -> Set[Tuple[int, int]]:
         """Return strictly interior walkable (x, z) cells for box, octagonal, or circular volumes."""
@@ -1535,17 +1966,29 @@ class ArchitectCompiler:
                         if ly_p + hy < max_ceil_y:
                             _check_direct(lx_p, ly_p + hy, lz_p, allow_floor_cut=(ly_p + hy == oyu))
 
-                # Score: prefer wall-hugging runs, far from doors/passages, minimal collisions!
+                # Score: strictly prefer wall-hugging straight runs, far from doors/passages, minimal collisions!
                 wall_touches = sum(
                     1 for (px, pz) in all_xz
                     if px in (ix0, ix1) or pz in (iz0, iz1)
+                )
+                center_intrusion = sum(
+                    1 for (px, pz) in all_xz
+                    if min(px - ix0, ix1 - px, pz - iz0, iz1 - pz) >= 2
                 )
                 if hard_2d:
                     min_hd = min(math.hypot(px - hx, pz - hz) for (px, pz) in all_xz for (hx, hz) in hard_2d)
                 else:
                     min_hd = 5.0
                 exit_margin = min(exit_cell[0] - ix0, ix1 - exit_cell[0], exit_cell[1] - iz0, iz1 - exit_cell[1])
-                score = wall_touches * 3.0 + min(min_hd, 5.0) * 1.5 + (1.0 if exit_margin >= 1 else 0.0) - coll_pen
+                is_straight_run = (landing is None)
+                score = (
+                    wall_touches * 4.5
+                    + (10.0 if is_straight_run else 0.0)
+                    - center_intrusion * 18.0
+                    + min(min_hd, 5.0) * 1.5
+                    + (1.0 if exit_margin >= 1 else 0.0)
+                    - coll_pen
+                )
                 return (direct_coll, adj_coll, score, {"entry": entry, "treads": treads, "landing": landing, "exit": exit_cell})
 
             def _is_better(cand: Tuple[int, int, float, Dict[str, Any]], best_key: Optional[Tuple[int, int, float]]) -> bool:
@@ -1642,18 +2085,33 @@ class ArchitectCompiler:
             landing = best_plan["landing"]
             exit_c = best_plan["exit"]
 
-            # 1) Clear entry floor + 3-block headroom
-            self.grid.set(entry[0], oyl, entry[1], floor_blk, "wall")
-            self.stair_treads.add((entry[0], oyl, entry[1]))
-            for hy in (1, 2, 3):
-                pe = (entry[0], oyl + hy, entry[1])
-                self.grid.set(*pe, AIR)
-                self.stair_headroom.add(pe)
-                self.protected_zones.add(pe)
-                self.protected_walkways.add(pe)
+            # 1) Clear entry floor + protect entire lower 2x2x3 entry landing against furnishing!
+            max_ceil_y = oyu + hu - 1
+            first_tread_xz = (treads[0][0], treads[0][1])
+            entry_apron: Set[Tuple[int, int]] = {entry}
+            for dxa in (0, 1, -1):
+                for dza in (0, 1, -1):
+                    if len(entry_apron) >= 4:
+                        break
+                    ax, az = entry[0] + dxa, entry[1] + dza
+                    if (ax, az) in il and (ax, az) != first_tread_xz:
+                        entry_apron.add((ax, az))
+            for (ax, az) in entry_apron:
+                if (ax, oyl, az) not in self.stair_headroom:
+                    self.grid.set(ax, oyl, az, floor_blk, "wall")
+                self.stair_treads.add((ax, oyl, az))
+                for hy in (1, 2, 3):
+                    if oyl + hy >= max_ceil_y:
+                        continue
+                    pe = (ax, oyl + hy, az)
+                    if pe not in self.stair_treads:
+                        self.grid.set(*pe, AIR)
+                        self.stair_headroom.add(pe)
+                        self.protected_zones.add(pe)
+                        self.protected_walkways.add(pe)
+                        self.passage_air_zones.add(pe)
 
             # 2) Place stair treads + cut ceiling/floor hole + 3-block headroom above EVERY tread (never cutting top ceiling!)
-            max_ceil_y = oyu + hu - 1
             hole_cells: Set[Tuple[int, int]] = set()
             for (tx, tz, ty, tface) in treads:
                 if ty > oyu:
@@ -1717,6 +2175,7 @@ class ArchitectCompiler:
             for (ax, az) in exit_apron:
                 if (ax, oyu, az) not in self.stair_headroom and not self.grid.has(ax, oyu, az):
                     self.grid.set(ax, oyu, az, floor_blk, "wall")
+                self.stair_treads.add((ax, oyu, az))
                 for hy in (1, 2, 3):
                     if oyu + hy >= max_ceil_y:
                         continue
@@ -1726,6 +2185,7 @@ class ArchitectCompiler:
                         self.stair_headroom.add(pe)
                         self.protected_zones.add(pe)
                         self.protected_walkways.add(pe)
+                        self.passage_air_zones.add(pe)
 
             # 4b) Solid underside soffit: inverted opposite stair beneath every overhanging tread (step_idx >= 1)
             for step_idx, (tx, tz, ty, tface) in enumerate(treads):
@@ -2397,23 +2857,23 @@ class ArchitectCompiler:
         def pick_cluster_st(x: int, y: int, z: int, is_edge: bool) -> Block:
             if is_edge:
                 return trim_stair
-            if not is_modern and fbm_3d(x, y, z, seed=self.seed + 193, octaves=2, base_scale=3.2) > 0.74:
+            if not is_modern and fbm_3d(x, y, z, seed=self.seed + 193, octaves=2, base_scale=3.8) > 0.78:
                 return moss_st
-            if fbm_3d(x, y, z, seed=self.seed + 53, octaves=3, base_scale=3.6) > 0.54:
+            if fbm_3d(x, y, z, seed=self.seed + 53, octaves=3, base_scale=4.2) > 0.62:
                 return roof_alt_st
             return field_stair
 
         def pick_cluster_sl(x: int, y: int, z: int, is_edge: bool) -> Block:
             if is_edge:
                 return trim_slab
-            if fbm_3d(x, y, z, seed=self.seed + 53, octaves=3, base_scale=3.6) > 0.54:
+            if fbm_3d(x, y, z, seed=self.seed + 53, octaves=3, base_scale=4.2) > 0.62:
                 return roof_alt_sl
             return field_slab
 
         def pick_cluster_blk(x: int, y: int, z: int, allow_moss: bool = True) -> Block:
-            if allow_moss and not is_modern and fbm_3d(x, y, z, seed=self.seed + 193, octaves=2, base_scale=3.2) > 0.74:
+            if allow_moss and not is_modern and fbm_3d(x, y, z, seed=self.seed + 193, octaves=2, base_scale=3.8) > 0.78:
                 return moss_blk
-            if fbm_3d(x, y, z, seed=self.seed + 53, octaves=3, base_scale=3.6) > 0.54:
+            if fbm_3d(x, y, z, seed=self.seed + 53, octaves=3, base_scale=4.2) > 0.62:
                 return roof_alt_blk
             return field_blk
 
@@ -2603,15 +3063,40 @@ class ArchitectCompiler:
                             for fy in range(fill_lo, y_cur):
                                 self.grid.set(x, fy, za, blk_f, "frame_roof")
                                 self.grid.set(x, fy, zb, blk_f, "frame_roof")
-                            if is_edge and step > 0:
+                            if step == 0:
+                                apply_soffit(x, y_cur - 1, za, "south", "north")
+                                apply_soffit(x, y_cur - 1, zb, "north", "south")
+                                if overhang >= 1 and not is_edge:
+                                    if not self.grid.has(x, y_cur - 1, oz - 1) and oz - 1 >= z0:
+                                        self.grid.set(x, y_cur - 1, oz - 1, trim_stair.with_props(facing="south", half="top"), "frame_roof")
+                                    if not self.grid.has(x, y_cur - 1, oz + d) and oz + d <= z1:
+                                        self.grid.set(x, y_cur - 1, oz + d, trim_stair.with_props(facing="north", half="top"), "frame_roof")
+                                    if overhang >= 2 and (x - x0) % 2 == 0:
+                                        if not self.grid.has(x, y_cur - 1, oz - 2) and oz - 2 >= z0:
+                                            self.grid.set(x, y_cur - 1, oz - 2, trim_slab.with_props(type="top"), "frame_roof")
+                                        if not self.grid.has(x, y_cur - 1, oz + d + 1) and oz + d + 1 <= z1:
+                                            self.grid.set(x, y_cur - 1, oz + d + 1, trim_slab.with_props(type="top"), "frame_roof")
+                            elif is_edge:
                                 self.grid.set(x, y_cur - 1, za, st.with_props(facing="north", half="top"), "frame_roof")
                                 self.grid.set(x, y_cur - 1, zb, st.with_props(facing="south", half="top"), "frame_roof")
+                                if not self.grid.has(x, y_cur - 2, za):
+                                    self.grid.set(x, y_cur - 2, za, trim_slab.with_props(type="top"), "frame_roof")
+                                if not self.grid.has(x, y_cur - 2, zb):
+                                    self.grid.set(x, y_cur - 2, zb, trim_slab.with_props(type="top"), "frame_roof")
                     for gx in (ox, ox + w - 1):
                         g_sag = _ridge_sag(0 if gx == ox else ridge_len - 1)
+                        out_x = gx - 1 if gx == ox else gx + 1
+                        in_fx = "east" if gx == ox else "west"
                         for gz in range(max(oz, za + 1), min(oz + d - 1, zb - 1) + 1):
                             for gy in range(base_y, y_base_step + g_sag):
                                 if not self.grid.has(gx, gy, gz):
                                     self.grid.set(gx, gy, gz, self._pick_gradient(wall_grad, gx, gy, gz, base_y, base_y + half_span + 3), "wall")
+                        # Clean bargeboard bracket at base of gable rake
+                        if step == 0 and overhang >= 1 and not self._inside_other_volume(out_x, base_y - 1, oz, v["id"]):
+                            if not self.grid.has(out_x, base_y - 1, oz):
+                                self.grid.set(out_x, base_y - 1, oz, trim_stair.with_props(facing=in_fx, half="top"), "frame_roof")
+                            if not self.grid.has(out_x, base_y - 1, oz + d - 1):
+                                self.grid.set(out_x, base_y - 1, oz + d - 1, trim_stair.with_props(facing=in_fx, half="top"), "frame_roof")
             else:
                 for step in range(half_span + 1):
                     y_base_step = _profile_y(step)
@@ -2643,15 +3128,39 @@ class ArchitectCompiler:
                             for fy in range(fill_lo, y_cur):
                                 self.grid.set(xa, fy, z, blk_f, "frame_roof")
                                 self.grid.set(xb, fy, z, blk_f, "frame_roof")
-                            if is_edge and step > 0:
+                            if step == 0:
+                                apply_soffit(xa, y_cur - 1, z, "east", "west")
+                                apply_soffit(xb, y_cur - 1, z, "west", "east")
+                                if overhang >= 1 and not is_edge:
+                                    if not self.grid.has(ox - 1, y_cur - 1, z) and ox - 1 >= x0:
+                                        self.grid.set(ox - 1, y_cur - 1, z, trim_stair.with_props(facing="east", half="top"), "frame_roof")
+                                    if not self.grid.has(ox + w, y_cur - 1, z) and ox + w <= x1:
+                                        self.grid.set(ox + w, y_cur - 1, z, trim_stair.with_props(facing="west", half="top"), "frame_roof")
+                                    if overhang >= 2 and (z - z0) % 2 == 0:
+                                        if not self.grid.has(ox - 2, y_cur - 1, z) and ox - 2 >= x0:
+                                            self.grid.set(ox - 2, y_cur - 1, z, trim_slab.with_props(type="top"), "frame_roof")
+                                        if not self.grid.has(ox + w + 1, y_cur - 1, z) and ox + w + 1 <= x1:
+                                            self.grid.set(ox + w + 1, y_cur - 1, z, trim_slab.with_props(type="top"), "frame_roof")
+                            elif is_edge:
                                 self.grid.set(xa, y_cur - 1, z, st.with_props(facing="west", half="top"), "frame_roof")
                                 self.grid.set(xb, y_cur - 1, z, st.with_props(facing="east", half="top"), "frame_roof")
+                                if not self.grid.has(xa, y_cur - 2, z):
+                                    self.grid.set(xa, y_cur - 2, z, trim_slab.with_props(type="top"), "frame_roof")
+                                if not self.grid.has(xb, y_cur - 2, z):
+                                    self.grid.set(xb, y_cur - 2, z, trim_slab.with_props(type="top"), "frame_roof")
                     for gz in (oz, oz + d - 1):
                         g_sag = _ridge_sag(0 if gz == oz else ridge_len - 1)
+                        out_z = gz - 1 if gz == oz else gz + 1
+                        in_fz = "south" if gz == oz else "north"
                         for gx in range(max(ox, xa + 1), min(ox + w - 1, xb - 1) + 1):
                             for gy in range(base_y, y_base_step + g_sag):
                                 if not self.grid.has(gx, gy, gz):
                                     self.grid.set(gx, gy, gz, self._pick_gradient(wall_grad, gx, gy, gz, base_y, base_y + half_span + 3), "wall")
+                        if step == 0 and overhang >= 1 and not self._inside_other_volume(ox, base_y - 1, out_z, v["id"]):
+                            if not self.grid.has(ox, base_y - 1, out_z):
+                                self.grid.set(ox, base_y - 1, out_z, trim_stair.with_props(facing=in_fz, half="top"), "frame_roof")
+                            if not self.grid.has(ox + w - 1, base_y - 1, out_z):
+                                self.grid.set(ox + w - 1, base_y - 1, out_z, trim_stair.with_props(facing=in_fz, half="top"), "frame_roof")
 
         elif rtype in ("gable", "gambrel", "barn"):
             max_pk = base_y + 1
@@ -2681,9 +3190,20 @@ class ArchitectCompiler:
                             if step == 0:
                                 apply_soffit(x, y_cur - 1, za, "south", "north")
                                 apply_soffit(x, y_cur - 1, zb, "north", "south")
+                                # Under-eave timber corbel brackets every 3 blocks along gable eaves
+                                if overhang >= 1 and not is_edge and (x - x0) % 2 == 0:
+                                    if not self.grid.has(x, y_cur - 1, oz - 1) and oz - 1 >= z0:
+                                        self.grid.set(x, y_cur - 1, oz - 1, trim_stair.with_props(facing="south", half="top"), "frame_roof")
+                                    if not self.grid.has(x, y_cur - 1, oz + d) and oz + d <= z1:
+                                        self.grid.set(x, y_cur - 1, oz + d, trim_stair.with_props(facing="north", half="top"), "frame_roof")
                             elif is_edge:
                                 self.grid.set(x, y_cur - 1, za, trim_stair.with_props(facing="north", half="top"), "frame_roof")
                                 self.grid.set(x, y_cur - 1, zb, trim_stair.with_props(facing="south", half="top"), "frame_roof")
+                                # Clean projecting bargeboard cornice slab under gable rake overhang
+                                if not self.grid.has(x, y_cur - 2, za):
+                                    self.grid.set(x, y_cur - 2, za, trim_slab.with_props(type="top"), "frame_roof")
+                                if not self.grid.has(x, y_cur - 2, zb):
+                                    self.grid.set(x, y_cur - 2, zb, trim_slab.with_props(type="top"), "frame_roof")
                             else:
                                 self.grid.set(x, y_cur - 1, za, pick_cluster_blk(x, y_cur - 1, za), "frame_roof")
                                 self.grid.set(x, y_cur - 1, zb, pick_cluster_blk(x, y_cur - 1, zb), "frame_roof")
@@ -2723,9 +3243,23 @@ class ArchitectCompiler:
                             if step == 0:
                                 apply_soffit(xa, y_cur - 1, z, "east", "west")
                                 apply_soffit(xb, y_cur - 1, z, "west", "east")
+                                if overhang >= 1 and not is_edge:
+                                    if not self.grid.has(ox - 1, y_cur - 1, z) and ox - 1 >= x0:
+                                        self.grid.set(ox - 1, y_cur - 1, z, trim_stair.with_props(facing="east", half="top"), "frame_roof")
+                                    if not self.grid.has(ox + w, y_cur - 1, z) and ox + w <= x1:
+                                        self.grid.set(ox + w, y_cur - 1, z, trim_stair.with_props(facing="west", half="top"), "frame_roof")
+                                    if overhang >= 2 and (z - z0) % 2 == 0:
+                                        if not self.grid.has(ox - 2, y_cur - 1, z) and ox - 2 >= x0:
+                                            self.grid.set(ox - 2, y_cur - 1, z, trim_slab.with_props(type="top"), "frame_roof")
+                                        if not self.grid.has(ox + w + 1, y_cur - 1, z) and ox + w + 1 <= x1:
+                                            self.grid.set(ox + w + 1, y_cur - 1, z, trim_slab.with_props(type="top"), "frame_roof")
                             elif is_edge:
                                 self.grid.set(xa, y_cur - 1, z, trim_stair.with_props(facing="west", half="top"), "frame_roof")
                                 self.grid.set(xb, y_cur - 1, z, trim_stair.with_props(facing="east", half="top"), "frame_roof")
+                                if not self.grid.has(xa, y_cur - 2, z):
+                                    self.grid.set(xa, y_cur - 2, z, trim_slab.with_props(type="top"), "frame_roof")
+                                if not self.grid.has(xb, y_cur - 2, z):
+                                    self.grid.set(xb, y_cur - 2, z, trim_slab.with_props(type="top"), "frame_roof")
                             else:
                                 self.grid.set(xa, y_cur - 1, z, pick_cluster_blk(xa, y_cur - 1, z), "frame_roof")
                                 self.grid.set(xb, y_cur - 1, z, pick_cluster_blk(xb, y_cur - 1, z), "frame_roof")
@@ -3201,8 +3735,10 @@ class ArchitectCompiler:
                                 dx_c, dz_c = x - cx, z - cz
                                 f_dir = ("west" if dx_c > 0 else "east") if abs(dx_c) >= abs(dz_c) else ("north" if dz_c > 0 else "south")
                                 self.grid.set(x, y_cur, z, trim_stair.with_props(facing=f_dir, half="bottom"), "frame_roof")
+                                if not self.grid.has(x, y_cur - 1, z) and not self._inside_other_volume(x, y_cur - 1, z, v["id"]):
+                                    self.grid.set(x, y_cur - 1, z, trim_stair.with_props(facing=f_dir, half="top"), "frame_roof")
                             else:
-                                blk = roof_alt_blk if deterministic_hash(x, y_cur, z, self.seed + 19) > 0.65 else field_blk
+                                blk = roof_alt_blk if fbm_3d(x, y_cur, z, seed=self.seed + 53, octaves=2, base_scale=3.8) > 0.62 else field_blk
                                 self.grid.set(x, y_cur, z, blk, "frame_roof")
             ix, iz = int(round(cx)), int(round(cz))
             top_y = base_y + spire_h
@@ -3466,7 +4002,7 @@ class ArchitectCompiler:
         w, h, d = v["size"]
         min_oy = min((ov["origin"][1] for ov in self.volumes.values()), default=0)
         fh = int(v.get("foundation_height", 1))
-        if oy != min_oy or fh < 1 or w < 5 or d < 5:
+        if w < 5 or d < 5:
             return
 
         # Collect doorway approach coordinates to keep steps & paths 100% clear
@@ -3494,6 +4030,31 @@ class ArchitectCompiler:
                     for dp in (0, 1, 2):
                         door_clear.add((fx + dp * dx, u))
 
+        sides = (
+            [(x, oz - 1, "south") for x in range(ox, ox + w)]
+            + [(x, oz + d, "north") for x in range(ox, ox + w)]
+            + [(ox - 1, z, "east") for z in range(oz, oz + d)]
+            + [(ox + w, z, "west") for z in range(oz, oz + d)]
+        )
+
+        # Upper-story belt/eave frieze corbels for crisp multi-story relief (clear of openings & roofs)
+        if oy != min_oy:
+            corbel_blk = Block.parse(self.pal.get("corbel", self.pal.get("roof_trim", "dark_oak_stairs")))
+            shutter_blk = Block.parse(self.pal.get("shutter", "spruce_trapdoor"))
+            belt_y = oy + h - 1
+            if h >= 4:
+                for ax, az, face_in in sides:
+                    if (ax, az) in door_clear or self.grid.has(ax, belt_y, az) or self._inside_other_volume(ax, belt_y, az, v["id"]):
+                        continue
+                    if (ax + az) % 2 == 0:
+                        self.grid.set(ax, belt_y, az, corbel_blk.with_props(facing=face_in, half="top"), "frame_roof")
+                    else:
+                        self.grid.set(ax, belt_y, az, shutter_blk.with_props(facing={"north": "south", "south": "north", "east": "west", "west": "east"}[face_in], half="top", open="false"), "frame_roof")
+            return
+
+        if fh < 1:
+            return
+
         # 1. Decorative corner stone quoins on 1st floor (alternating deepslate_bricks / polished_deepslate)
         quoin_a = Block.parse("deepslate_bricks")
         quoin_b = Block.parse("polished_deepslate")
@@ -3512,12 +4073,6 @@ class ArchitectCompiler:
         use_ds = ("deepslate" in found0) or ("tuff" in found0) or ("blackstone" in found0)
         apron_slab = Block.parse("deepslate_brick_slab" if use_ds else "stone_brick_slab").with_props(type="bottom")
         apron_stair_base = Block.parse("deepslate_brick_stairs" if use_ds else "stone_brick_stairs")
-        sides = (
-            [(x, oz - 1, "south") for x in range(ox, ox + w)]
-            + [(x, oz + d, "north") for x in range(ox, ox + w)]
-            + [(ox - 1, z, "east") for z in range(oz, oz + d)]
-            + [(ox + w, z, "west") for z in range(oz, oz + d)]
-        )
         for ax, az, face_in in sides:
             if (ax, az) in door_clear:
                 continue
@@ -3528,6 +4083,21 @@ class ArchitectCompiler:
             # Use stairs on alternating piers/corners and slabs between for crisp grounded relief
             blk_ap = apron_stair_base.with_props(facing=face_in, half="bottom") if ((ax + az) % 2 == 0) else apron_slab
             self.grid.set(ax, oy, az, blk_ap, "frame_roof")
+
+        # 3. Crisp under-eave / top-belt frieze corbels & wall-trim pilasters along ground-floor facade
+        corbel_blk = Block.parse(self.pal.get("corbel", self.pal.get("roof_trim", "dark_oak_stairs")))
+        shutter_blk = Block.parse(self.pal.get("shutter", "spruce_trapdoor"))
+        belt_y = oy + h - 1
+        if h >= 5:
+            for ax, az, face_in in sides:
+                if (ax, az) in door_clear:
+                    continue
+                if self.grid.has(ax, belt_y, az) or self._inside_other_volume(ax, belt_y, az, v["id"]):
+                    continue
+                if (ax + az) % 2 == 0:
+                    self.grid.set(ax, belt_y, az, corbel_blk.with_props(facing=face_in, half="top"), "frame_roof")
+                else:
+                    self.grid.set(ax, belt_y, az, shutter_blk.with_props(facing={"north": "south", "south": "north", "east": "west", "west": "east"}[face_in], half="top", open="false"), "frame_roof")
 
     def _build_detail(self, detail: Dict[str, Any]) -> None:
         if v14.build_v14_detail(self, detail, Block, AIR):
@@ -3787,6 +4357,7 @@ class ArchitectCompiler:
                 for depth in range(pd):
                     px, py, pz = _pcoord(u, oy, depth)
                     self.grid.set(px, py, pz, floor_blk, "wall")
+                    self._stilt_support_cells[(px, pz)] = max(self._stilt_support_cells.get((px, pz), py), py)
                     for hy in (1, 2, 3):
                         if -half_pw < u < half_pw or depth < pd - 1:
                             hx, hy_p, hz = _pcoord(u, oy + hy, depth)
@@ -4177,6 +4748,93 @@ class ArchitectCompiler:
                     self.grid.set(ox + 1 + i, oy + i, sz, st.with_props(facing="east", half="bottom"), "frame_roof")
                     self.grid.set(ox + 1 + i, oy + i, sz - 1, wall_blk, "frame_roof")
 
+        elif kind == "stilt_deck":
+            px, py, pz = [int(c) for c in detail.get("pos", [0, 0, 0])]
+            dw = max(2, int(detail.get("width", 6)))
+            dd = max(2, int(detail.get("depth", 4)))
+            railing = bool(detail.get("railing", True))
+            lanterns = bool(detail.get("lanterns", True))
+            floor_sn = str(self.pal.get("floor", "spruce_planks")).replace("minecraft:", "")
+            main_wood = floor_sn[:-7] if floor_sn.endswith("_planks") else "spruce"
+            if main_wood not in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo"):
+                main_wood = "spruce"
+            trim_wood = "dark_oak" if main_wood != "dark_oak" else "spruce"
+            deck_a = Block.parse(f"{main_wood}_planks")
+            deck_b = Block.parse(f"{trim_wood}_planks")
+            fence_blk = Block.parse(f"{main_wood}_fence")
+            post_blk = Block.parse(f"stripped_{main_wood}_log[axis=y]")
+            lantern_blk = Block.parse("lantern[hanging=false]")
+
+            def _adjacent_to_volume(xx: int, zz: int) -> bool:
+                for ov in self.volumes.values():
+                    vx0, _vy0, vz0 = int(ov["origin"][0]), int(ov["origin"][1]), int(ov["origin"][2])
+                    vw, _vh, vd = int(ov["size"][0]), int(ov["size"][1]), int(ov["size"][2])
+                    for ddx, ddz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        if vx0 <= xx + ddx < vx0 + vw and vz0 <= zz + ddz < vz0 + vd:
+                            return True
+                return False
+
+            x0, x1 = px, px + dw - 1
+            z0, z1 = pz, pz + dd - 1
+            for x in range(x0, x1 + 1):
+                for z in range(z0, z1 + 1):
+                    on_edge = x in (x0, x1) or z in (z0, z1)
+                    self.grid.set(x, py, z, deck_b if on_edge else deck_a, "frame_roof" if on_edge else "wall")
+                    self._stilt_support_cells[(x, z)] = max(self._stilt_support_cells.get((x, z), py), py)
+                    for hy in (1, 2, 3):
+                        if not on_edge:
+                            self.grid.set(x, py + hy, z, AIR)
+                            self.stair_headroom.add((x, py + hy, z))
+                    self.protected_walkways.add((x, py + 1, z))
+
+            # Keep outer corners as mooring posts; add bolted wooden fascia trapdoors along outer pier rim
+            fascia_blk = Block.parse(f"{trim_wood}_trapdoor")
+            for x in range(x0, x1 + 1):
+                for (rz, fdir) in ((z0 - 1, "north"), (z1 + 1, "south")):
+                    if not self.grid.has(x, py, rz) and not _adjacent_to_volume(x, rz) and (x, rz) not in self._stilt_support_cells:
+                        self.grid.set(x, py, rz, fascia_blk.with_props(facing=fdir, half="top", open="true"), "frame_roof")
+            for z in range(z0, z1 + 1):
+                for (rx, fdir) in ((x0 - 1, "west"), (x1 + 1, "east")):
+                    if not self.grid.has(rx, py, z) and not _adjacent_to_volume(rx, z) and (rx, z) not in self._stilt_support_cells:
+                        self.grid.set(rx, py, z, fascia_blk.with_props(facing=fdir, half="top", open="true"), "frame_roof")
+            outer_corners = [(x0, z0), (x1, z0), (x0, z1), (x1, z1)]
+            if railing:
+                mid_x = (x0 + x1) // 2
+                mid_z = (z0 + z1) // 2
+                for x in range(x0, x1 + 1):
+                    for z in range(z0, z1 + 1):
+                        if not (x in (x0, x1) or z in (z0, z1)):
+                            continue
+                        if _adjacent_to_volume(x, z):
+                            continue
+                        # Leave a small boarding opening on the outer edge midpoint if deck is wide enough
+                        if (x, z) not in outer_corners and (
+                            (dw >= 5 and z == z1 and x == mid_x) or (dd >= 5 and x == x1 and z == mid_z)
+                        ):
+                            continue
+                        self.grid.set(x, py + 1, z, fence_blk, "frame_roof")
+                        if not self.grid.has(x, py + 2, z) and (x, z) not in outer_corners:
+                            self.grid.set(x, py + 2, z, Block.parse(f"{main_wood}_trapdoor[half=bottom,open=false]"), "frame_roof")
+
+            for (cx_p, cz_p) in outer_corners:
+                if _adjacent_to_volume(cx_p, cz_p):
+                    continue
+                if lanterns:
+                    self.grid.set(cx_p, py + 1, cz_p, post_blk, "frame_roof")
+                    self.grid.set(cx_p, py + 2, cz_p, post_blk, "frame_roof")
+                    self.grid.set(cx_p, py + 3, cz_p, lantern_blk, "accent")
+
+            if not self._is_water_mode and py > 0:
+                for (cx_p, cz_p) in outer_corners:
+                    for sy in range(0, py):
+                        self.grid.set(cx_p, sy, cz_p, post_blk, "frame_roof")
+
+        elif kind == "moored_boat":
+            if self._is_water_mode:
+                self._pending_moored_boats.append(dict(detail))
+            else:
+                self._build_moored_boat(detail)
+
     def _furnish_volume(self, v: Dict[str, Any]) -> None:
         if v14.furnish_volume_smart(self, v, Block, AIR):
             return
@@ -4509,6 +5167,55 @@ class ArchitectCompiler:
                     removed += 1
         self.validation_stats = {"errors_fixed": fixed, "floating_removed": removed, "status": "CLEAN"}
 
+    def compute_indoor_walkability(self) -> Dict[str, Any]:
+        """Real 3D 2-block-tall BFS from exterior doors across all ground-floor & upper-floor rooms."""
+        if not self.grid.blocks:
+            return {"indoor_walkability_pct": 0.0, "reachable_rooms": 0, "total_rooms": 0, "rooms": {}}
+        min_x, min_y, min_z, max_x, max_y, max_z = self.grid.bounds()
+        full_bounds = (min_x - 1, min_y, min_z - 1, max_x + 1, max_y + 2, max_z + 1)
+        door_seeds: List[Tuple[int, int, int]] = []
+        dvec = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+        for (x, y, z), blk in self.grid.blocks.items():
+            if blk.short_name.endswith("_door") and dict(blk.props).get("half", "lower") == "lower":
+                door_seeds.append((x, y, z))
+                fx, fz = dvec.get(dict(blk.props).get("facing", "south"), (0, 1))
+                door_seeds.append((x + fx, y, z + fz))
+                door_seeds.append((x - fx, y, z - fz))
+        # Use lowest-level doors as primary exterior entry seeds; fallback to all doors
+        if door_seeds:
+            min_door_y = min(p[1] for p in door_seeds)
+            entry_seeds = [p for p in door_seeds if p[1] <= min_door_y + 1]
+        else:
+            entry_seeds = []
+        visited = self._walk_bfs_from(entry_seeds, full_bounds)
+        rooms_status: Dict[str, str] = {}
+        ok_cnt = 0
+        tot_cnt = 0
+        for vid, v in self.volumes.items():
+            if v.get("role") in ("empty", "porch"):
+                continue
+            ox, oy, oz = v["origin"]
+            w, h, d = v["size"]
+            tot_cnt += 1
+            interior_pts = self._volume_interior_cells(v)
+            reached = any((x, oy + 1, z) in visited for (x, z) in interior_pts)
+            if not reached and v.get("role") == "tower":
+                reached = any(
+                    (x, yy, z) in visited
+                    for (x, z) in interior_pts
+                    for yy in range(oy + 1, min(oy + h, oy + 8))
+                )
+            rooms_status[vid] = "reachable" if reached else "unreachable"
+            if reached:
+                ok_cnt += 1
+        pct = round(100.0 * ok_cnt / max(1, tot_cnt), 1)
+        return {
+            "indoor_walkability_pct": pct,
+            "reachable_rooms": ok_cnt,
+            "total_rooms": tot_cnt,
+            "rooms": rooms_status,
+        }
+
     def audit(self, allowed_patterns: Optional[List[str]] = None) -> Dict[str, Any]:
         """Compute Forma-style quantitative scene telemetry (60-30-10 balance, value contrast, lighting)."""
         norm, offset = self.grid.normalized()
@@ -4526,6 +5233,7 @@ class ArchitectCompiler:
         roof_v = block_hsv(self.pal["roof_field"])[2]
         c_wf = round(abs(wall_v - frame_v), 2)
         c_wr = round(abs(wall_v - roof_v), 2)
+        walk_report = self.compute_indoor_walkability()
 
         min_light = 15
         dark_rem = 0
@@ -4561,6 +5269,8 @@ class ArchitectCompiler:
             "lighting_audit": {"min_interior_light": min_light, "dark_spots_remaining": dark_rem, "auto_lights_added": self.dark_spots_fixed},
             "block_state_validation": self.validation_stats,
             "derived_block_states": getattr(self, "derived_state_stats", {}),
+            "indoor_walkability_pct": walk_report["indoor_walkability_pct"],
+            "indoor_walkability": walk_report,
             "survival_qa": v5.run_survival_qa(self, allowed_patterns=allowed_patterns),
             "warnings": warnings,
         }
@@ -5550,6 +6260,9 @@ def main() -> None:
         sp.add_argument("--rotate", type=int, default=0, choices=[0, 90, 180, 270], help="Rotate build CW before export")
         sp.add_argument("--flip", default=None, choices=["x", "z"], help="Mirror-flip build along x or z before export")
         sp.add_argument("--schem-version", type=int, default=3, choices=[2, 3], help="Sponge .schem format version (default: 3)")
+        if name == "build":
+            sp.add_argument("--nbt", action="store_true", help="Export <name>.nbt using exterior minecraft:structure_void")
+            sp.add_argument("--skirt", type=int, default=None, help="Add underground stone/deepslate skirt (overrides blueprint skirt)")
 
     p_scan = sub.add_parser("scan", help="Scan .litematic or .nbt into starter blueprint.json")
     p_scan.add_argument("input")
@@ -5591,6 +6304,8 @@ def main() -> None:
 
     with open(args.blueprint, "r", encoding="utf-8") as f:
         bp = json.load(f)
+    if args.cmd == "build" and getattr(args, "skirt", None) is not None and args.skirt > 0:
+        bp["skirt"] = int(args.skirt)
     allowed = _load_allowed_file(args.allowed)
     os.makedirs(args.out_dir, exist_ok=True)
     compiler = ArchitectCompiler(bp)
@@ -5602,10 +6317,14 @@ def main() -> None:
     if args.rotate or args.flip:
         grid = v5.transform_grid(grid, VoxelGrid, rotate_deg=args.rotate, flip_axis=args.flip)
         compiler.grid = grid
+        audit_data["derived_block_states"] = v5.resolve_derived_block_states(grid)
+        compiler.loot_spots = compiler._extract_loot_spots()
         suffix = (f"_rot{args.rotate}" if args.rotate else "") + (f"_flip{args.flip}" if args.flip else "")
         slug = f"{slug}{suffix}"
         _, _, _, rmx, rmy, rmz = grid.bounds()
         audit_data["transformed_dimensions"] = [rmx + 1, rmy + 1, rmz + 1]
+    elif args.cmd == "build":
+        audit_data["derived_block_states"] = v5.resolve_derived_block_states(grid)
     mat_data = v5.compute_materials(grid, allowed_patterns=allowed)
 
     if args.cmd == "qa":
@@ -5621,20 +6340,42 @@ def main() -> None:
     out: Dict[str, Any] = {"status": "ok", "audit": audit_data, "materials_summary": {k: v for k, v in mat_data.items() if k != "materials"}, "outputs": {}}
     if args.cmd in ("inspect", "build"):
         out["outputs"].update(render_inspection_suite(compiler, args.out_dir, slug))
-        _vres = v15.render_room_vision_sheet(compiler, os.path.join(args.out_dir, f"{slug}_room_vision.png"), _block_rgb)
-        out["outputs"]["room_vision_png"] = _vres["room_vision_png"]
-        out["interior_vision_critique"] = _vres["critique"]
+        if args.cmd == "inspect" or bp.get("auto_interior", True) is not False:
+            _vres = v15.render_room_vision_sheet(compiler, os.path.join(args.out_dir, f"{slug}_room_vision.png"), _block_rgb)
+            out["outputs"]["room_vision_png"] = _vres["room_vision_png"]
+            out["interior_vision_critique"] = _vres["critique"]
+            out["interior_vision_score"] = _vres["critique"]["average_interior_score"]
+        else:
+            out["interior_vision_score"] = None
+    if args.cmd == "build":
+        disc_panes = sum(
+            1 for blk in grid.blocks.values()
+            if (blk.short_name.endswith("_pane") or blk.short_name == "iron_bars")
+            and not any(dict(blk.props).get(d) == "true" for d in ("north", "south", "east", "west"))
+        )
+        out["paste_anchor_y"] = compiler.paste_anchor_y
+        out["schem_offset"] = list(compiler.schem_offset)
+        out["loot_spots_count"] = len(compiler.loot_spots)
+        out["block_entity_count"] = len(grid.block_entities)
+        out["disconnected_panes_count"] = disc_panes
+        out["indoor_walkability_pct"] = audit_data.get("indoor_walkability_pct", 0.0)
+        if compiler._is_water_mode:
+            out["underwater_air_count"] = compiler.underwater_air_count
+            out["seabed_blocks"] = compiler.seabed_blocks
+        else:
+            out["underwater_air_count"] = None
     if args.cmd in ("export", "build", "transform"):
         md_path = os.path.join(args.out_dir, f"{slug}_materials.md")
         v5.write_materials_markdown(mat_data, name, md_path)
         out["outputs"]["materials_md"] = md_path
         fmts = {s.strip().lower() for s in args.formats.split(",")}
+        use_sv_nbt = bool(getattr(args, "nbt", False))
         if "litematic" in fmts:
             fp = os.path.join(args.out_dir, f"{slug}.litematic"); export_litematic(grid, name, author, fp); out["outputs"]["litematic"] = fp
         if "schem" in fmts:
-            fp = os.path.join(args.out_dir, f"{slug}.schem"); export_schem(grid, name, author, fp, version=args.schem_version); out["outputs"]["schem"] = fp
-        if "nbt" in fmts:
-            fp = os.path.join(args.out_dir, f"{slug}.nbt"); export_structure_nbt(grid, fp); out["outputs"]["nbt"] = fp
+            fp = os.path.join(args.out_dir, f"{slug}.schem"); export_schem(grid, name, author, fp, version=args.schem_version, offset=tuple(compiler.schem_offset)); out["outputs"]["schem"] = fp
+        if "nbt" in fmts or use_sv_nbt:
+            fp = os.path.join(args.out_dir, f"{slug}.nbt"); export_structure_nbt(grid, fp, use_structure_void=use_sv_nbt); out["outputs"]["nbt"] = fp
         if "mcfunction" in fmts:
             fp = os.path.join(args.out_dir, f"{slug}.mcfunction"); export_mcfunction(grid, fp); out["outputs"]["mcfunction"] = fp
         import v12_pro_suite as _pro

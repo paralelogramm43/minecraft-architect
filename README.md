@@ -32,15 +32,18 @@ Run commands using `uv` (automatically provides `pillow`, `numpy`, and `scipy`):
 uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py selftest
 ```
 
-### 1. Single Multi-Volume Buildings (`build` & `vision`)
+### 1. Unique Blueprint-First Buildings (`build` & `vision`)
 
-Compile JSON Blueprint DSL specs from `assets/examples/` or `assets/examples_multivolume/` with **23 roof profiles** (`gable`, `elven`, `magical`, `curved_ridge`, `gambrel`, `barn`, `hip`, `pagoda`, `spire_cone`, `half_slope`, `double_slope`, `a_frame`, `shed`, `mansard`, `wave_roof`, `parabolic_shell`, `flat_parapet`, etc.), `soffit_style`, `ridge_style`, **5 dormer styles**, `bay_window`, `garden_bed`, `conservatory`, `side_staircase`, and 2-phase lighting.
+**Always design unique buildings from scratch** using Blueprint DSL JSON (`build` + `vision`), treating `assets/examples/` and `structure_catalog.py` strictly as proportion/palette references (or prop/bulk tools). Supports **23 roof profiles** (`gable`, `elven`, `magical`, `curved_ridge`, `gambrel`, `barn`, `hip`, `pagoda`, `spire_cone`, `half_slope`, `double_slope`, `a_frame`, `shed`, `mansard`, `wave_roof`, `parabolic_shell`, `flat_parapet`, etc.), `soffit_style`, `ridge_style`, **5 dormer styles**, `bay_window`, `garden_bed`, `conservatory`, `side_staircase`, 2-phase lighting, **water/stilt fields** (`waterline_y`, `stilt_foundation`, `stilt_deck`, `moored_boat`), and **foundation skirts** (`skirt` / `--skirt N`).
 
 ```powershell
-uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py build assets/examples_multivolume/multivol_fantasy_03.json -o build_out --schem-version 3
-uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py vision assets/examples_multivolume/multivol_fantasy_03.json -o build_out
+uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py build my_unique_house.json -o build_out --nbt --schem-version 3
+uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py build my_unique_tower.json -o build_out --skirt 4 --nbt --schem-version 3
+uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py vision my_unique_house.json -o build_out
 uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py motif search "lamp fountain"
 ```
+
+`build` automatically runs `resolve_derived_block_states()`, syncs `BlockEntities`, renders `*_room_vision.png` (when `auto_interior` is not `false`), exports Sponge `.schem` with accurate `Offset` (`[0, -waterline_y, 0]` or `[0, -skirt, 0]`), optionally exports exterior-`structure_void` `.nbt` via `--nbt`, and reports `paste_anchor_y`, `schem_offset`, `interior_vision_score`, `underwater_air_count`, `seabed_blocks`, `loot_spots_count`, `block_entity_count`, and `disconnected_panes_count`.
 
 ### 2. Location / Site Masterplans (`site`)
 
@@ -65,9 +68,9 @@ uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py si
 uv run --with pillow --with numpy --with scipy python scripts/mc_architect.py site assets/examples_locations/custom_ascii_river_village.json -o out_village --schem-version 3
 ```
 
-### 3. Standalone Structure Catalog (`structure`)
+### 3. Reference / Small-Prop Structure Catalog (`structure`)
 
-**14 parametric structure archetypes** with automatic connected states, interior furnishing, AI Vision room cutaways (`*_room_vision.png`), and QA checks (`disconnected_panes_count == 0`, `gapped_doors_count == 0`, `interior_vision_score >= 70/75+`):
+**Use for small reusable props (`tent`, `raft`, `camp`, `ship`), proportion references, or explicit bulk `pack`/`scatter` — NOT as a shortcut for unique building requests (use `build` instead).** Contains **14 parametric structure archetypes** with automatic connected states, interior furnishing, AI Vision room cutaways (`*_room_vision.png`), and QA checks (`disconnected_panes_count == 0`, `gapped_doors_count == 0`, `interior_vision_score >= 70/75+`):
 
 | Archetype | Category | Placement | Description |
 | :--- | :--- | :--- | :--- |

@@ -345,7 +345,9 @@
               "holo_billboard",
               "garden_bed",
               "conservatory",
-              "side_staircase"
+              "side_staircase",
+              "stilt_deck",
+              "moored_boat"
             ]
           },
           "volume_id": {
@@ -530,6 +532,16 @@
               "string"
             ],
             "description": "Enable or specify chimney flue style (e.g. true/false, campfire, flower_pot, pot_stack)."
+          },
+          "railing": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include perimeter fence railing on stilt_deck details."
+          },
+          "lanterns": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include corner lantern mooring posts on stilt_deck details."
           }
         }
       }
@@ -573,6 +585,22 @@
     "prune_floating": {
       "type": "boolean",
       "default": true
+    },
+    "waterline_y": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Pure water height (y=0..waterline_y filled with minecraft:water[level=0]); shifts min volume floor to waterline_y + 1 and sets Offset [0, -waterline_y, 0]."
+    },
+    "stilt_foundation": {
+      "type": "boolean",
+      "default": false,
+      "description": "Build dark_oak_log / stripped_spruce_log pilings down to y=0 under all volumes, stilt_deck, and porch details over pure water (defaults waterline_y to 4 if omitted)."
+    },
+    "skirt": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Non-water builds: add a solid stone/deepslate underground foundation skirt below the footprint and set Offset [0, -skirt, 0]."
     }
   }
 }
