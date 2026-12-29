@@ -546,17 +546,27 @@ def build_v14_detail(compiler: Any, detail: Dict[str, Any], Block: Any, AIR: Any
         ring = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
 
         stair_hr = getattr(compiler, "stair_headroom", set())
+        # Register central pillar and all spiral slab treads in stair_treads/protected_zones
+        # so inter-volume carving, headroom clearing, and furnishing never erase the spiral!
         tread_cells = set()
         top_y = y0 + height
         pillar_top_dy = max(0, min(height + 2, (max_ceil_y - 1) - y0))
+        if not hasattr(compiler, "stair_treads"):
+            compiler.stair_treads = set()
+        if not hasattr(compiler, "protected_zones"):
+            compiler.protected_zones = set()
         for dy in range(pillar_top_dy + 1):
-            compiler.grid.set(cx, y0 + dy, cz, pillar, "frame_roof")
+            p_pos = (cx, y0 + dy, cz)
+            compiler.grid.set(*p_pos, pillar, "frame_roof")
+            compiler.stair_treads.add(p_pos)
+            compiler.protected_zones.add(p_pos)
             for dx in (-1, 0, 1):
                 for dz in (-1, 0, 1):
                     if not (dx == 0 and dz == 0) and (y0 + dy) < max_ceil_y:
-                        compiler.grid.set(cx + dx, y0 + dy, cz + dz, AIR)
-                        compiler.protected_walkways.add((cx + dx, y0 + dy, cz + dz))
-                        stair_hr.add((cx + dx, y0 + dy, cz + dz))
+                        w_pos = (cx + dx, y0 + dy, cz + dz)
+                        compiler.grid.set(*w_pos, AIR)
+                        compiler.protected_walkways.add(w_pos)
+                        stair_hr.add(w_pos)
         # Place ascending spiral half-slabs (2 steps per vertical block for smooth walking)
         for step_i in range(height * 2):
             dx, dz = ring[step_i % len(ring)]
@@ -564,9 +574,12 @@ def build_v14_detail(compiler: Any, detail: Dict[str, Any], Block: Any, AIR: Any
             if wy > top_y or wy >= max_ceil_y:
                 break
             stype = "bottom" if (step_i % 2 == 0) else "top"
-            compiler.grid.set(cx + dx, wy, cz + dz, slab.with_props(type=stype), "frame_roof")
-            tread_cells.add((cx + dx, wy, cz + dz))
-            stair_hr.discard((cx + dx, wy, cz + dz))
+            t_pos = (cx + dx, wy, cz + dz)
+            compiler.grid.set(*t_pos, slab.with_props(type=stype), "frame_roof")
+            tread_cells.add(t_pos)
+            compiler.stair_treads.add(t_pos)
+            compiler.protected_zones.add(t_pos)
+            stair_hr.discard(t_pos)
         # Clear top landing headroom strictly BELOW tower ceiling/roof (never cut a hole to the sky!)
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
@@ -1994,6 +2007,8 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
     def put(x: int, yy: int, z: int, spec: str, check_walk: bool = True) -> bool:
         if yy == y and not can_place(x, z, check_walk=check_walk):
             return False
+        if yy == y and (x, z) in strict_blocked:
+            return False
         if not (ox + 1 <= x <= ox + w - 2 and oz + 1 <= z <= oz + d - 2):
             return False
         if not compiler.grid.has(x, yy, z):
@@ -2010,7 +2025,7 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
             return
 
         def cell_ok(cx_k: int, cz_k: int) -> bool:
-            if compiler.grid.has(cx_k, y, cz_k) or (cx_k, cz_k) in blocked:
+            if compiler.grid.has(cx_k, y, cz_k) or (cx_k, cz_k) in strict_blocked:
                 return False
             # Never lay carpet right next to a stairwell opening
             for dx_s in (-1, 0, 1):
@@ -2193,8 +2208,8 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
                     placed_b += 1
 
     def build_internal_partition() -> None:
-        """Onuma + Zeeno interior room partition for large upper floors (oy>=4, w>=10, d>=9)."""
-        if oy < 4 or w < 10 or d < 9 or v.get("shape", "box") != "box":
+        """Onuma + Zeeno interior room partition ONLY for truly grand halls (oy>=4, w>=14, d>=12)."""
+        if oy < 4 or w < 14 or d < 12 or v.get("shape", "box") != "box":
             return
         if role not in ("bedroom", "living_room", "main_hall"):
             return
@@ -2355,27 +2370,19 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
         return False
 
     def fill_large_voids() -> None:
-        """Ensure spacious rooms never leave an awkward empty 3x3 patch (respecting blocked/stair zones)."""
-        if v.get("shape", "box") in ("octagonal", "circular") or w < 8 or d < 8:
+        """Keep room centers clean and walkable: lay ONLY flat bordered carpet (with hidden froglight beneath), NEVER 3D props."""
+        if v.get("shape", "box") in ("octagonal", "circular") or w < 7 or d < 7:
             return
-        style_s = compiler.bp.get("style", "")
-        for vx in range(ox + 2, ox + w - 2):
-            for vz in range(oz + 2, oz + d - 2):
-                empty_3 = True
-                for dx_v in (-1, 0, 1):
-                    for dz_v in (-1, 0, 1):
-                        if (vx + dx_v, vz + dz_v) in blocked or compiler.grid.has(vx + dx_v, y, vz + dz_v):
-                            empty_3 = False
-                            break
-                        if (vx + dx_v, y, vz + dz_v) in stair_hr_global or (vx + dx_v, y - 1, vz + dz_v) in stair_hr_global:
-                            empty_3 = False
-                            break
-                    if not empty_3:
-                        break
-                if empty_3:
-                    lay_lit_carpet(vx - 1, vz - 1, vx + 1, vz + 1, "brown_carpet", "gray_carpet")
-                    if put(vx, y, vz, f"{wp['slab']}[type=top]", check_walk=False):
-                        put(vx, y + 1, vz, _pick_potted(vx, y + 1, vz, compiler.seed, style_s) if (vx + vz) % 2 == 0 else "candle[candles=2,lit=true]", check_walk=False)
+        # Lay a single flat rug over the central zone if no rug already covers it; zero 3D furniture in the middle!
+        has_center_carpet = any(
+            "carpet" in compiler.grid.get(px, y, pz).short_name
+            for px in range(ox + 2, ox + w - 2)
+            for pz in range(oz + 2, oz + d - 2)
+        )
+        if not has_center_carpet:
+            primary_c = "cyan_carpet" if is_scifi_style(compiler, v) else "brown_carpet"
+            border_c = "black_carpet" if is_scifi_style(compiler, v) else "gray_carpet"
+            lay_lit_carpet(cx - 2, cz - 2, cx + 2, cz + 2, primary_c, border_c)
 
     def polish_bare_walls() -> None:
         """Break up any 3+ block bare inner wall runs with built-in barrels, bookshelves, shelves, candles, or plants."""
@@ -2429,16 +2436,7 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
             scifi_role = "cyber_lab"
 
         if scifi_role == "cyber_lab":
-            # Holographic central console + observer workstation bays + glowing floor conduits
-            if put(cx, y, cz, "sea_lantern", check_walk=False):
-                put(cx, y + 1, cz, "cyan_stained_glass", check_walk=False)
-                if h >= 5:
-                    put(cx, y + 2, cz, "end_rod[facing=up]", check_walk=False)
-            for sx_c, sz_c in ((cx - 2, cz), (cx + 2, cz)):
-                if can_place(sx_c, sz_c):
-                    f = chair_facing_towards(sx_c, sz_c, cx, cz)
-                    put(sx_c, y, sz_c, f"polished_blackstone_stairs[facing={f},half=bottom]")
-            # North & West tech consoles (observers + slabs + cyan/magenta glass monitors)
+            # Perimeter tech consoles + containment tubes + clear center walkway rug
             for tx in range(ox + 2, min(ox + w - 2, ox + 7)):
                 if put(tx, y, oz + 1, "polished_blackstone_slab[type=top]"):
                     put(tx, y + 1, oz + 1, "observer[facing=south]" if tx % 2 == 0 else "cyan_stained_glass_pane", check_walk=False)
@@ -2447,18 +2445,17 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
                     put(ox + 1, y + 1, tz, "crafter" if tz % 2 == 0 else "magenta_stained_glass", check_walk=False)
                     if h >= 5:
                         put(ox + 1, y + 2, tz, "iron_bars", check_walk=False)
-            # East reagent / containment tubes
             for tz in range(oz + 2, min(oz + d - 2, oz + 6), 2):
                 if put(ox + w - 2, y, tz, "sea_lantern"):
                     put(ox + w - 2, y + 1, tz, "cyan_stained_glass", check_walk=False)
                     if h >= 5:
                         put(ox + w - 2, y + 2, tz, "polished_blackstone_slab[type=bottom]", check_walk=False)
-            lay_lit_carpet(cx - 2, cz - 1, cx + 2, cz + 2, "cyan_carpet", "black_carpet")
+            lay_lit_carpet(cx - 2, cz - 2, cx + 2, cz + 2, "cyan_carpet", "black_carpet")
             polish_bare_walls()
             return True
 
         if scifi_role == "server_room":
-            # Twin floor-to-ceiling blackstone/deepslate server racks with observer/lamp fronts
+            # Twin perimeter blackstone/deepslate server racks with clear >= 2-wide central aisle
             for rx in (ox + 1, ox + w - 2):
                 face_r = "east" if rx == ox + 1 else "west"
                 for rz in range(oz + 2, oz + d - 2):
@@ -2470,51 +2467,39 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
                             put(rx, y + 2, rz, "sea_lantern" if rz % 2 == 0 else "deepslate_tiles", check_walk=False)
                         if h >= 6:
                             put(rx, y + 3, rz, "iron_bars", check_walk=False)
-            # Central diagnostic terminal
-            if put(cx, y, oz + 2, "polished_blackstone_slab[type=top]"):
-                put(cx, y + 1, oz + 2, "light_blue_stained_glass_pane", check_walk=False)
-            lay_lit_carpet(cx - 1, cz - 2, cx + 1, cz + 2, "light_blue_carpet", "gray_carpet")
+            if put(cx, y, oz + 1, "polished_blackstone_slab[type=top]"):
+                put(cx, y + 1, oz + 1, "light_blue_stained_glass_pane", check_walk=False)
+            lay_lit_carpet(cx - 1, oz + 2, cx + 1, oz + d - 3, "light_blue_carpet", "gray_carpet")
             polish_bare_walls()
             return True
 
         if scifi_role == "neon_lounge":
-            # Sleek cyberpunk lounge: glowing low table, L-sofa, neon bar counter, zero rustic wood/campfires!
-            if put(cx, y, cz, "sea_lantern", check_walk=False):
-                put(cx, y + 1, cz, "cyan_carpet", check_walk=False)
-            for sx_c, sz_c in ((cx - 1, cz - 1), (cx, cz - 1), (cx + 1, cz - 1)):
-                if can_place(sx_c, sz_c):
-                    put(sx_c, y, sz_c, "polished_blackstone_stairs[facing=north,half=bottom]")
-            for sx_c, sz_c in ((cx - 1, cz + 1), (cx + 1, cz + 1)):
-                if can_place(sx_c, sz_c):
-                    put(sx_c, y, sz_c, "polished_blackstone_stairs[facing=south,half=bottom]")
-            # West neon bar counter
+            # Perimeter neon bar, display wall & wall-hugging sofa — wide-open central rug walkway
             for bz in range(oz + 2, min(oz + d - 2, oz + 7)):
-                if put(ox + 2, y, bz, "polished_blackstone_slab[type=top]"):
+                if put(ox + 1, y, bz, "polished_blackstone_slab[type=top]"):
                     if bz % 2 == 0:
-                        put(ox + 2, y + 1, bz, "end_rod[facing=up]" if bz == oz + 2 else "magenta_stained_glass_pane", check_walk=False)
-            # East holographic display wall
+                        put(ox + 1, y + 1, bz, "end_rod[facing=up]" if bz == oz + 2 else "magenta_stained_glass_pane", check_walk=False)
             for bz in range(oz + 2, min(oz + d - 2, oz + 6)):
                 if put(ox + w - 2, y, bz, "polished_deepslate"):
                     put(ox + w - 2, y + 1, bz, "cyan_stained_glass" if bz % 2 == 0 else "sea_lantern", check_walk=False)
                     if h >= 5:
                         put(ox + w - 2, y + 2, bz, "iron_bars", check_walk=False)
+            for sx_c in (cx - 1, cx, cx + 1):
+                if can_place(sx_c, oz + d - 2):
+                    put(sx_c, y, oz + d - 2, "polished_blackstone_stairs[facing=north,half=bottom]")
             lay_lit_carpet(cx - 2, cz - 2, cx + 2, cz + 2, "magenta_carpet", "black_carpet")
             polish_bare_walls()
             return True
 
         if scifi_role == "tower":
-            # Sleek vertical cyber spire chambers (zero barrels, flower pots, or wooden logs)
+            # Clean circular walkway around spiral stairs — wall-mounted neon accents only at y + 3!
             for floor_dy in range(0, h - 2, 6):
                 fy = oy + 1 + floor_dy
-                if not compiler.grid.has(cx, fy, cz) and (cx, cz) not in blocked:
-                    compiler.grid.set(cx, fy - 1, cz, Block.parse("sea_lantern"), "accent")
-                    compiler.grid.set(cx, fy, cz, Block.parse("cyan_carpet"), "accent")
-                put(ox + 2, fy, oz + 2, "polished_blackstone_bricks", check_walk=False)
-                put(ox + 2, fy + 1, oz + 2, "cyan_stained_glass", check_walk=False)
-                put(ox + w - 3, fy, oz + 2, "observer[facing=south]", check_walk=False)
-                put(ox + w - 3, fy + 1, oz + 2, "end_rod[facing=up]", check_walk=False)
-                put(ox + 2, fy, oz + d - 3, "polished_deepslate", check_walk=False)
-                put(ox + 2, fy + 1, oz + d - 3, "magenta_stained_glass", check_walk=False)
+                ly = min(oy + h - 2, fy + 3)
+                if ly >= fy + 2:
+                    for wx_l, wz_l in ((cx, oz + 1), (cx, oz + d - 2), (ox + 1, cz), (ox + w - 2, cz)):
+                        if (wx_l, ly, wz_l) not in stair_hr_global and not compiler.grid.has(wx_l, ly, wz_l):
+                            compiler.grid.set(wx_l, ly, wz_l, Block.parse("end_rod[facing=up]"), "accent")
             return True
 
         if scifi_role == "bedroom":
@@ -2531,36 +2516,26 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
             polish_bare_walls()
             return True
 
-    # --- 1. Tavern (Tolkien Tavern + CloseeDBr — spruce + dark_oak + deepslate) ---
+    # --- 1. Tavern (perimeter bar + wall dining + wide-open center carpet walkway) ---
     if role == "tavern":
-        sill_top = f"{wp['slab']}[type=top]"
         find_and_build_hearth(("north", "east", "west"))
-        # West bar counter: barrels + top slabs + brewing stand + sea_pickle mugs
-        for i, bz in enumerate(range(oz + 2, min(oz + 7, oz + d - 2))):
-            if i in (0, 4):
-                if put(ox + 2, y, bz, "barrel[facing=up]"):
-                    put(ox + 2, y + 1, bz, "lantern[hanging=false]" if i == 0 else "sea_pickle[pickles=2,waterlogged=false]", check_walk=False)
-            else:
-                if put(ox + 2, y, bz, sill_top):
-                    put(ox + 2, y + 1, bz, "brewing_stand" if i == 2 else _pick_potted(ox + 2, y + 1, bz, compiler.seed, compiler.bp.get("style", "")), check_walk=False)
+        # West bar counter tucked tightly along the wall (no center blocking!)
         add_cabinet_wall_row(
             [(ox + 1, bz, ox, bz, "east") for bz in range(oz + 2, min(oz + 7, oz + d - 2))],
             ["barrel[facing={face}]", "chest[facing={face}]", "smoker[facing={face},lit=true]", "water_cauldron[level=3]", "crafting_table"],
         )
-        add_dining_set(cx, cz + 1, wp["stairs"])
-        if w >= 12:
-            add_dining_set(ox + w - 4, oz + d - 3, wp["stairs"])
-        lay_lit_carpet(cx - 2, cz - 1, cx + 2, cz + 2, "red_carpet", "brown_carpet")
+        # Perimeter dining table along south wall (never blocking room center!)
+        if d >= 8 and w >= 9:
+            add_dining_set(ox + 3, oz + d - 2, wp["stairs"])
+        if w >= 12 and d >= 8:
+            add_dining_set(ox + w - 4, oz + d - 2, wp["stairs"])
+        lay_lit_carpet(cx - 2, cz - 2, cx + 2, cz + 2, "red_carpet", "brown_carpet")
         # East bookshelf & barrel wainscot + upper shelf
         add_cabinet_wall_row(
             [(ox + w - 2, bz, ox + w - 1, bz, "west") for bz in range(oz + 2, min(oz + 7, oz + d - 2))],
             ["bookshelf", "chiseled_bookshelf[facing={face}]", "barrel[facing={face}]", "bookshelf"],
         )
-        for wx_b, wz_b in ((ox + w - 3, oz + 1), (ox + 1, oz + d - 2)):
-            if put(wx_b, y, wz_b, "barrel[facing=south]"):
-                put(wx_b, y + 1, wz_b, "barrel[facing=up]", check_walk=False)
-                put(wx_b, y + 2, wz_b, "candle[candles=2,lit=true]", check_walk=False)
-        add_sofa([(ox + 3, oz + d - 2), (ox + 4, oz + d - 2)], "north")
+        add_sofa([(ox + w - 3, oz + d - 2), (ox + w - 4, oz + d - 2)], "north")
         add_chandelier()
         add_window_curtains()
         add_tall_plant(ox + w - 2, oz + d - 2, "decorated_pot", "flowering_azalea_leaves[persistent=true]")
@@ -2569,45 +2544,27 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
         fill_large_voids()
         return True
 
-    # --- 2. Wizard Parlor / Living Room (CloseeDBr Living Room — built-in fireplace + adaptive sofa island) ---
+    # --- 2. Wizard Parlor / Living Room (built-in fireplace + perimeter seating + open center rug) ---
     if role in ("wizard_parlor", "living_room", "main_hall"):
         build_internal_partition()
         find_and_build_hearth(("north", "east", "west", "south"))
         lay_lit_carpet(cx - 2, cz - 2, cx + 2, cz + 2, "red_carpet", "brown_carpet")
-        # Adaptively place cozy seating island on the clearest zone (so balcony/stair never leaves room empty!)
-        seated = False
-        for odx, odz in ((0, 0), (2, 0), (-2, 0), (0, -1), (0, 1), (3, -1), (-3, 0)):
-            scx, scz = cx + odx, cz + odz
-            if not (ox + 3 <= scx <= ox + w - 4 and oz + 3 <= scz <= oz + d - 4):
-                continue
-            if all(can_place(scx + dx_t, scz + dz_t) for dx_t, dz_t in ((0, 0), (-1, 1), (0, 1), (1, 1))):
-                add_sofa([(scx - 1, scz + 1), (scx, scz + 1), (scx + 1, scz + 1)], "north")
-                if put(scx, y, scz, f"{wp['slab']}[type=top]"):
-                    put(scx, y + 1, scz, "cake" if role == "main_hall" else "candle[candles=3,lit=true]", check_walk=False)
-                if can_place(scx + 1, scz) and put(scx + 1, y, scz, f"{wp['slab']}[type=top]"):
-                    put(scx + 1, y + 1, scz, _pick_potted(scx + 1, y + 1, scz, compiler.seed, compiler.bp.get("style", "")), check_walk=False)
-                if w >= 9 and d >= 7 and can_place(scx - 2, scz):
-                    add_royal_chair(scx - 2, scz, "east")
-                seated = True
-                break
-        if not seated:
-            add_sofa([(cx - 1, cz + 2), (cx, cz + 2), (cx + 1, cz + 2)], "north")
-            if put(cx, y, cz, f"{wp['slab']}[type=top]", check_walk=False):
-                put(cx, y + 1, cz, "candle[candles=3,lit=true]", check_walk=False)
-        # Secondary side reading/display bench + rug on large rooms
-        if w >= 10:
-            lay_lit_carpet(ox + w - 5, oz + 2, ox + w - 2, oz + d - 3, "brown_carpet", "gray_carpet")
-            for dx_r, dz_r in ((2, 0), (3, -1), (2, 1), (3, 1)):
-                if can_place(cx + dx_r, cz + dz_r):
-                    if put(cx + dx_r, y, cz + dz_r, f"{wp['slab']}[type=top]"):
-                        put(cx + dx_r, y + 1, cz + dz_r, _pick_potted(cx + dx_r, y + 1, cz + dz_r, compiler.seed, compiler.bp.get("style", "")), check_walk=False)
-                        if can_place(cx + dx_r - 1, cz + dz_r):
-                            put(cx + dx_r - 1, y, cz + dz_r, f"{wp['stairs']}[facing=east,half=bottom]")
-                        break
-        # Framed library/cabinet alcove along free east & west & south walls
+        # Place sofa flush along south perimeter wall (1 block from wall), leaving >= 2-wide center clear!
+        sofa_placed = False
+        for base_x in (cx - 1, ox + 2, ox + w - 5):
+            if ox + 2 <= base_x and base_x + 2 <= ox + w - 3:
+                sofa_cells = [(base_x, oz + d - 2), (base_x + 1, oz + d - 2), (base_x + 2, oz + d - 2)]
+                if all(can_place(sx_s, sz_s) for sx_s, sz_s in sofa_cells):
+                    add_sofa(sofa_cells, "north")
+                    sofa_placed = True
+                    break
+        if sofa_placed and w >= 10:
+            if can_place(ox + 2, oz + d - 2):
+                add_royal_chair(ox + 2, oz + d - 2, "north")
+        # Framed library/cabinet alcove along free east & west walls
         east_row = [(ox + w - 2, bz, ox + w - 1, bz, "west") for bz in range(oz + 2, oz + d - 2)]
         for idx, (ix, iz, wx, wz, face) in enumerate(east_row):
-            if (ix, iz) in strict_blocked or (ix, y, iz) in stair_hr_global or "glass" in compiler.grid.get(wx, y + 1, wz).short_name:
+            if (ix, iz) in strict_blocked or (ix, iz) in blocked or (ix, y, iz) in stair_hr_global or "glass" in compiler.grid.get(wx, y + 1, wz).short_name:
                 continue
             if idx % 3 == 0:
                 for py_l in range(y, min(oy + h - 1, y + 4)):
@@ -2628,12 +2585,12 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
         fill_large_voids()
         return True
 
-    # --- 3. Enchanting Study / Ornate Library ---
+    # --- 3. Enchanting Study / Ornate Library (perimeter study stations + open center rug) ---
     if role in ("enchanting_study", "library", "grand_library"):
         find_and_build_hearth(("east", "north", "west", "south"))
-        put(cx, y, cz, "enchanting_table" if role == "enchanting_study" else "lectern[facing=south]", check_walk=False)
         lay_lit_carpet(cx - 2, cz - 2, cx + 2, cz + 2, "red_carpet" if role != "enchanting_study" else "purple_carpet", "brown_carpet")
-        # Rows of bookshelves & chiseled_bookshelves framed by stripped_spruce_log pillars
+        # Study focal station tucked cleanly along the north wall (1 block from perimeter)
+        put(cx, y, oz + 1, "enchanting_table" if role == "enchanting_study" else "lectern[facing=south]")
         for idx, bx in enumerate(range(ox + 2, ox + w - 2)):
             if (bx, oz + 1) not in blocked and "glass" not in compiler.grid.get(bx, y + 1, oz).short_name:
                 if idx % 4 == 0:
@@ -2656,7 +2613,7 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
         put(ox + 1, y, oz + 4, "lectern[facing=east]")
         put(ox + w - 2, y + 1, oz + 2, "amethyst_cluster[facing=up]", check_walk=False)
         if role in ("library", "grand_library"):
-            add_sofa([(cx - 1, cz + 2), (cx + 1, cz + 2)], "north")
+            add_sofa([(cx - 1, oz + d - 2), (cx + 1, oz + d - 2)], "north")
         add_tall_plant(ox + w - 2, oz + d - 2, "decorated_pot", "flowering_azalea_leaves[persistent=true]")
         add_window_curtains()
         add_chandelier()
@@ -2664,7 +2621,7 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
         fill_large_voids()
         return True
 
-    # --- 4. Alchemy Lab (Dense apothecary wall units + island + hanging cabinets) ---
+    # --- 4. Alchemy Lab (perimeter apothecary counters + open center rug) ---
     if role == "alchemy_lab":
         add_cabinet_wall_row(
             [(bx, oz + 1, bx, oz, "south") for bx in range(ox + 2, ox + w - 2)],
@@ -2681,18 +2638,11 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
         for bz_nw in (oz + 2, oz + 3):
             if compiler.grid.get(ox + 1, y, bz_nw).short_name == "soul_sand":
                 put(ox + 1, y + 1, bz_nw, "nether_wart[age=3]", check_walk=False)
-        # Central apothecary work island + bordered rug (adaptively shifted around stairs/doors)
+        # Brewing stand & lectern neatly on south perimeter wall (zero center island clutter!)
+        if put(ox + 2, y, oz + d - 2, f"{wp['slab']}[type=top]"):
+            put(ox + 2, y + 1, oz + d - 2, "brewing_stand", check_walk=False)
+        put(ox + w - 3, y, oz + d - 2, "lectern[facing=north]")
         lay_lit_carpet(cx - 2, cz - 2, cx + 2, cz + 2, "brown_carpet", "gray_carpet")
-        for odx, odz in ((0, 0), (2, 0), (-2, 0), (0, 2), (0, -2), (-3, 0), (3, 0)):
-            icx, icz = cx + odx, cz + odz
-            if can_place(icx, icz) and put(icx, y, icz, f"{wp['slab']}[type=top]"):
-                put(icx, y + 1, icz, "brewing_stand", check_walk=False)
-                if can_place(icx + 1, icz) and put(icx + 1, y, icz, f"{wp['slab']}[type=top]"):
-                    put(icx + 1, y + 1, icz, "candle[candles=3,lit=true]", check_walk=False)
-                if can_place(icx - 1, icz) and put(icx - 1, y, icz, "barrel[facing=up]"):
-                    put(icx - 1, y + 1, icz, "lantern[hanging=false]", check_walk=False)
-                break
-        put(cx, y, cz + 2, "lectern[facing=north]")
         add_tall_plant(ox + w - 2, oz + d - 2, "composter", "azalea_leaves[persistent=true]")
         add_tall_plant(ox + 1, oz + d - 2, "decorated_pot", "flowering_azalea_leaves[persistent=true]")
         add_window_curtains()
@@ -2701,7 +2651,7 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
         fill_large_voids()
         return True
 
-    # --- 5. Kitchen (Compact continuous wall counters + hanging cabinets + deepslate hood) ---
+    # --- 5. Kitchen (Compact continuous wall counters + hanging cabinets + deepslate hood, open center) ---
     if role == "kitchen":
         add_cabinet_wall_row(
             [(bx, oz + 1, bx, oz, "south") for bx in range(ox + 2, ox + w - 2)],
@@ -2719,8 +2669,10 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
             ["barrel[facing={face}]", "chiseled_bookshelf[facing={face}]", "chest[facing={face}]"],
         )
         add_tall_plant(ox + 1, oz + d - 2, "decorated_pot", "azalea_leaves[persistent=true]")
-        add_dining_set(cx, cz + 1, wp["stairs"])
-        lay_lit_carpet(cx - 2, cz - 1, cx + 2, cz + 2, "brown_carpet", "gray_carpet")
+        # Tuck small table along free south perimeter only if wide enough (never center!)
+        if w >= 10:
+            add_dining_set(ox + w - 3, oz + d - 2, wp["stairs"])
+        lay_lit_carpet(cx - 2, cz - 2, cx + 2, cz + 2, "brown_carpet", "gray_carpet")
         add_window_curtains()
         add_chandelier()
         polish_bare_walls()
@@ -2793,7 +2745,7 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
         polish_bare_walls()
         return True
 
-    # --- 9. Tower Chambers (Floor platforms + cozy spruce/deepslate outer-ring decor around spiral stair) ---
+    # --- 9. Tower Chambers (100% clear circular walkway around spiral stair; wall decor ONLY at y + 3!) ---
     if role == "tower":
         hi_floor = _highest_connected_floor_y(compiler, v)
         max_furn_dy = (hi_floor - oy) if hi_floor is not None else max(0, h - 7)
@@ -2807,36 +2759,30 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
                             continue
                         if not compiler.grid.has(fx, fy - 1, fz) and (fx, fy - 1, fz) not in stair_hr_global:
                             compiler.grid.set(fx, fy - 1, fz, Block.parse(wp["floor"]), "wall")
-            # Perimeter rugs around stairwell
-            for rdx, rdz in ((2, 0), (-2, 0), (0, 2), (0, -2)):
-                rx, rz = cx + rdx, cz + rdz
-                if (rx, fy, rz) not in stair_hr_global and not compiler.grid.has(rx, fy, rz):
-                    compiler.grid.set(rx, fy - 1, rz, Block.parse("ochre_froglight"), "accent")
-                    compiler.grid.set(rx, fy, rz, Block.parse("red_carpet" if floor_dy == 0 else "brown_carpet"), "accent")
-            # Actual walkable outer-ring niches outside the 3x3 spiral shaft (never skipped on 7x7 octagonal towers!)
-            outer_spots = [
-                (ox + 1, oz + 2, "barrel[facing=east]", _pick_potted(ox + 1, fy + 1, oz + 2, compiler.seed, compiler.bp.get("style", ""))),
-                (ox + 1, oz + d - 3, "decorated_pot", "flowering_azalea_leaves[persistent=true]"),
-                (ox + 2, oz + 1, "chiseled_bookshelf[facing=south]", "candle[candles=2,lit=true]"),
-                (ox + w - 3, oz + 1, "crafting_table" if floor_dy == 0 else "lectern[facing=south]", "lantern[hanging=false]"),
-                (ox + 2, oz + d - 2, "bookshelf", "candle[candles=3,lit=true]"),
-                (ox + w - 3, oz + d - 2, "barrel[facing=north]", _pick_potted(ox + w - 3, fy + 1, oz + d - 2, compiler.seed, compiler.bp.get("style", ""))),
-                (ox + w - 2, oz + 2, "barrel[facing=west]", "soul_lantern[hanging=false]"),
-                (ox + w - 2, oz + d - 3, "composter", "azalea_leaves[persistent=true]"),
-            ]
-            for sx, sz, base_s, top_s in outer_spots:
-                if (sx, fy, sz) in stair_hr_global or (sx, sz) in strict_blocked:
-                    continue
-                if not compiler.grid.has(sx, fy, sz) and compiler.grid.get(sx, fy - 1, sz) != AIR:
-                    compiler.grid.set(sx, fy, sz, Block.parse(base_s), "accent")
-                    if (sx, fy + 1, sz) not in stair_hr_global and not compiler.grid.has(sx, fy + 1, sz):
-                        compiler.grid.set(sx, fy + 1, sz, Block.parse(top_s), "accent")
-            # Wall banners on outer ring
-            for bx, bz, bf in ((cx, oz + 1, "south"), (cx, oz + d - 2, "north")):
-                if (bx, fy + 1, bz) not in stair_hr_global and not compiler.grid.has(bx, fy + 1, bz):
-                    wsn = compiler.grid.get(bx, fy + 1, bz - 1 if bf == "south" else bz + 1).short_name
-                    if "glass" not in wsn and "door" not in wsn and wsn != "air":
-                        compiler.grid.set(bx, fy + 1, bz, Block.parse(f"red_wall_banner[facing={bf}]"), "accent")
+            # Decor ONLY on walls at height y + 3 (clamped below ceiling): ZERO solid floor obstacles around spiral!
+            decor_y = min(oy + h - 2, fy + 3)
+            if decor_y >= fy + 2:
+                wall_decor_pts = [
+                    (cx, oz + 1, cx, oz, "south", "red_wall_banner[facing=south]"),
+                    (cx, oz + d - 2, cx, oz + d - 1, "north", "red_wall_banner[facing=north]"),
+                    (ox + 1, cz, ox, cz, "east", "lantern[hanging=true]"),
+                    (ox + w - 2, cz, ox + w - 1, cz, "west", "lantern[hanging=true]"),
+                ]
+                for dx_w, dz_w, wx_w, wz_w, _bf, spec in wall_decor_pts:
+                    if (dx_w, decor_y, dz_w) in stair_hr_global or compiler.grid.has(dx_w, decor_y, dz_w):
+                        continue
+                    if "banner" in spec:
+                        wsn = compiler.grid.get(wx_w, decor_y, wz_w).short_name
+                        if "glass" in wsn or "door" in wsn or wsn == "air":
+                            continue
+                        compiler.grid.set(dx_w, decor_y, dz_w, Block.parse(spec), "accent")
+                    else:
+                        if compiler.grid.has(dx_w, decor_y + 1, dz_w):
+                            compiler.grid.set(dx_w, decor_y, dz_w, Block.parse(spec), "accent")
+                        else:
+                            wsn = compiler.grid.get(wx_w, decor_y, wz_w).short_name
+                            if "glass" not in wsn and "door" not in wsn and wsn != "air":
+                                compiler.grid.set(dx_w, decor_y, dz_w, Block.parse(f"red_wall_banner[facing={_bf}]"), "accent")
         return True
 
     # --- 10. Bakery ---
@@ -2853,14 +2799,15 @@ def furnish_volume_smart(compiler: Any, v: Dict[str, Any], Block: Any, AIR: Any)
                     put(hx, cy_h, oz + 1, wp["stone_wall"] if cy_h % 2 == 0 else wp["stone"], check_walk=False)
                 break
         for i, bz in enumerate(range(oz + 2, min(oz + 7, oz + d - 2))):
-            if put(ox + 2, y, bz, sill_top if i % 2 == 1 else "barrel[facing=up]"):
-                top_item = "cake" if i == 1 else ("candle[candles=2,lit=true]" if i == 2 else _pick_potted(ox + 2, y + 1, bz, compiler.seed, compiler.bp.get("style", "")))
-                put(ox + 2, y + 1, bz, top_item, check_walk=False)
+            if put(ox + 1, y, bz, sill_top if i % 2 == 1 else "barrel[facing=up]"):
+                top_item = "cake" if i == 1 else ("candle[candles=2,lit=true]" if i == 2 else _pick_potted(ox + 1, y + 1, bz, compiler.seed, compiler.bp.get("style", "")))
+                put(ox + 1, y + 1, bz, top_item, check_walk=False)
         for bz in range(oz + 2, min(oz + 6, oz + d - 2)):
             if put(ox + w - 2, y, bz, "hay_block" if bz % 2 == 0 else "barrel[facing=west]"):
                 put(ox + w - 2, y + 1, bz, "lantern[hanging=false]" if bz == oz + 2 else "candle[candles=3,lit=true]", check_walk=False)
-        add_dining_set(cx + 1 if w >= 10 else cx, cz + 1, wp["stairs"])
-        lay_lit_carpet(cx - 2, cz - 1, cx + 2, cz + 2, "brown_carpet", "gray_carpet")
+        if w >= 10:
+            add_dining_set(ox + w - 3, oz + d - 2, wp["stairs"])
+        lay_lit_carpet(cx - 2, cz - 2, cx + 2, cz + 2, "brown_carpet", "gray_carpet")
         add_tall_plant(ox + 1, oz + d - 2, "decorated_pot", "flowering_azalea_leaves[persistent=true]")
         add_tall_plant(ox + w - 2, oz + d - 2, "composter", "azalea_leaves[persistent=true]")
         add_chandelier()

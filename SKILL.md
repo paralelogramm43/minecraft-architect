@@ -15,6 +15,11 @@ Agent-native Minecraft worldcraft, architecture, terraforming, interior vision, 
 
 - Every enclosed building **MUST** set `auto_interior: true`, include rich lived-in interior furnishing (**AI Vision >= 80/100**), guarantee **100% walkability** across all rooms and floors (open central clearance for movement/PvP, furniture along walls, stairs with inverted opposite underside soffit stairs), and provide **>= 2 exits** for medium/large gameplay buildings.
 
+### Material Logic Checklist (Логика материалов)
+
+- **Vertical Zoning**: Foundation / pilings (heavy stone `cobbled_deepslate`/`deepslate_bricks`, or dark logs `dark_oak_log`/`stripped_spruce_log` in water) → Walls (clear contrast vs. frame: **`W/F >= 0.35`** — e.g. `spruce_planks`/`stripped_oak_log` or `calcite`/`diorite`/`smooth_quartz` against `dark_oak_log`) → Roof (**ONE material family per house**; NO `dark_prismarine` on timber/village houses! Compatible pairs: `deepslate_tiles ↔ cobbled_deepslate/deepslate_bricks`, `spruce ↔ dark_oak`, `oxidized_cut_copper ↔ weathered_cut_copper`, `bricks ↔ granite/mud_bricks`, `stone_bricks ↔ cobblestone/andesite`).
+- **Walkable Perimeter Interiors**: Place ALL 3D furniture strictly **along perimeter walls** (1–2 blocks from walls) + flat bordered carpets (`*_carpet` with hidden `ochre_froglight`) in the center; keep a **central walkway `>= 2` blocks wide** always clear (internal partitions only in halls `>= 14×12`; towers with `spiral_stairs` keep a 100% clear circular ring with wall decor only at `y + 3`).
+
 ## Standard Agent Loop (Visual Grounding + Playbooks + Self-Repair)
 
 1. **Ground in visual references, playbooks & a matching JSON blueprint**:
