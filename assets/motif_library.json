@@ -1,0 +1,8453 @@
+{
+  "version": "1.6",
+  "description": "Minecraft Architect v14 Voxel Motif Library — reusable pro-builder architectural & interior modules with semantic palette tokens (@wall, @frame, @beam, @roof_stair, @roof_slab, @glass, @light, @accent, @floor, @fence, @shutter, @wall_trim) and automatic rotation + palette recoloring.",
+  "motifs": {
+    "enchanting_sanctum": {
+      "category": "interior_magic",
+      "socket": "floor_center",
+      "facing": "south",
+      "size": [
+        5,
+        3,
+        5
+      ],
+      "description": "Horseshoe bookshelf enchanting setup with enchanting table, candles, and amethyst accents",
+      "voxels": [
+        {
+          "pos": [
+            2,
+            0,
+            2
+          ],
+          "block": "enchanting_table"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            2
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            3
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            1
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            2
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            3
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            1
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            2
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            3
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            1
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            2
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            3
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            0
+          ],
+          "block": "amethyst_cluster[facing=up]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            0
+          ],
+          "block": "amethyst_cluster[facing=up]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            0
+          ],
+          "block": "@light[hanging=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            2
+          ],
+          "block": "purple_carpet"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            2
+          ],
+          "block": "purple_carpet"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "purple_carpet"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            3
+          ],
+          "block": "purple_carpet"
+        }
+      ]
+    },
+    "alchemist_workbench": {
+      "category": "interior_magic",
+      "socket": "wall_floor",
+      "facing": "south",
+      "size": [
+        5,
+        3,
+        2
+      ],
+      "description": "Alchemist brewing counter with cauldron, brewing stand, barrels, trapdoor shelves, and soul lantern",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "block": "barrel[facing=up]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "cauldron"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            0
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "block": "barrel[facing=up]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            0
+          ],
+          "block": "brewing_stand"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            0
+          ],
+          "block": "flower_pot"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            0
+          ],
+          "block": "soul_lantern[hanging=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            0
+          ],
+          "block": "@shutter[facing=south,half=top,open=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            0
+          ],
+          "block": "@shutter[facing=south,half=top,open=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            0
+          ],
+          "block": "@shutter[facing=south,half=top,open=false]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            0
+          ],
+          "block": "@shutter[facing=south,half=top,open=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            0
+          ],
+          "block": "@shutter[facing=south,half=top,open=false]"
+        }
+      ]
+    },
+    "wizard_study_desk": {
+      "category": "interior_magic",
+      "socket": "wall_floor",
+      "facing": "south",
+      "size": [
+        4,
+        3,
+        2
+      ],
+      "description": "Scholar desk with lectern, bookshelves, chair, and warm lantern",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            0
+          ],
+          "block": "@light[hanging=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            0
+          ],
+          "block": "flower_pot"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            0
+          ],
+          "block": "amethyst_cluster[facing=up]"
+        }
+      ]
+    },
+    "medieval_canopy_bed": {
+      "category": "interior_bedroom",
+      "socket": "wall_floor",
+      "facing": "south",
+      "size": [
+        3,
+        3,
+        3
+      ],
+      "description": "Four-poster medieval canopy bed with nightstands and reading lantern",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            0
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            0
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            0
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "red_bed[facing=north,part=head]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "red_bed[facing=north,part=foot]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            1
+          ],
+          "block": "@shutter[facing=west,half=top,open=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            0
+          ],
+          "block": "@shutter[facing=north,half=top,open=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            1
+          ],
+          "block": "@shutter[facing=south,half=top,open=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            2
+          ],
+          "block": "@shutter[facing=south,half=top,open=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            1
+          ],
+          "block": "@shutter[facing=east,half=top,open=false]"
+        }
+      ]
+    },
+    "floating_arcane_crystal": {
+      "category": "exterior_magic",
+      "socket": "roof_or_courtyard",
+      "facing": "south",
+      "size": [
+        3,
+        5,
+        3
+      ],
+      "description": "Glowing amethyst arcane crystal beacon framed by obsidian/deepslate pedestal",
+      "voxels": [
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "polished_blackstone_bricks"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            1
+          ],
+          "block": "amethyst_block"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            1
+          ],
+          "block": "sea_lantern"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            1
+          ],
+          "block": "amethyst_cluster[facing=west]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            1
+          ],
+          "block": "amethyst_cluster[facing=east]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            0
+          ],
+          "block": "amethyst_cluster[facing=north]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            2
+          ],
+          "block": "amethyst_cluster[facing=south]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            1
+          ],
+          "block": "amethyst_block"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            1
+          ],
+          "block": "amethyst_cluster[facing=up]"
+        }
+      ]
+    },
+    "arcane_waystone_pillar": {
+      "category": "exterior_magic",
+      "socket": "ground",
+      "facing": "south",
+      "size": [
+        3,
+        4,
+        3
+      ],
+      "description": "Rune-lit medieval waystone with soul lantern and mossy stone base",
+      "voxels": [
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "moss_carpet"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "moss_carpet"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "moss_carpet"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            2
+          ],
+          "block": "moss_carpet"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            1
+          ],
+          "block": "chiseled_deepslate"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            1
+          ],
+          "block": "soul_lantern[hanging=false]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            1
+          ],
+          "block": "amethyst_cluster[facing=up]"
+        }
+      ]
+    },
+    "medieval_lamp_post": {
+      "category": "exterior_prop",
+      "socket": "ground",
+      "facing": "south",
+      "size": [
+        3,
+        7,
+        3
+      ],
+      "description": "Medieval campfire street lamp post (from Hack337/Abfielder, auto-tokenized)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "@shutter[facing=west,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            4,
+            1
+          ],
+          "block": "@fence[east=true,north=false,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            0,
+            5,
+            1
+          ],
+          "block": "@fence[east=true,north=false,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "block": "blackstone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            6,
+            1
+          ],
+          "block": "blackstone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            6,
+            2
+          ],
+          "block": "blackstone_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "@shutter[facing=north,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "glowstone"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            2
+          ],
+          "block": "@shutter[facing=south,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            1
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            1
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            1
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            0
+          ],
+          "block": "@fence[east=false,north=false,south=true,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            1
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            2
+          ],
+          "block": "@fence[east=false,north=true,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            5,
+            0
+          ],
+          "block": "@fence[east=false,north=false,south=true,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            5,
+            1
+          ],
+          "block": "campfire[facing=west,lit=true,signal_fire=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            5,
+            2
+          ],
+          "block": "@fence[east=false,north=true,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            0
+          ],
+          "block": "blackstone_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            2
+          ],
+          "block": "blackstone_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "@shutter[facing=east,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            4,
+            1
+          ],
+          "block": "@fence[east=false,north=false,south=false,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            2,
+            5,
+            1
+          ],
+          "block": "@fence[east=false,north=false,south=false,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            0
+          ],
+          "block": "blackstone_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            1
+          ],
+          "block": "blackstone_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            2
+          ],
+          "block": "blackstone_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]"
+        }
+      ]
+    },
+    "merchant_wooden_cart": {
+      "category": "exterior_prop",
+      "socket": "ground",
+      "facing": "south",
+      "size": [
+        4,
+        3,
+        5
+      ],
+      "description": "Compact medieval wooden merchant cart (from Hack337/Abfielder)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            3
+          ],
+          "block": "oak_trapdoor[facing=west,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            2
+          ],
+          "block": "spruce_wall_sign[facing=west,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            3
+          ],
+          "block": "spruce_wall_sign[facing=west,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            4
+          ],
+          "block": "spruce_wall_sign[facing=west,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            3
+          ],
+          "block": "spruce_button[face=wall,facing=west,powered=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "spruce_fence_gate[facing=east,in_wall=false,open=false,powered=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "spruce_fence_gate[facing=east,in_wall=false,open=false,powered=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            2
+          ],
+          "block": "spruce_fence[east=true,north=true,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            3
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            4
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            1
+          ],
+          "block": "spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            2
+          ],
+          "block": "stripped_spruce_log[axis=z]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            3
+          ],
+          "block": "stripped_spruce_log[axis=z]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            4
+          ],
+          "block": "stripped_spruce_log[axis=z]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            3
+          ],
+          "block": "stripped_spruce_log[axis=y]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "spruce_fence_gate[facing=east,in_wall=false,open=false,powered=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "spruce_fence_gate[facing=east,in_wall=false,open=false,powered=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            2
+          ],
+          "block": "spruce_fence[east=false,north=true,south=false,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            3
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            1
+          ],
+          "block": "spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            2
+          ],
+          "block": "stripped_spruce_log[axis=z]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            3
+          ],
+          "block": "stripped_spruce_log[axis=z]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            4
+          ],
+          "block": "stripped_spruce_log[axis=z]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            1
+          ],
+          "block": "spruce_button[face=wall,facing=north,powered=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            2
+          ],
+          "block": "stripped_spruce_log[axis=z]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            3
+          ],
+          "block": "stripped_spruce_log[axis=z]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            4
+          ],
+          "block": "campfire[facing=west,lit=false,signal_fire=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            3
+          ],
+          "block": "oak_trapdoor[facing=east,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            2
+          ],
+          "block": "spruce_wall_sign[facing=east,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            3
+          ],
+          "block": "spruce_wall_sign[facing=east,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            4
+          ],
+          "block": "spruce_wall_sign[facing=east,waterlogged=false]"
+        }
+      ]
+    },
+    "arched_cobble_bridge": {
+      "category": "exterior_structure",
+      "socket": "ground",
+      "facing": "south",
+      "size": [
+        5,
+        3,
+        12
+      ],
+      "description": "Compact 5x3x12 arched stone-and-plank footbridge (from Hack337/Abfielder, auto-tokenized)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            2
+          ],
+          "block": "cobblestone_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            9
+          ],
+          "block": "cobblestone_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            10
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            11
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            1
+          ],
+          "block": "cobblestone_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            2
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            3
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            4
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            5
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            6
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            7
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            8
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            9
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            10
+          ],
+          "block": "cobblestone_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            3
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            4
+          ],
+          "block": "cobblestone_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            5
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            6
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            7
+          ],
+          "block": "cobblestone_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            8
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            10
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            11
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            2
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            3
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            4
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            5
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            6
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            7
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            8
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            9
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            10
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            11
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            2
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            3
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            4
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            5
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            6
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            7
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            8
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            9
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            0
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            1
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            10
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            11
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            2
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            3
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            4
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            5
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            6
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            7
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            8
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            9
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            1
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            2
+          ],
+          "block": "cobblestone_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            9
+          ],
+          "block": "cobblestone_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            10
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            11
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            1
+          ],
+          "block": "cobblestone_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            2
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            3
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            4
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            5
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            6
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            7
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            8
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            9
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            10
+          ],
+          "block": "cobblestone_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            3
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            4
+          ],
+          "block": "cobblestone_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            5
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            6
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            7
+          ],
+          "block": "cobblestone_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            8
+          ],
+          "block": "cobblestone_slab[type=double,waterlogged=false]"
+        }
+      ]
+    },
+    "medieval_market_stall": {
+      "category": "exterior_prop",
+      "socket": "ground",
+      "facing": "south",
+      "size": [
+        8,
+        5,
+        6
+      ],
+      "description": "Red-canopy medieval market stall (from Hack337/Abfielder)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "cobblestone_wall[east=tall,north=none,south=none,up=true,waterlogged=false,west=none]"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            4
+          ],
+          "block": "andesite_wall[east=tall,north=none,south=none,up=true,waterlogged=false,west=none]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            1
+          ],
+          "block": "spruce_fence[east=true,north=false,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            4
+          ],
+          "block": "spruce_fence[east=true,north=false,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            1
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            2
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            3
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            4
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "cobblestone_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=none]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            5
+          ],
+          "block": "cobblestone_wall[east=none,north=tall,south=none,up=true,waterlogged=false,west=none]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            0
+          ],
+          "block": "spruce_fence[east=false,north=false,south=true,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            1
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            5
+          ],
+          "block": "spruce_fence[east=false,north=true,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            0
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            1
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            3
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            4
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            5
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            1
+          ],
+          "block": "spruce_fence[east=true,north=false,south=true,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            2
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            3
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            4
+          ],
+          "block": "spruce_fence[east=true,north=true,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "barrel[facing=south,open=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            4
+          ],
+          "block": "spruce_stairs[facing=west,half=top,shape=inner_right,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            1
+          ],
+          "block": "spruce_stairs[facing=west,half=top,shape=inner_right,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            0
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            1
+          ],
+          "block": "spruce_stairs[facing=west,half=top,shape=inner_right,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            5
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            1
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            2
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            3
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            4
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            1
+          ],
+          "block": "barrel[facing=south,open=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            4
+          ],
+          "block": "spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            5
+          ],
+          "block": "spruce_wall_sign[facing=south,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            1
+          ],
+          "block": "spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            1
+          ],
+          "block": "spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            2
+          ],
+          "block": "lantern[hanging=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            0
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            1
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            2
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            3
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            4
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            5
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            2
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            3
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            1
+          ],
+          "block": "barrel[facing=south,open=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            4
+          ],
+          "block": "spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            5
+          ],
+          "block": "spruce_wall_sign[facing=south,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            1
+          ],
+          "block": "spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            1
+          ],
+          "block": "spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            2
+          ],
+          "block": "lantern[hanging=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            0
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            1
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            2
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            3
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            4
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            5
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            4,
+            2
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            4,
+            4,
+            3
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            1
+          ],
+          "block": "barrel[facing=south,open=false]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            4
+          ],
+          "block": "spruce_stairs[facing=east,half=top,shape=inner_left,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            1,
+            1
+          ],
+          "block": "spruce_stairs[facing=east,half=top,shape=inner_left,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            0
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            1
+          ],
+          "block": "spruce_stairs[facing=east,half=top,shape=inner_left,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            5
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            1
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            2
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            3
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            4
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            0
+          ],
+          "block": "cobblestone_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=none]"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            1
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            5
+          ],
+          "block": "andesite_wall[east=none,north=tall,south=none,up=true,waterlogged=false,west=none]"
+        },
+        {
+          "pos": [
+            6,
+            1,
+            0
+          ],
+          "block": "spruce_fence[east=false,north=false,south=true,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            6,
+            1,
+            1
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            6,
+            1,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            6,
+            1,
+            5
+          ],
+          "block": "spruce_fence[east=false,north=true,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            6,
+            2,
+            0
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            2,
+            1
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            6,
+            2,
+            3
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            6,
+            2,
+            4
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            6,
+            2,
+            5
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            3,
+            1
+          ],
+          "block": "spruce_fence[east=false,north=false,south=true,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            6,
+            3,
+            2
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            6,
+            3,
+            3
+          ],
+          "block": "red_wool"
+        },
+        {
+          "pos": [
+            6,
+            3,
+            4
+          ],
+          "block": "spruce_fence[east=false,north=true,south=false,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            7,
+            0,
+            1
+          ],
+          "block": "andesite_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=tall]"
+        },
+        {
+          "pos": [
+            7,
+            0,
+            4
+          ],
+          "block": "cobblestone_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=tall]"
+        },
+        {
+          "pos": [
+            7,
+            1,
+            1
+          ],
+          "block": "spruce_fence[east=false,north=false,south=false,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            7,
+            1,
+            4
+          ],
+          "block": "spruce_fence[east=false,north=false,south=false,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            7,
+            2,
+            1
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            7,
+            2,
+            2
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            7,
+            2,
+            3
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            7,
+            2,
+            4
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        }
+      ]
+    },
+    "village_timber_gate": {
+      "category": "exterior_structure",
+      "socket": "ground",
+      "facing": "south",
+      "size": [
+        7,
+        6,
+        7
+      ],
+      "description": "Timber-and-stone village archway gate (from Hack337/Abfielder, auto-tokenized)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "block": "spruce_button[face=wall,facing=west,powered=false]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            6
+          ],
+          "block": "spruce_button[face=wall,facing=west,powered=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "@corbel[facing=north,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            2
+          ],
+          "block": "@shutter[facing=east,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            4
+          ],
+          "block": "@shutter[facing=west,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            5
+          ],
+          "block": "@corbel[facing=south,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            6
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            0
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            1
+          ],
+          "block": "@shutter[facing=south,half=top,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            5
+          ],
+          "block": "@shutter[facing=north,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            6
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            0
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            5
+          ],
+          "block": "@corbel[facing=south,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            6
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            0
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            1
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            2
+          ],
+          "block": "@corbel[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            3
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            4
+          ],
+          "block": "@corbel[facing=south,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            5
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            6
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            0
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            2
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            3
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            4
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            5
+          ],
+          "block": "@corbel[facing=south,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            6
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            5,
+            0
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            5,
+            6
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "cobblestone_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            5
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            6
+          ],
+          "block": "cobblestone_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            0
+          ],
+          "block": "@shutter[facing=west,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            6
+          ],
+          "block": "@shutter[facing=west,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            0
+          ],
+          "block": "cobblestone_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            1
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            6
+          ],
+          "block": "cobblestone_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            1
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            2
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            3
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            4
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            5
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            6
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            0
+          ],
+          "block": "@shutter[facing=south,half=top,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            1
+          ],
+          "block": "@shutter[facing=south,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            5
+          ],
+          "block": "@shutter[facing=north,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            6
+          ],
+          "block": "@shutter[facing=north,half=top,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            0
+          ],
+          "block": "shroomlight"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            6
+          ],
+          "block": "shroomlight"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            0
+          ],
+          "block": "@shutter[facing=south,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            3
+          ],
+          "block": "lantern[hanging=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            6
+          ],
+          "block": "@shutter[facing=north,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            1
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            2
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            3
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            4
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            5
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            6
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "block": "cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            1
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            5
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            6
+          ],
+          "block": "cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            0
+          ],
+          "block": "@shutter[facing=east,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            6
+          ],
+          "block": "@shutter[facing=east,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            0
+          ],
+          "block": "cobblestone_stairs[facing=east,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            1
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            6
+          ],
+          "block": "cobblestone_stairs[facing=east,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            1
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            2
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            3
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            4
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            5
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            6
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            0
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            1
+          ],
+          "block": "@corbel[facing=north,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            2
+          ],
+          "block": "@shutter[facing=west,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            4
+          ],
+          "block": "@shutter[facing=west,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            5
+          ],
+          "block": "@corbel[facing=south,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            6
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            5,
+            1,
+            0
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            5,
+            1,
+            1
+          ],
+          "block": "@shutter[facing=south,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            1,
+            5
+          ],
+          "block": "@shutter[facing=north,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            1,
+            6
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            0
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            5
+          ],
+          "block": "@corbel[facing=south,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            6
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            0
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            1
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            2
+          ],
+          "block": "@corbel[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            3
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            4
+          ],
+          "block": "@corbel[facing=south,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            5
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            6
+          ],
+          "block": "@beam[axis=y]"
+        },
+        {
+          "pos": [
+            5,
+            4,
+            0
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            4,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            4,
+            2
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            4,
+            3
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            4,
+            4
+          ],
+          "block": "@sill[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            4,
+            5
+          ],
+          "block": "@corbel[facing=south,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            4,
+            6
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            5,
+            0
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            5,
+            6
+          ],
+          "block": "@sill[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            1,
+            0
+          ],
+          "block": "spruce_button[face=wall,facing=east,powered=false]"
+        },
+        {
+          "pos": [
+            6,
+            1,
+            6
+          ],
+          "block": "spruce_button[face=wall,facing=east,powered=false]"
+        }
+      ]
+    },
+    "medieval_pavilion_tent": {
+      "category": "exterior_prop",
+      "socket": "ground",
+      "facing": "south",
+      "size": [
+        8,
+        4,
+        7
+      ],
+      "description": "Medieval striped camp pavilion tent (from Hack337/Abfielder)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "sweet_berry_bush[age=3]"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            2
+          ],
+          "block": "spruce_leaves[distance=7,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "spruce_leaves[distance=7,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            2
+          ],
+          "block": "spruce_fence[east=false,north=true,south=true,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            3
+          ],
+          "block": "spruce_fence[east=false,north=true,south=true,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            4
+          ],
+          "block": "spruce_fence[east=false,north=true,south=true,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            5
+          ],
+          "block": "spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            1
+          ],
+          "block": "spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            2
+          ],
+          "block": "spruce_stairs[facing=east,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            3
+          ],
+          "block": "spruce_trapdoor[facing=west,half=top,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            4
+          ],
+          "block": "spruce_stairs[facing=east,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            5
+          ],
+          "block": "spruce_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            2
+          ],
+          "block": "spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            3
+          ],
+          "block": "spruce_stairs[facing=east,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            4
+          ],
+          "block": "spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            3
+          ],
+          "block": "spruce_trapdoor[facing=west,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "lever[face=floor,facing=south,powered=true]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            4
+          ],
+          "block": "lantern[hanging=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            5
+          ],
+          "block": "snow_block"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            6
+          ],
+          "block": "lever[face=floor,facing=north,powered=true]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            1
+          ],
+          "block": "spruce_fence[east=false,north=false,south=true,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            2
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            3
+          ],
+          "block": "snow_block"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            4
+          ],
+          "block": "snow_block"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            5
+          ],
+          "block": "spruce_fence[east=false,north=true,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            1
+          ],
+          "block": "spruce_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            2
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            3
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            4
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            5
+          ],
+          "block": "spruce_trapdoor[facing=south,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            2
+          ],
+          "block": "white_carpet"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            3
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            4
+          ],
+          "block": "white_carpet"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            1
+          ],
+          "block": "snow_block"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            2
+          ],
+          "block": "spruce_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            4
+          ],
+          "block": "spruce_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            5
+          ],
+          "block": "snow_block"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            2
+          ],
+          "block": "spruce_fence[east=true,north=false,south=false,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            4
+          ],
+          "block": "spruce_fence[east=true,north=false,south=false,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            1
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            2
+          ],
+          "block": "diorite"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            3
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            4
+          ],
+          "block": "diorite"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            5
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            2
+          ],
+          "block": "snow[layers=2]"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            3
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            4
+          ],
+          "block": "snow[layers=1]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            1
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            2
+          ],
+          "block": "spruce_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            4
+          ],
+          "block": "spruce_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            5
+          ],
+          "block": "diorite"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            2
+          ],
+          "block": "spruce_fence[east=true,north=false,south=false,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            4
+          ],
+          "block": "spruce_fence[east=true,north=false,south=false,waterlogged=false,west=true]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            1
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            2
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            3
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            4
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            5
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            2
+          ],
+          "block": "snow[layers=1]"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            3
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            4
+          ],
+          "block": "snow[layers=2]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            0
+          ],
+          "block": "lever[face=floor,facing=south,powered=true]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            1
+          ],
+          "block": "diorite"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            2
+          ],
+          "block": "spruce_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            4
+          ],
+          "block": "spruce_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            5
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            6
+          ],
+          "block": "lever[face=floor,facing=north,powered=true]"
+        },
+        {
+          "pos": [
+            5,
+            1,
+            1
+          ],
+          "block": "spruce_fence[east=false,north=false,south=true,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            5,
+            1,
+            2
+          ],
+          "block": "snow_block"
+        },
+        {
+          "pos": [
+            5,
+            1,
+            4
+          ],
+          "block": "snow_block"
+        },
+        {
+          "pos": [
+            5,
+            1,
+            5
+          ],
+          "block": "spruce_fence[east=false,north=true,south=false,waterlogged=false,west=false]"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            1
+          ],
+          "block": "spruce_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            2
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            3
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            4
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            5,
+            2,
+            5
+          ],
+          "block": "spruce_trapdoor[facing=south,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            2
+          ],
+          "block": "white_carpet"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            3
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            3,
+            4
+          ],
+          "block": "snow[layers=1]"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            0
+          ],
+          "block": "spruce_leaves[distance=7,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            1
+          ],
+          "block": "spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            2
+          ],
+          "block": "white_banner[rotation=12]"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            4
+          ],
+          "block": "white_banner[rotation=12]"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            5
+          ],
+          "block": "spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            1,
+            1
+          ],
+          "block": "spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            1,
+            2
+          ],
+          "block": "spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            1,
+            4
+          ],
+          "block": "spruce_stairs[facing=south,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            1,
+            5
+          ],
+          "block": "spruce_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            2,
+            2
+          ],
+          "block": "spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            2,
+            3
+          ],
+          "block": "spruce_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            2,
+            4
+          ],
+          "block": "spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            3,
+            3
+          ],
+          "block": "spruce_trapdoor[facing=west,half=bottom,open=false,powered=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            7,
+            0,
+            1
+          ],
+          "block": "lantern[hanging=false,waterlogged=false]"
+        },
+        {
+          "pos": [
+            7,
+            0,
+            2
+          ],
+          "block": "white_carpet"
+        },
+        {
+          "pos": [
+            7,
+            0,
+            3
+          ],
+          "block": "white_carpet"
+        },
+        {
+          "pos": [
+            7,
+            0,
+            4
+          ],
+          "block": "white_carpet"
+        },
+        {
+          "pos": [
+            7,
+            0,
+            5
+          ],
+          "block": "spruce_leaves[distance=7,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            7,
+            0,
+            6
+          ],
+          "block": "sweet_berry_bush[age=3]"
+        }
+      ]
+    },
+    "custom_oak_tree": {
+      "category": "nature_prop",
+      "socket": "ground",
+      "facing": "south",
+      "size": [
+        7,
+        11,
+        10
+      ],
+      "description": "Compact organic custom oak tree, floating debris cleaned (from Hack337/Abfielder)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            5
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            6
+          ],
+          "block": "tall_grass[half=lower]"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            8
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            9
+          ],
+          "block": "dandelion"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            6
+          ],
+          "block": "tall_grass[half=upper]"
+        },
+        {
+          "pos": [
+            0,
+            5,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=7,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            6,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            6,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            6,
+            4
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            6,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            7,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            7,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            7,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            7,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            0,
+            7,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            7,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            8,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            8,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            0,
+            8,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            4
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            6
+          ],
+          "block": "dandelion"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            7
+          ],
+          "block": "tall_grass[half=lower]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            8
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            9
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            7
+          ],
+          "block": "tall_grass[half=upper]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            5,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            5,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            5,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            5,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            5,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            4
+          ],
+          "block": "oak_log[axis=x]"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            7
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            8
+          ],
+          "block": "flowering_azalea_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            7,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            7,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            7,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            7,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            7,
+            6
+          ],
+          "block": "flowering_azalea_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            7,
+            7
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            8,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            8,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            8,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            8,
+            7
+          ],
+          "block": "flowering_azalea_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            9,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            9,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            1,
+            9,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            4
+          ],
+          "block": "oak_log[axis=x]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            5
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            6
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            7
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            8
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            4
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            5,
+            0
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            5,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            5,
+            2
+          ],
+          "block": "oak_log[axis=x]"
+        },
+        {
+          "pos": [
+            2,
+            5,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            5,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            5,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            4
+          ],
+          "block": "oak_log[axis=x]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            7
+          ],
+          "block": "flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            8
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            9
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            7,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            7,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            7,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            7,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            7,
+            7
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            7,
+            8
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            8,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            8,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            8,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            8,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            8,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            8,
+            7
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            9,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            9,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            9,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            9,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            2,
+            10,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=5,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            2
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            3
+          ],
+          "block": "oak_log[axis=z]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            5
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            6
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            7
+          ],
+          "block": "grass"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            3
+          ],
+          "block": "spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            5
+          ],
+          "block": "spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            3
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            3,
+            5,
+            0
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            5,
+            1
+          ],
+          "block": "oak_log[axis=z]"
+        },
+        {
+          "pos": [
+            3,
+            5,
+            2
+          ],
+          "block": "oak_log[axis=z]"
+        },
+        {
+          "pos": [
+            3,
+            5,
+            3
+          ],
+          "block": "oak_log[axis=z]"
+        },
+        {
+          "pos": [
+            3,
+            5,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            3,
+            5,
+            5
+          ],
+          "block": "oak_log[axis=z]"
+        },
+        {
+          "pos": [
+            3,
+            5,
+            6
+          ],
+          "block": "spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            5,
+            7
+          ],
+          "block": "lantern[hanging=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            5,
+            8
+          ],
+          "block": "flowering_azalea_leaves[distance=7,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            6,
+            0
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            6,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            6,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            6,
+            3
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            6,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            3,
+            6,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            6,
+            6
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            3,
+            6,
+            7
+          ],
+          "block": "oak_log[axis=z]"
+        },
+        {
+          "pos": [
+            3,
+            6,
+            8
+          ],
+          "block": "spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            6,
+            9
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            7,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            7,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            7,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            3,
+            7,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            7,
+            6
+          ],
+          "block": "spruce_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            7,
+            7
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            7,
+            8
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            7,
+            9
+          ],
+          "block": "flowering_azalea_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            8,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            8,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            8,
+            4
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            8,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            8,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            8,
+            7
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            8,
+            8
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            9,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=5,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            9,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            9,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            9,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            9,
+            7
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            10,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=6,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            10,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=5,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            10,
+            5
+          ],
+          "block": "flowering_azalea_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            3,
+            10,
+            6
+          ],
+          "block": "flowering_azalea_leaves[distance=5,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            4
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            5
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            6
+          ],
+          "block": "azure_bluet"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            7
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            4
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            4,
+            3
+          ],
+          "block": "flowering_azalea_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            5,
+            0
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            5,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            5,
+            3
+          ],
+          "block": "flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            5,
+            4
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            5,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            6,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            6,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            6,
+            4
+          ],
+          "block": "oak_log[axis=x]"
+        },
+        {
+          "pos": [
+            4,
+            6,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            6,
+            7
+          ],
+          "block": "flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            6,
+            8
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            7,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            7,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            7,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            7,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            7,
+            7
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            8,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            8,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            8,
+            5
+          ],
+          "block": "flowering_azalea_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            8,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            9,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            9,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            4,
+            9,
+            5
+          ],
+          "block": "flowering_azalea_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            4
+          ],
+          "block": "spruce_slab[type=bottom,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            5,
+            3
+          ],
+          "block": "flowering_azalea_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            5,
+            4
+          ],
+          "block": "flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            6,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            6,
+            3
+          ],
+          "block": "spruce_stairs[facing=south,half=top,shape=straight,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            6,
+            4
+          ],
+          "block": "oak_log[axis=x]"
+        },
+        {
+          "pos": [
+            5,
+            6,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            6,
+            6
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            7,
+            1
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            7,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            7,
+            3
+          ],
+          "block": "oak_log[axis=y]"
+        },
+        {
+          "pos": [
+            5,
+            7,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            8,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            8,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=3,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            5,
+            9,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=4,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            6,
+            3
+          ],
+          "block": "flowering_azalea_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            6,
+            4
+          ],
+          "block": "spruce_slab[type=top,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            6,
+            5
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            7,
+            2
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            7,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=1,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            7,
+            4
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        },
+        {
+          "pos": [
+            6,
+            8,
+            3
+          ],
+          "block": "dark_oak_leaves[distance=2,persistent=true,waterlogged=false]"
+        }
+      ]
+    },
+    "tiered_stone_fountain": {
+      "category": "outdoor",
+      "description": "Tiered courtyard stone fountain with water basin, central spout and mossy rim (Pinterest 9286)",
+      "size": [
+        5,
+        4,
+        5
+      ],
+      "blocks": [
+        [
+          1,
+          0,
+          0,
+          "stone_brick_stairs[facing=south,half=bottom]"
+        ],
+        [
+          2,
+          0,
+          0,
+          "stone_brick_stairs[facing=south,half=bottom]"
+        ],
+        [
+          3,
+          0,
+          0,
+          "stone_brick_stairs[facing=south,half=bottom]"
+        ],
+        [
+          1,
+          0,
+          4,
+          "stone_brick_stairs[facing=north,half=bottom]"
+        ],
+        [
+          2,
+          0,
+          4,
+          "stone_brick_stairs[facing=north,half=bottom]"
+        ],
+        [
+          3,
+          0,
+          4,
+          "stone_brick_stairs[facing=north,half=bottom]"
+        ],
+        [
+          0,
+          0,
+          1,
+          "stone_brick_stairs[facing=east,half=bottom]"
+        ],
+        [
+          0,
+          0,
+          2,
+          "stone_brick_stairs[facing=east,half=bottom]"
+        ],
+        [
+          0,
+          0,
+          3,
+          "stone_brick_stairs[facing=east,half=bottom]"
+        ],
+        [
+          4,
+          0,
+          1,
+          "stone_brick_stairs[facing=west,half=bottom]"
+        ],
+        [
+          4,
+          0,
+          2,
+          "stone_brick_stairs[facing=west,half=bottom]"
+        ],
+        [
+          4,
+          0,
+          3,
+          "stone_brick_stairs[facing=west,half=bottom]"
+        ],
+        [
+          0,
+          0,
+          0,
+          "mossy_stone_bricks"
+        ],
+        [
+          4,
+          0,
+          0,
+          "mossy_stone_bricks"
+        ],
+        [
+          0,
+          0,
+          4,
+          "mossy_stone_bricks"
+        ],
+        [
+          4,
+          0,
+          4,
+          "mossy_stone_bricks"
+        ],
+        [
+          1,
+          0,
+          1,
+          "water"
+        ],
+        [
+          2,
+          0,
+          1,
+          "water"
+        ],
+        [
+          3,
+          0,
+          1,
+          "water"
+        ],
+        [
+          1,
+          0,
+          2,
+          "water"
+        ],
+        [
+          3,
+          0,
+          2,
+          "water"
+        ],
+        [
+          1,
+          0,
+          3,
+          "water"
+        ],
+        [
+          2,
+          0,
+          3,
+          "water"
+        ],
+        [
+          3,
+          0,
+          3,
+          "water"
+        ],
+        [
+          2,
+          0,
+          2,
+          "stone_bricks"
+        ],
+        [
+          2,
+          1,
+          2,
+          "stone_brick_wall"
+        ],
+        [
+          2,
+          2,
+          2,
+          "stone_brick_wall"
+        ],
+        [
+          2,
+          3,
+          2,
+          "water"
+        ]
+      ]
+    },
+    "medieval_stone_hearth": {
+      "category": "interior_hearth",
+      "socket": "wall_floor",
+      "facing": "south",
+      "size": [
+        5,
+        5,
+        2
+      ],
+      "description": "Grand recessed stone fireplace with campfire, iron grate, corbel mantle, and warm lantern (auto-recolors)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            0,
+            3,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            0,
+            3,
+            1
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            0,
+            4,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "@sill[type=bottom]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            0
+          ],
+          "block": "deepslate_bricks"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            0
+          ],
+          "block": "deepslate_bricks"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            1
+          ],
+          "block": "flower_pot"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "campfire[lit=true]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            0
+          ],
+          "block": "deepslate_bricks"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            1
+          ],
+          "block": "iron_bars"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            0
+          ],
+          "block": "deepslate_bricks"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top]"
+        },
+        {
+          "pos": [
+            2,
+            4,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            2,
+            4,
+            1
+          ],
+          "block": "@light[hanging=false]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            1
+          ],
+          "block": "@sill[type=bottom]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            0
+          ],
+          "block": "deepslate_bricks"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            0
+          ],
+          "block": "deepslate_bricks"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top]"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            1
+          ],
+          "block": "flower_pot"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            1
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            0
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            1
+          ],
+          "block": "@wall"
+        },
+        {
+          "pos": [
+            4,
+            4,
+            0
+          ],
+          "block": "@wall"
+        }
+      ]
+    },
+    "grand_medieval_chandelier": {
+      "category": "interior_lighting",
+      "socket": "ceiling_center",
+      "facing": "south",
+      "size": [
+        5,
+        4,
+        5
+      ],
+      "description": "Cross-beam hanging medieval chandelier with 5 lanterns and chain drop (auto-recolors)",
+      "voxels": [
+        {
+          "pos": [
+            2,
+            3,
+            2
+          ],
+          "block": "chain[axis=y]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            2
+          ],
+          "block": "@light[hanging=true]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            2
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            2
+          ],
+          "block": "@light[hanging=false]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            2
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            0,
+            3,
+            2
+          ],
+          "block": "@light[hanging=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            3
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            4
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            4
+          ],
+          "block": "@light[hanging=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            1
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            0
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            0
+          ],
+          "block": "@light[hanging=false]"
+        }
+      ]
+    },
+    "gothic_lancet_window": {
+      "category": "facade_window",
+      "socket": "wall_facade",
+      "facing": "south",
+      "size": [
+        5,
+        5,
+        2
+      ],
+      "description": "3D recessed gothic window with corbel sill, arched lintel, and open shutters (auto-recolors)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            1
+          ],
+          "block": "@shutter[facing=south,open=true]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            1
+          ],
+          "block": "@shutter[facing=south,open=true]"
+        },
+        {
+          "pos": [
+            0,
+            3,
+            1
+          ],
+          "block": "@shutter[facing=south,open=true]"
+        },
+        {
+          "pos": [
+            0,
+            4,
+            1
+          ],
+          "block": "@sill[type=bottom]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top]"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            0
+          ],
+          "block": "@glass"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            0
+          ],
+          "block": "@glass"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            0
+          ],
+          "block": "@glass"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            1
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            0
+          ],
+          "block": "@glass"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            0
+          ],
+          "block": "@glass"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            0
+          ],
+          "block": "@glass"
+        },
+        {
+          "pos": [
+            2,
+            4,
+            1
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            0
+          ],
+          "block": "@glass"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            0
+          ],
+          "block": "@glass"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            0
+          ],
+          "block": "@glass"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            1
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            1
+          ],
+          "block": "@shutter[facing=south,open=true]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            1
+          ],
+          "block": "@shutter[facing=south,open=true]"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            1
+          ],
+          "block": "@shutter[facing=south,open=true]"
+        },
+        {
+          "pos": [
+            4,
+            4,
+            1
+          ],
+          "block": "@sill[type=bottom]"
+        }
+      ]
+    },
+    "arched_library_alcove": {
+      "category": "interior_study",
+      "socket": "wall_floor",
+      "facing": "south",
+      "size": [
+        5,
+        4,
+        2
+      ],
+      "description": "Framed bookshelf alcove with lectern and hanging reading lantern (auto-recolors)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            0
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            0
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            0,
+            3,
+            0
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            0,
+            3,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            0
+          ],
+          "block": "@beam[axis=x]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            1
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            0
+          ],
+          "block": "@beam[axis=x]"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            1
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            0
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            0
+          ],
+          "block": "@beam[axis=x]"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            1
+          ],
+          "block": "@sill[type=top]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            0
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            0
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            1
+          ],
+          "block": "@wall_trim"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            0
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            1
+          ],
+          "block": "@corbel[facing=north,half=top]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "lectern[facing=south]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            1
+          ],
+          "block": "@light[hanging=true]"
+        }
+      ]
+    },
+    "timber_gable_porch": {
+      "category": "facade_entry",
+      "socket": "wall_floor",
+      "facing": "south",
+      "size": [
+        5,
+        5,
+        3
+      ],
+      "description": "Covered timber entry porch with entry stairs, posts, pitched awning, and hanging lantern (auto-recolors)",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "block": "@floor"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "@floor"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            2
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "@floor"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "@floor"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            2
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "@floor"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "@floor"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            2
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            0
+          ],
+          "block": "@floor"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            1
+          ],
+          "block": "@floor"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            2
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "block": "@floor"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            1
+          ],
+          "block": "@floor"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            2
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            0,
+            3,
+            2
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            2
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            2
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            0,
+            3,
+            2
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            0,
+            4,
+            1
+          ],
+          "block": "@roof_slab[type=bottom]"
+        },
+        {
+          "pos": [
+            0,
+            4,
+            2
+          ],
+          "block": "@roof_stair[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            1,
+            3,
+            2
+          ],
+          "block": "@beam[axis=x]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            1
+          ],
+          "block": "@roof_slab[type=bottom]"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            2
+          ],
+          "block": "@roof_stair[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            2
+          ],
+          "block": "@beam[axis=x]"
+        },
+        {
+          "pos": [
+            2,
+            4,
+            1
+          ],
+          "block": "@roof_slab[type=bottom]"
+        },
+        {
+          "pos": [
+            2,
+            4,
+            2
+          ],
+          "block": "@roof_stair[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            2
+          ],
+          "block": "@beam[axis=x]"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            1
+          ],
+          "block": "@roof_slab[type=bottom]"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            2
+          ],
+          "block": "@roof_stair[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            2
+          ],
+          "block": "@frame[axis=y]"
+        },
+        {
+          "pos": [
+            4,
+            4,
+            1
+          ],
+          "block": "@roof_slab[type=bottom]"
+        },
+        {
+          "pos": [
+            4,
+            4,
+            2
+          ],
+          "block": "@roof_stair[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            2
+          ],
+          "block": "@light[hanging=true]"
+        }
+      ]
+    },
+    "medieval_dining_table": {
+      "category": "interior_dining",
+      "socket": "floor_center",
+      "facing": "south",
+      "size": [
+        5,
+        3,
+        3
+      ],
+      "description": "Medieval banquet table with 4 carved chairs and centerpiece lantern (auto-recolors)",
+      "voxels": [
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            1
+          ],
+          "block": "@fence"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            1
+          ],
+          "block": "@sill[type=bottom]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            1
+          ],
+          "block": "@sill[type=bottom]"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            1
+          ],
+          "block": "@sill[type=bottom]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            1
+          ],
+          "block": "@light[hanging=false]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "@corbel[facing=south,half=bottom]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            0
+          ],
+          "block": "@corbel[facing=south,half=bottom]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            2
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            2
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        }
+      ]
+    },
+    "tolkien_stone_hearth": {
+      "category": "fireplace",
+      "socket": "wall_interior",
+      "facing": "south",
+      "size": [
+        5,
+        5,
+        2
+      ],
+      "description": "Pinterest Tolkien Tavern / CloseeDBr floor-to-ceiling stone hearth with campfire, iron grate, mantle, lantern & flower pot",
+      "voxels": [
+        {
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            0
+          ],
+          "block": "campfire[lit=true]"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            0
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            0
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            0
+          ],
+          "block": "stone_brick_stairs[facing=east,half=top]"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            0
+          ],
+          "block": "iron_bars"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            0
+          ],
+          "block": "stone_brick_stairs[facing=west,half=top]"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            0
+          ],
+          "block": "lantern[hanging=false]"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            0
+          ],
+          "block": "@shutter[facing=south,half=bottom,open=false]"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            0
+          ],
+          "block": "flower_pot"
+        },
+        {
+          "pos": [
+            2,
+            3,
+            0
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            2,
+            4,
+            0
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "barrel[facing=up]"
+        },
+        {
+          "pos": [
+            0,
+            1,
+            1
+          ],
+          "block": "candle[candles=3,lit=true]"
+        },
+        {
+          "pos": [
+            4,
+            0,
+            1
+          ],
+          "block": "decorated_pot"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            1
+          ],
+          "block": "flowering_azalea_leaves[persistent=true]"
+        }
+      ]
+    },
+    "closeedbr_dining_set": {
+      "category": "furniture",
+      "socket": "floor_center",
+      "facing": "south",
+      "size": [
+        3,
+        2,
+        3
+      ],
+      "description": "Pinterest CloseeDBr dining table with chairs strictly facing TOWARDS the table (west chair facing=west, east chair facing=east) + candle",
+      "voxels": [
+        {
+          "pos": [
+            1,
+            0,
+            1
+          ],
+          "block": "scaffolding"
+        },
+        {
+          "pos": [
+            1,
+            1,
+            1
+          ],
+          "block": "candle[candles=3,lit=true]"
+        },
+        {
+          "pos": [
+            0,
+            0,
+            1
+          ],
+          "block": "@corbel[facing=west,half=bottom]"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            1
+          ],
+          "block": "@corbel[facing=east,half=bottom]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            0
+          ],
+          "block": "@corbel[facing=north,half=bottom]"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            2
+          ],
+          "block": "@corbel[facing=south,half=bottom]"
+        }
+      ]
+    },
+    "garden_archway": {
+      "category": "outdoor",
+      "description": "Overgrown stone & timber garden archway with hanging lantern and flowering azalea vines (Pinterest 9280)",
+      "size": [
+        5,
+        5,
+        3
+      ],
+      "blocks": [
+        [
+          0,
+          0,
+          1,
+          "stone_bricks"
+        ],
+        [
+          0,
+          1,
+          1,
+          "stone_bricks"
+        ],
+        [
+          0,
+          2,
+          1,
+          "cobblestone_wall"
+        ],
+        [
+          0,
+          3,
+          1,
+          "stone_brick_stairs[facing=east,half=top]"
+        ],
+        [
+          4,
+          0,
+          1,
+          "stone_bricks"
+        ],
+        [
+          4,
+          1,
+          1,
+          "stone_bricks"
+        ],
+        [
+          4,
+          2,
+          1,
+          "cobblestone_wall"
+        ],
+        [
+          4,
+          3,
+          1,
+          "stone_brick_stairs[facing=west,half=top]"
+        ],
+        [
+          1,
+          3,
+          1,
+          "stone_brick_stairs[facing=west,half=top]"
+        ],
+        [
+          3,
+          3,
+          1,
+          "stone_brick_stairs[facing=east,half=top]"
+        ],
+        [
+          1,
+          4,
+          1,
+          "stone_brick_slab[type=bottom]"
+        ],
+        [
+          2,
+          4,
+          1,
+          "stone_bricks"
+        ],
+        [
+          3,
+          4,
+          1,
+          "stone_brick_slab[type=bottom]"
+        ],
+        [
+          2,
+          3,
+          1,
+          "lantern[hanging=true]"
+        ],
+        [
+          0,
+          4,
+          1,
+          "flowering_azalea_leaves[persistent=true]"
+        ],
+        [
+          4,
+          4,
+          1,
+          "azalea_leaves[persistent=true]"
+        ],
+        [
+          0,
+          3,
+          0,
+          "azalea_leaves[persistent=true]"
+        ],
+        [
+          4,
+          3,
+          2,
+          "flowering_azalea_leaves[persistent=true]"
+        ]
+      ]
+    },
+    "cherry_pergola_bench": {
+      "category": "outdoor",
+      "description": "Dark-oak arched garden pergola draped in cherry blossoms with hanging lanterns and twin benches (Pinterest 9300)",
+      "size": [
+        5,
+        5,
+        3
+      ],
+      "blocks": [
+        [
+          0,
+          0,
+          1,
+          "dark_oak_log[axis=y]"
+        ],
+        [
+          0,
+          1,
+          1,
+          "dark_oak_log[axis=y]"
+        ],
+        [
+          0,
+          2,
+          1,
+          "dark_oak_log[axis=y]"
+        ],
+        [
+          0,
+          3,
+          1,
+          "dark_oak_stairs[facing=east,half=top]"
+        ],
+        [
+          4,
+          0,
+          1,
+          "dark_oak_log[axis=y]"
+        ],
+        [
+          4,
+          1,
+          1,
+          "dark_oak_log[axis=y]"
+        ],
+        [
+          4,
+          2,
+          1,
+          "dark_oak_log[axis=y]"
+        ],
+        [
+          4,
+          3,
+          1,
+          "dark_oak_stairs[facing=west,half=top]"
+        ],
+        [
+          1,
+          4,
+          1,
+          "dark_oak_slab[type=bottom]"
+        ],
+        [
+          2,
+          4,
+          1,
+          "dark_oak_planks"
+        ],
+        [
+          3,
+          4,
+          1,
+          "dark_oak_slab[type=bottom]"
+        ],
+        [
+          1,
+          3,
+          1,
+          "lantern[hanging=true]"
+        ],
+        [
+          3,
+          3,
+          1,
+          "lantern[hanging=true]"
+        ],
+        [
+          1,
+          0,
+          1,
+          "cherry_stairs[facing=west,half=bottom]"
+        ],
+        [
+          3,
+          0,
+          1,
+          "cherry_stairs[facing=east,half=bottom]"
+        ],
+        [
+          2,
+          0,
+          1,
+          "spruce_fence"
+        ],
+        [
+          2,
+          1,
+          1,
+          "candle[candles=2,lit=true]"
+        ],
+        [
+          0,
+          4,
+          1,
+          "cherry_leaves[persistent=true]"
+        ],
+        [
+          2,
+          5,
+          1,
+          "cherry_leaves[persistent=true]"
+        ],
+        [
+          4,
+          4,
+          1,
+          "cherry_leaves[persistent=true]"
+        ],
+        [
+          0,
+          3,
+          0,
+          "cherry_leaves[persistent=true]"
+        ],
+        [
+          4,
+          3,
+          2,
+          "cherry_leaves[persistent=true]"
+        ]
+      ]
+    },
+    "fantasy_lamp_post": {
+      "category": "lighting",
+      "description": "Arched timber & stone fantasy street lamp post with hanging warm lantern (Pinterest 9300)",
+      "size": [
+        3,
+        5,
+        1
+      ],
+      "blocks": [
+        [
+          0,
+          0,
+          0,
+          "stone_brick_wall"
+        ],
+        [
+          0,
+          1,
+          0,
+          "spruce_fence"
+        ],
+        [
+          0,
+          2,
+          0,
+          "spruce_fence"
+        ],
+        [
+          0,
+          3,
+          0,
+          "spruce_fence"
+        ],
+        [
+          0,
+          4,
+          0,
+          "spruce_slab[type=bottom]"
+        ],
+        [
+          1,
+          4,
+          0,
+          "spruce_stairs[facing=west,half=top]"
+        ],
+        [
+          2,
+          4,
+          0,
+          "spruce_slab[type=top]"
+        ],
+        [
+          2,
+          3,
+          0,
+          "lantern[hanging=true]"
+        ]
+      ]
+    },
+    "stone_well_pump": {
+      "category": "outdoor",
+      "description": "Rustic stone village water pump with lever handle, water spout and decorated pot basin (Pinterest 9304)",
+      "size": [
+        3,
+        3,
+        1
+      ],
+      "blocks": [
+        [
+          0,
+          0,
+          0,
+          "spruce_log[axis=y]"
+        ],
+        [
+          0,
+          1,
+          0,
+          "stone_brick_wall"
+        ],
+        [
+          0,
+          2,
+          0,
+          "andesite"
+        ],
+        [
+          1,
+          2,
+          0,
+          "lever[face=wall,facing=east,powered=false]"
+        ],
+        [
+          1,
+          1,
+          0,
+          "light_blue_stained_glass_pane"
+        ],
+        [
+          1,
+          0,
+          0,
+          "decorated_pot"
+        ],
+        [
+          2,
+          0,
+          0,
+          "flower_pot"
+        ]
+      ]
+    },
+    "picnic_table_murai": {
+      "category": "furniture",
+      "description": "Outdoor dark-oak/spruce picnic table with twin side benches (Pinterest 9304 MURAI)",
+      "size": [
+        3,
+        2,
+        3
+      ],
+      "blocks": [
+        [
+          0,
+          0,
+          1,
+          "spruce_fence"
+        ],
+        [
+          2,
+          0,
+          1,
+          "spruce_fence"
+        ],
+        [
+          0,
+          1,
+          1,
+          "spruce_slab[type=bottom]"
+        ],
+        [
+          1,
+          1,
+          1,
+          "spruce_slab[type=bottom]"
+        ],
+        [
+          2,
+          1,
+          1,
+          "spruce_slab[type=bottom]"
+        ],
+        [
+          0,
+          0,
+          0,
+          "spruce_slab[type=bottom]"
+        ],
+        [
+          1,
+          0,
+          0,
+          "spruce_slab[type=bottom]"
+        ],
+        [
+          2,
+          0,
+          0,
+          "spruce_slab[type=bottom]"
+        ],
+        [
+          0,
+          0,
+          2,
+          "spruce_slab[type=bottom]"
+        ],
+        [
+          1,
+          0,
+          2,
+          "spruce_slab[type=bottom]"
+        ],
+        [
+          2,
+          0,
+          2,
+          "spruce_slab[type=bottom]"
+        ]
+      ]
+    },
+    "log_pile_stack": {
+      "category": "outdoor",
+      "description": "Stacked firewood log pile strapped with rails and topped with a warm lantern (Pinterest 9302)",
+      "size": [
+        4,
+        3,
+        3
+      ],
+      "blocks": [
+        [
+          0,
+          0,
+          0,
+          "oak_log[axis=x]"
+        ],
+        [
+          1,
+          0,
+          0,
+          "oak_log[axis=x]"
+        ],
+        [
+          2,
+          0,
+          0,
+          "oak_log[axis=x]"
+        ],
+        [
+          3,
+          0,
+          0,
+          "oak_log[axis=x]"
+        ],
+        [
+          0,
+          0,
+          1,
+          "stripped_oak_log[axis=x]"
+        ],
+        [
+          1,
+          0,
+          1,
+          "oak_log[axis=x]"
+        ],
+        [
+          2,
+          0,
+          1,
+          "oak_log[axis=x]"
+        ],
+        [
+          3,
+          0,
+          1,
+          "oak_log[axis=x]"
+        ],
+        [
+          0,
+          0,
+          2,
+          "oak_log[axis=x]"
+        ],
+        [
+          1,
+          0,
+          2,
+          "stripped_oak_log[axis=x]"
+        ],
+        [
+          2,
+          0,
+          2,
+          "oak_log[axis=x]"
+        ],
+        [
+          1,
+          1,
+          0,
+          "oak_log[axis=x]"
+        ],
+        [
+          2,
+          1,
+          0,
+          "oak_log[axis=x]"
+        ],
+        [
+          1,
+          1,
+          1,
+          "oak_log[axis=x]"
+        ],
+        [
+          2,
+          1,
+          1,
+          "stripped_oak_log[axis=x]"
+        ],
+        [
+          0,
+          1,
+          0,
+          "lantern[hanging=false]"
+        ],
+        [
+          1,
+          2,
+          1,
+          "rail[shape=north_south]"
+        ]
+      ]
+    },
+    "wardrobe_cabinet": {
+      "category": "furniture",
+      "description": "Tall rustic dark-oak wardrobe cabinet with barrel drawers and closed trapdoor doors (Pinterest 9304)",
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "blocks": [
+        [
+          0,
+          0,
+          0,
+          "barrel[facing=south]"
+        ],
+        [
+          1,
+          0,
+          0,
+          "barrel[facing=south]"
+        ],
+        [
+          0,
+          1,
+          0,
+          "dark_oak_door[facing=south,half=lower,hinge=left,open=false]"
+        ],
+        [
+          1,
+          1,
+          0,
+          "dark_oak_door[facing=south,half=lower,hinge=right,open=false]"
+        ],
+        [
+          0,
+          2,
+          0,
+          "dark_oak_door[facing=south,half=upper,hinge=left,open=false]"
+        ],
+        [
+          1,
+          2,
+          0,
+          "dark_oak_door[facing=south,half=upper,hinge=right,open=false]"
+        ]
+      ]
+    }
+  }
+}

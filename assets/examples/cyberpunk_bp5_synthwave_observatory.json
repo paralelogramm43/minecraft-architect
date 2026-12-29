@@ -1,0 +1,291 @@
+{
+  "name": "Futuristic Synth-Wave Observatory",
+  "author": "Minecraft Architect AI",
+  "style": "cyberpunk",
+  "biome": "plains",
+  "seed": 6199,
+  "volumes": [
+    {
+      "id": "command_deck",
+      "role": "cyber_lab",
+      "origin": [
+        6,
+        0,
+        8
+      ],
+      "size": [
+        15,
+        5,
+        11
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": false,
+      "beam_ceiling": true,
+      "bay_spacing": 5,
+      "roof": {
+        "type": "curved_ridge",
+        "overhang": 2,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": -4,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 4,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 9,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "lounge_pod",
+      "role": "neon_lounge",
+      "origin": [
+        6,
+        0,
+        18
+      ],
+      "size": [
+        11,
+        5,
+        9
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": false,
+      "use_upper_wall": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "parabolic_shell",
+        "axis": "z",
+        "overhang": 1,
+        "amplitude": 2.4,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "server_bunker",
+      "role": "server_room",
+      "origin": [
+        19,
+        0,
+        19
+      ],
+      "size": [
+        9,
+        5,
+        8
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": false,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "flat_parapet",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "obs_tower",
+      "role": "tower",
+      "shape": "octagonal",
+      "origin": [
+        20,
+        0,
+        9
+      ],
+      "size": [
+        9,
+        15,
+        9
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": false,
+      "use_upper_wall": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "magical",
+        "overhang": 1,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 7,
+          "width": 3,
+          "height": 4,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 7,
+          "width": 3,
+          "height": 4,
+          "shutters": false
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "spiral_stairs",
+      "volume_id": "obs_tower",
+      "radius": 2
+    },
+    {
+      "kind": "holo_billboard",
+      "volume_id": "obs_tower",
+      "wall": "south",
+      "width": 5,
+      "height": 3,
+      "y_offset": 4,
+      "offset": 0,
+      "color": "magenta",
+      "alt_color": "purple"
+    },
+    {
+      "kind": "neon_strip",
+      "volume_id": "command_deck",
+      "wall": "north",
+      "orientation": "horizontal",
+      "color": "purple",
+      "y_offset": 4,
+      "length": 11
+    },
+    {
+      "kind": "neon_strip",
+      "volume_id": "lounge_pod",
+      "wall": "south",
+      "orientation": "horizontal",
+      "color": "magenta",
+      "y_offset": 4,
+      "length": 7
+    },
+    {
+      "kind": "neon_strip",
+      "volume_id": "obs_tower",
+      "wall": "east",
+      "orientation": "vertical",
+      "color": "cyan",
+      "offset": 0,
+      "length": 9
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "obs_tower",
+      "wall": "west",
+      "style": "formal",
+      "width": 4,
+      "depth": 2,
+      "y_offset": 7,
+      "canopy": false
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "command_deck"
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        18,
+        1,
+        29
+      ]
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        10,
+        1,
+        29
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true,
+  "prune_floating": true
+}

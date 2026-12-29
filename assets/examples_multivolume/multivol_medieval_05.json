@@ -1,0 +1,310 @@
+{
+  "name": "Driftwood Medieval Chalet #425",
+  "author": "Minecraft Architect v20",
+  "biome": "windswept_hills",
+  "style": "medieval",
+  "seed": 949849,
+  "volumes": [
+    {
+      "id": "keep_ground",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        13,
+        6,
+        13
+      ],
+      "role": "storage",
+      "shape": "box",
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": false,
+      "beam_ceiling": false,
+      "bay_spacing": 4,
+      "jetty": true,
+      "timber_bracing": false,
+      "roof": {
+        "type": "none"
+      },
+      "openings": [
+        {
+          "wall": "south",
+          "kind": "door",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "wall": "north",
+          "kind": "window_row",
+          "y_offset": 2,
+          "height": 2,
+          "spacing": 3,
+          "flowerbox": false,
+          "shutters": true
+        },
+        {
+          "wall": "west",
+          "kind": "window_row",
+          "y_offset": 2,
+          "height": 2,
+          "spacing": 3,
+          "flowerbox": true,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "keep_upper",
+      "origin": [
+        1,
+        6,
+        1
+      ],
+      "size": [
+        11,
+        6,
+        11
+      ],
+      "role": "library",
+      "shape": "box",
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": false,
+      "beam_ceiling": true,
+      "bay_spacing": 3,
+      "jetty": false,
+      "timber_bracing": true,
+      "roof": {
+        "type": "steep_gothic",
+        "axis": "x",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "wall": "south",
+          "kind": "window_row",
+          "y_offset": 2,
+          "height": 2,
+          "spacing": 3,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "wall": "north",
+          "kind": "arched_window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "corner_tower",
+      "origin": [
+        11,
+        0,
+        1
+      ],
+      "size": [
+        7,
+        15,
+        7
+      ],
+      "role": "tower",
+      "shape": "octagonal",
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": false,
+      "beam_ceiling": false,
+      "bay_spacing": 3,
+      "jetty": false,
+      "timber_bracing": false,
+      "roof": {
+        "type": "spire_cone",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "none"
+      },
+      "openings": [
+        {
+          "wall": "east",
+          "kind": "door",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "wall": "west",
+          "kind": "arched_window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 3
+        },
+        {
+          "wall": "north",
+          "kind": "window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 1,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "wall": "south",
+          "kind": "window_row",
+          "y_offset": 2,
+          "height": 2,
+          "spacing": 2,
+          "flowerbox": false,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "west_annex",
+      "origin": [
+        -7,
+        0,
+        2
+      ],
+      "size": [
+        9,
+        6,
+        9
+      ],
+      "role": "bakery",
+      "shape": "box",
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 3,
+      "jetty": false,
+      "timber_bracing": false,
+      "roof": {
+        "type": "hip",
+        "axis": "x",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "none"
+      },
+      "openings": [
+        {
+          "wall": "south",
+          "kind": "door",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "wall": "east",
+          "kind": "arched_window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 3
+        },
+        {
+          "wall": "west",
+          "kind": "window_row",
+          "y_offset": 2,
+          "height": 2,
+          "spacing": 2,
+          "flowerbox": true,
+          "shutters": false
+        },
+        {
+          "wall": "north",
+          "kind": "window_row",
+          "y_offset": 2,
+          "height": 2,
+          "spacing": 2,
+          "flowerbox": true,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "spiral_stairs",
+      "volume_id": "corner_tower"
+    },
+    {
+      "kind": "interior_stairs",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "height": 6
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "keep_upper",
+      "wall": "south",
+      "style": "lush",
+      "width": 5,
+      "depth": 3,
+      "y_offset": 2
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "keep_upper",
+      "wall": "south",
+      "offset": 0,
+      "y_offset": 1
+    },
+    {
+      "kind": "chimney",
+      "pos": [
+        3,
+        7,
+        3
+      ],
+      "height": 11
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        -12,
+        0,
+        2
+      ],
+      "species": "oak",
+      "height": 14
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        22,
+        0,
+        11
+      ],
+      "species": "oak",
+      "height": 11
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        -9,
+        0,
+        14
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

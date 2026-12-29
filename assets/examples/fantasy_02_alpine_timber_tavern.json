@@ -1,0 +1,330 @@
+{
+  "name": "Frostpine Alpine Timber Tavern",
+  "author": "AI Architect",
+  "biome": "taiga",
+  "style": "medieval",
+  "seed": 202,
+  "palette": {
+    "foundation": [
+      "cobblestone",
+      "andesite",
+      "stone_bricks"
+    ],
+    "wall_gradient": [
+      "cobblestone",
+      "andesite",
+      "stone_bricks"
+    ],
+    "upper_wall_gradient": [
+      "white_terracotta",
+      "calcite",
+      "birch_planks"
+    ],
+    "frame": "spruce_log",
+    "beam": "stripped_spruce_log",
+    "floor": "spruce_planks",
+    "roof_field": "deepslate_tile_stairs",
+    "roof_alt": "deepslate_brick_stairs",
+    "roof_slab": "deepslate_tile_slab",
+    "roof_block": "deepslate_tiles",
+    "roof_alt_block": "deepslate_bricks",
+    "roof_trim": "spruce_stairs",
+    "roof_trim_slab": "spruce_slab",
+    "glass": "yellow_stained_glass_pane",
+    "shutter": "spruce_trapdoor",
+    "sill": "spruce_slab",
+    "corbel": "spruce_stairs",
+    "door": "spruce_door",
+    "fence": "spruce_fence",
+    "button": "spruce_button",
+    "wall_trim": "cobblestone_wall",
+    "leaves": "spruce_leaves"
+  },
+  "volumes": [
+    {
+      "id": "tavern_hall",
+      "role": "tavern",
+      "origin": [
+        5,
+        0,
+        6
+      ],
+      "size": [
+        15,
+        5,
+        11
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "none"
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": -1,
+          "y_offset": 1
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 4,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": -5,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 2,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "upper_inn",
+      "role": "bedroom",
+      "origin": [
+        4,
+        5,
+        5
+      ],
+      "size": [
+        17,
+        6,
+        13
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": true,
+      "timber_bracing": true,
+      "bay_spacing": 4,
+      "jetty": true,
+      "use_upper_wall": true,
+      "roof": {
+        "type": "barn",
+        "axis": "x",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": -3,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 4,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "taproom_wing",
+      "role": "kitchen",
+      "origin": [
+        19,
+        0,
+        7
+      ],
+      "size": [
+        7,
+        5,
+        9
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "gable",
+        "axis": "z",
+        "overhang": 1,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "porch",
+      "volume_id": "tavern_hall",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "upper_inn",
+      "wall": "south",
+      "style": "lush",
+      "width": 7,
+      "depth": 3,
+      "y_offset": 0
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "upper_inn",
+      "wall": "south",
+      "offset": -4
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "upper_inn",
+      "wall": "south",
+      "offset": 4
+    },
+    {
+      "kind": "sculpted_chimney",
+      "volume_id": "tavern_hall",
+      "wall": "north",
+      "offset": -2,
+      "height": 18
+    },
+    {
+      "kind": "interior_stairs",
+      "volume_id": "tavern_hall",
+      "pos": [
+        8,
+        1,
+        8
+      ]
+    },
+    {
+      "kind": "multi_chandelier",
+      "volume_id": "tavern_hall"
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "tavern_hall"
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        -2,
+        0,
+        10
+      ],
+      "species": "spruce",
+      "height": 14
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        28,
+        0,
+        12
+      ],
+      "species": "spruce",
+      "height": 13
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        3,
+        0,
+        1
+      ],
+      "species": "autumn",
+      "height": 11
+    },
+    {
+      "kind": "log_pile",
+      "pos": [
+        22,
+        1,
+        18
+      ]
+    },
+    {
+      "kind": "crate_stack",
+      "pos": [
+        2,
+        1,
+        18
+      ]
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        15,
+        1,
+        21
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

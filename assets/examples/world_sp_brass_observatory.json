@@ -1,0 +1,212 @@
+{
+  "name": "Aetherial Brass Star Observatory",
+  "author": "Minecraft Architect AI",
+  "style": "steampunk",
+  "biome": "meadow",
+  "seed": 3902,
+  "palette": {
+    "foundation": [
+      "polished_deepslate",
+      "deepslate_bricks",
+      "stone_bricks"
+    ],
+    "wall_gradient": [
+      "sandstone",
+      "smooth_sandstone",
+      "white_terracotta"
+    ],
+    "upper_wall_gradient": [
+      "calcite",
+      "smooth_sandstone",
+      "white_terracotta"
+    ],
+    "frame": "polished_blackstone_bricks",
+    "beam": "copper_block",
+    "floor": "dark_oak_planks",
+    "roof_field": "oxidized_cut_copper_stairs",
+    "roof_alt": "copper_block",
+    "roof_slab": "oxidized_cut_copper_slab",
+    "roof_block": "oxidized_cut_copper",
+    "roof_alt_block": "weathered_copper",
+    "roof_trim": "polished_blackstone_brick_stairs",
+    "roof_trim_slab": "polished_blackstone_brick_slab",
+    "glass": "light_blue_stained_glass_pane",
+    "shutter": "iron_trapdoor",
+    "sill": "polished_blackstone_brick_slab",
+    "corbel": "polished_blackstone_brick_stairs",
+    "door": "dark_oak_door",
+    "fence": "iron_bars",
+    "button": "polished_blackstone_button",
+    "wall_trim": "deepslate_brick_wall",
+    "light": "lantern",
+    "accent": "copper_block",
+    "accent_alt": "cyan_wool",
+    "chimney": "deepslate_bricks",
+    "leaves": "azalea_leaves"
+  },
+  "volumes": [
+    {
+      "id": "celestial_rotunda",
+      "role": "tower",
+      "shape": "circular",
+      "origin": [
+        7,
+        0,
+        7
+      ],
+      "size": [
+        11,
+        11,
+        11
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "dome",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 5,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 5,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "star_chart_library",
+      "role": "library",
+      "origin": [
+        17,
+        0,
+        9
+      ],
+      "size": [
+        11,
+        5,
+        7
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "curved_ridge",
+        "axis": "x",
+        "overhang": 1,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "hillside_terrace",
+      "center": [
+        17,
+        0,
+        12
+      ],
+      "rx": 18,
+      "rz": 14,
+      "depth": 4
+    },
+    {
+      "kind": "spiral_stairs",
+      "volume_id": "celestial_rotunda"
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "celestial_rotunda",
+      "wall": "south",
+      "style": "formal",
+      "y_offset": 5,
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "copper_pipes",
+      "volume_id": "star_chart_library",
+      "wall": "north",
+      "material": "copper_block"
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        1,
+        0,
+        12
+      ],
+      "species": "willow",
+      "height": 11
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        32,
+        0,
+        10
+      ],
+      "species": "autumn",
+      "height": 10
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        21,
+        1,
+        19
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

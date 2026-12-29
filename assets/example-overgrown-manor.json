@@ -1,0 +1,363 @@
+{
+  "name": "Mossveil Cross-Gable Manor & Spire",
+  "author": "Minecraft Architect AI",
+  "biome": "taiga",
+  "seed": 404,
+  "palette_gen": {
+    "base": "calcite",
+    "harmony": "analogous",
+    "contrast": "high"
+  },
+  "palette": {
+    "foundation": [
+      "cobblestone",
+      "andesite",
+      "stone_bricks"
+    ],
+    "wall_gradient": [
+      "cobblestone",
+      "andesite",
+      "stone_bricks"
+    ],
+    "upper_wall_gradient": [
+      "white_terracotta",
+      "calcite",
+      "diorite"
+    ],
+    "frame": "spruce_log",
+    "beam": "stripped_spruce_log",
+    "floor": "spruce_planks",
+    "roof_field": "deepslate_tile_stairs",
+    "roof_alt": "deepslate_brick_stairs",
+    "roof_slab": "deepslate_tile_slab",
+    "roof_block": "deepslate_tiles",
+    "roof_alt_block": "deepslate_bricks",
+    "roof_trim": "spruce_stairs",
+    "roof_trim_slab": "spruce_slab",
+    "glass": "yellow_stained_glass_pane",
+    "shutter": "spruce_trapdoor",
+    "sill": "spruce_slab",
+    "corbel": "spruce_stairs",
+    "door": "spruce_door",
+    "fence": "spruce_fence",
+    "button": "spruce_button",
+    "wall_trim": "cobblestone_wall",
+    "leaves": "azalea_leaves"
+  },
+  "volumes": [
+    {
+      "id": "stone_plinth",
+      "role": "living_room",
+      "origin": [
+        6,
+        0,
+        6
+      ],
+      "size": [
+        15,
+        5,
+        11
+      ],
+      "foundation_height": 4,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "none"
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": -1,
+          "y_offset": 1
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 4,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": -5,
+          "y_offset": 2,
+          "width": 1,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": -3,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 2,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "main_timber_hall",
+      "role": "library",
+      "origin": [
+        5,
+        5,
+        5
+      ],
+      "size": [
+        17,
+        6,
+        13
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": true,
+      "timber_bracing": true,
+      "bay_spacing": 4,
+      "jetty": true,
+      "use_upper_wall": true,
+      "roof": {
+        "type": "swoop_gable",
+        "axis": "x",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 3,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": -4,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "front_cross_gable",
+      "role": "bedroom",
+      "origin": [
+        8,
+        5,
+        12
+      ],
+      "size": [
+        9,
+        6,
+        9
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": true,
+      "timber_bracing": true,
+      "bay_spacing": 4,
+      "jetty": true,
+      "use_upper_wall": true,
+      "roof": {
+        "type": "swoop_gable",
+        "axis": "z",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 1,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "watchtower_spire",
+      "role": "tower",
+      "origin": [
+        21,
+        0,
+        6
+      ],
+      "size": [
+        7,
+        17,
+        7
+      ],
+      "foundation_height": 5,
+      "external_frame": true,
+      "beam_buttons": true,
+      "timber_bracing": true,
+      "use_upper_wall": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "curved_spire",
+        "overhang": 2,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 9,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 9,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 9,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "porch",
+      "volume_id": "stone_plinth",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "front_cross_gable",
+      "wall": "south",
+      "width": 5,
+      "depth": 2,
+      "canopy": false
+    },
+    {
+      "kind": "pergola",
+      "volume_id": "stone_plinth",
+      "wall": "west",
+      "width": 5,
+      "depth": 4
+    },
+    {
+      "kind": "sculpted_chimney",
+      "volume_id": "stone_plinth",
+      "wall": "north",
+      "offset": -2,
+      "height": 25
+    },
+    {
+      "kind": "multi_chandelier",
+      "volume_id": "stone_plinth"
+    },
+    {
+      "kind": "multi_chandelier",
+      "volume_id": "main_timber_hall"
+    },
+    {
+      "kind": "interior_stairs",
+      "volume_id": "stone_plinth",
+      "pos": [
+        8,
+        1,
+        8
+      ]
+    },
+    {
+      "kind": "cascading_foliage"
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "stone_plinth"
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        16,
+        1,
+        21
+      ]
+    },
+    {
+      "kind": "crate_stack",
+      "pos": [
+        21,
+        1,
+        15
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

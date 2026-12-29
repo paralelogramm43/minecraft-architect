@@ -1,0 +1,247 @@
+{
+  "name": "Sakura Hillside Tea House & Koi Bridge",
+  "author": "Minecraft Architect AI",
+  "style": "japanese",
+  "biome": "cherry_grove",
+  "seed": 1702,
+  "palette": {
+    "foundation": [
+      "cobblestone",
+      "stone_bricks",
+      "mossy_cobblestone"
+    ],
+    "wall_gradient": [
+      "white_terracotta",
+      "calcite",
+      "birch_planks"
+    ],
+    "upper_wall_gradient": [
+      "calcite",
+      "white_concrete",
+      "birch_planks"
+    ],
+    "frame": "dark_oak_log",
+    "beam": "stripped_spruce_log",
+    "floor": "birch_planks",
+    "roof_field": "deepslate_tile_stairs",
+    "roof_alt": "dark_oak_stairs",
+    "roof_slab": "deepslate_tile_slab",
+    "roof_block": "deepslate_tiles",
+    "roof_alt_block": "polished_blackstone_bricks",
+    "roof_trim": "dark_oak_stairs",
+    "roof_trim_slab": "dark_oak_slab",
+    "glass": "white_stained_glass_pane",
+    "shutter": "spruce_trapdoor",
+    "sill": "dark_oak_slab",
+    "corbel": "dark_oak_stairs",
+    "door": "birch_door",
+    "fence": "dark_oak_fence",
+    "button": "dark_oak_button",
+    "wall_trim": "mossy_stone_bricks",
+    "light": "lantern",
+    "accent": "white_wool",
+    "accent_alt": "orange_wool",
+    "chimney": "stone_bricks",
+    "leaves": "cherry_leaves"
+  },
+  "volumes": [
+    {
+      "id": "tea_pavilion",
+      "role": "living_room",
+      "origin": [
+        8,
+        0,
+        8
+      ],
+      "size": [
+        11,
+        5,
+        9
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "timber_bracing": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "curved_ridge",
+        "axis": "x",
+        "overhang": 2,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "tatami_annex",
+      "role": "library",
+      "origin": [
+        18,
+        0,
+        9
+      ],
+      "size": [
+        7,
+        5,
+        7
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "hip",
+        "overhang": 1,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": false,
+          "flowerbox": true
+        },
+        {
+          "kind": "window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "window",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": false
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "hillside_terrace",
+      "center": [
+        15,
+        0,
+        12
+      ],
+      "rx": 18,
+      "rz": 14,
+      "depth": 4
+    },
+    {
+      "kind": "porch",
+      "volume_id": "tea_pavilion",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "bridge",
+      "from": [
+        13,
+        0,
+        20
+      ],
+      "to": [
+        13,
+        0,
+        29
+      ],
+      "width": 5,
+      "arch_height": 2,
+      "ramp_drop": 2
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        2,
+        0,
+        12
+      ],
+      "species": "cherry",
+      "height": 10
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        28,
+        0,
+        14
+      ],
+      "species": "willow",
+      "height": 11
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        21,
+        0,
+        25
+      ],
+      "species": "cherry",
+      "height": 9
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        9,
+        1,
+        21
+      ]
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        17,
+        1,
+        21
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

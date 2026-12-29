@@ -1,0 +1,13 @@
+{
+  "name": "Briarhollow Market Square Town",
+  "preset": "fantasy_market_town",
+  "style": "fantasy",
+  "biome": "plains",
+  "size": [92, 92],
+  "density": "town",
+  "seed": 314,
+  "has_river": false,
+  "has_walls": false,
+  "landmark_type": "town_hall",
+  "notes": "Terraced hillside fantasy-medieval market town with central cobblestone fountain plaza, striped market stalls, hanging glow-berry street arches, non-repeating compound orthogonal houses, and an elevated Town Hall dominating the northern ridge."
+}

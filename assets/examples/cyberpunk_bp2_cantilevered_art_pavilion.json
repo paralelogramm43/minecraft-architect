@@ -1,0 +1,252 @@
+{
+  "name": "Cantilevered Expressionist Art Pavilion",
+  "author": "Minecraft Architect AI",
+  "style": "expressionist",
+  "biome": "plains",
+  "seed": 3102,
+  "volumes": [
+    {
+      "id": "lower_plinth",
+      "role": "cyber_lab",
+      "origin": [
+        7,
+        0,
+        8
+      ],
+      "size": [
+        15,
+        5,
+        11
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": false,
+      "beam_ceiling": true,
+      "bay_spacing": 5,
+      "roof": {
+        "type": "flat_parapet",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": -4,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 9,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "cantilever_wing",
+      "role": "neon_lounge",
+      "origin": [
+        4,
+        5,
+        10
+      ],
+      "size": [
+        17,
+        5,
+        11
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": false,
+      "jetty": true,
+      "use_upper_wall": true,
+      "bay_spacing": 5,
+      "roof": {
+        "type": "wave_roof",
+        "axis": "x",
+        "overhang": 1,
+        "amplitude": 3.0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": -3,
+          "y_offset": 1,
+          "width": 7,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 9,
+          "height": 3,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "sculpture_atrium",
+      "role": "cyber_lab",
+      "origin": [
+        21,
+        0,
+        9
+      ],
+      "size": [
+        11,
+        7,
+        11
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": false,
+      "use_upper_wall": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "parabolic_shell",
+        "axis": "z",
+        "overhang": 1,
+        "amplitude": 2.6,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 4,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 4,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 4,
+          "shutters": false
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "balcony",
+      "volume_id": "cantilever_wing",
+      "wall": "south",
+      "style": "formal",
+      "width": 4,
+      "depth": 2,
+      "offset": 4,
+      "canopy": false
+    },
+    {
+      "kind": "neon_strip",
+      "volume_id": "lower_plinth",
+      "wall": "south",
+      "orientation": "horizontal",
+      "color": "cyan",
+      "y_offset": 4,
+      "length": 11
+    },
+    {
+      "kind": "neon_strip",
+      "volume_id": "sculpture_atrium",
+      "wall": "east",
+      "orientation": "vertical",
+      "color": "purple",
+      "offset": 3,
+      "length": 5
+    },
+    {
+      "kind": "interior_stairs",
+      "volume_id": "lower_plinth",
+      "pos": [
+        12,
+        1,
+        12
+      ]
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "lower_plinth"
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        10,
+        1,
+        23
+      ]
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        18,
+        1,
+        23
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true,
+  "prune_floating": true
+}

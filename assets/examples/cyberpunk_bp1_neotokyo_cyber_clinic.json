@@ -1,0 +1,270 @@
+{
+  "name": "Neo-Tokyo Cyber Clinic",
+  "author": "Minecraft Architect AI",
+  "style": "cyberpunk",
+  "biome": "plains",
+  "seed": 2077,
+  "volumes": [
+    {
+      "id": "clinic_lobby",
+      "role": "neon_lounge",
+      "origin": [
+        6,
+        0,
+        8
+      ],
+      "size": [
+        13,
+        5,
+        11
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": false,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "flat_parapet",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": -4,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 4,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "surgical_wing",
+      "role": "cyber_lab",
+      "origin": [
+        18,
+        0,
+        7
+      ],
+      "size": [
+        13,
+        6,
+        13
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": false,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "wave_roof",
+        "axis": "x",
+        "overhang": 1,
+        "amplitude": 2.2,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 7,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 7,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 7,
+          "height": 3,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "recovery_pod",
+      "role": "bedroom",
+      "origin": [
+        4,
+        5,
+        10
+      ],
+      "size": [
+        13,
+        5,
+        9
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": false,
+      "jetty": true,
+      "use_upper_wall": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "flat_parapet",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": -3,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "holo_billboard",
+      "volume_id": "surgical_wing",
+      "wall": "south",
+      "width": 5,
+      "height": 3,
+      "y_offset": 2,
+      "offset": 0,
+      "color": "magenta",
+      "alt_color": "cyan"
+    },
+    {
+      "kind": "neon_strip",
+      "volume_id": "clinic_lobby",
+      "wall": "south",
+      "orientation": "horizontal",
+      "color": "cyan",
+      "y_offset": 4,
+      "length": 9
+    },
+    {
+      "kind": "neon_strip",
+      "volume_id": "surgical_wing",
+      "wall": "east",
+      "orientation": "vertical",
+      "color": "magenta",
+      "offset": -4,
+      "length": 4
+    },
+    {
+      "kind": "neon_strip",
+      "volume_id": "recovery_pod",
+      "wall": "west",
+      "orientation": "vertical",
+      "color": "purple",
+      "offset": 2,
+      "length": 3
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "recovery_pod",
+      "wall": "south",
+      "style": "formal",
+      "width": 4,
+      "depth": 2,
+      "offset": 2,
+      "canopy": false
+    },
+    {
+      "kind": "interior_stairs",
+      "volume_id": "clinic_lobby",
+      "pos": [
+        10,
+        1,
+        12
+      ]
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "clinic_lobby"
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        8,
+        1,
+        22
+      ]
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        16,
+        1,
+        22
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true,
+  "prune_floating": true
+}

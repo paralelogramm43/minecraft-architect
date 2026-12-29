@@ -1,0 +1,361 @@
+{
+  "name": "Ambercliff Hillside Alchemist Villa",
+  "author": "AI Architect",
+  "biome": "meadow",
+  "style": "tudor",
+  "seed": 505,
+  "palette": {
+    "foundation": [
+      "cobblestone",
+      "andesite",
+      "stone_bricks"
+    ],
+    "wall_gradient": [
+      "cobblestone",
+      "stone_bricks",
+      "andesite"
+    ],
+    "upper_wall_gradient": [
+      "white_terracotta",
+      "calcite",
+      "smooth_sandstone"
+    ],
+    "frame": "dark_oak_log",
+    "beam": "stripped_spruce_log",
+    "floor": "oak_planks",
+    "roof_field": "deepslate_tile_stairs",
+    "roof_alt": "dark_oak_stairs",
+    "roof_slab": "deepslate_tile_slab",
+    "roof_block": "deepslate_tiles",
+    "roof_alt_block": "dark_oak_planks",
+    "roof_trim": "spruce_stairs",
+    "roof_trim_slab": "spruce_slab",
+    "glass": "orange_stained_glass_pane",
+    "shutter": "spruce_trapdoor",
+    "sill": "spruce_slab",
+    "corbel": "spruce_stairs",
+    "door": "dark_oak_door",
+    "fence": "spruce_fence",
+    "button": "spruce_button",
+    "wall_trim": "stone_brick_wall",
+    "leaves": "flowering_azalea_leaves"
+  },
+  "volumes": [
+    {
+      "id": "cellar_plinth",
+      "role": "alchemy_lab",
+      "origin": [
+        6,
+        0,
+        6
+      ],
+      "size": [
+        15,
+        5,
+        11
+      ],
+      "foundation_height": 5,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "none"
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": -5,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 5,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "villa_upper",
+      "role": "library",
+      "origin": [
+        5,
+        5,
+        5
+      ],
+      "size": [
+        17,
+        6,
+        13
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": true,
+      "timber_bracing": true,
+      "bay_spacing": 4,
+      "jetty": true,
+      "use_upper_wall": true,
+      "roof": {
+        "type": "curved_ridge",
+        "axis": "x",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": -3,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 4,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 2,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "greenhouse_wing",
+      "role": "greenery",
+      "origin": [
+        20,
+        5,
+        8
+      ],
+      "size": [
+        7,
+        5,
+        8
+      ],
+      "foundation_height": 5,
+      "external_frame": true,
+      "beam_buttons": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "gable",
+        "axis": "z",
+        "overhang": 1,
+        "trim": true,
+        "ridge_detail": "slab"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "flowerbox": true,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "turret",
+      "role": "tower",
+      "shape": "circular",
+      "origin": [
+        2,
+        0,
+        4
+      ],
+      "size": [
+        7,
+        14,
+        7
+      ],
+      "foundation_height": 5,
+      "external_frame": true,
+      "beam_buttons": true,
+      "use_upper_wall": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "magical",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "spiked"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 8,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 8,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "hillside_terrace",
+      "center": [
+        14,
+        0,
+        11
+      ],
+      "rx": 18,
+      "rz": 15,
+      "depth": 5
+    },
+    {
+      "kind": "porch",
+      "volume_id": "cellar_plinth",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "villa_upper",
+      "wall": "south",
+      "style": "lush",
+      "width": 7,
+      "depth": 3,
+      "y_offset": 0
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "greenhouse_wing",
+      "wall": "north",
+      "style": "formal",
+      "width": 5,
+      "depth": 3,
+      "y_offset": 0
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "villa_upper",
+      "wall": "south",
+      "offset": 0
+    },
+    {
+      "kind": "spiral_stairs",
+      "volume_id": "turret"
+    },
+    {
+      "kind": "interior_stairs",
+      "volume_id": "cellar_plinth",
+      "pos": [
+        10,
+        1,
+        8
+      ]
+    },
+    {
+      "kind": "sculpted_chimney",
+      "volume_id": "cellar_plinth",
+      "wall": "north",
+      "offset": 2,
+      "height": 18
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        -3,
+        0,
+        14
+      ],
+      "species": "autumn",
+      "height": 11
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        29,
+        0,
+        14
+      ],
+      "species": "oak",
+      "height": 10
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        25,
+        0,
+        1
+      ],
+      "species": "cherry",
+      "height": 10
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        16,
+        1,
+        21
+      ]
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "cellar_plinth"
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

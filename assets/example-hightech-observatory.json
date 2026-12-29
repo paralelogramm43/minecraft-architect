@@ -1,0 +1,333 @@
+{
+  "name": "Aether Cantilever High-Tech Observatory",
+  "author": "Minecraft Architect AI",
+  "biome": "plains",
+  "seed": 2099,
+  "palette_gen": {
+    "base": "smooth_quartz",
+    "harmony": "complementary",
+    "contrast": "high"
+  },
+  "palette": {
+    "foundation": [
+      "polished_deepslate",
+      "gray_concrete",
+      "deepslate_bricks"
+    ],
+    "wall_gradient": [
+      "light_gray_concrete",
+      "smooth_quartz",
+      "white_concrete"
+    ],
+    "upper_wall_gradient": [
+      "smooth_quartz",
+      "white_concrete",
+      "quartz_bricks"
+    ],
+    "frame": "polished_blackstone",
+    "beam": "oxidized_cut_copper",
+    "floor": "polished_andesite",
+    "roof_field": "oxidized_cut_copper_stairs",
+    "roof_alt": "polished_deepslate_stairs",
+    "roof_slab": "oxidized_cut_copper_slab",
+    "roof_block": "oxidized_cut_copper",
+    "roof_alt_block": "cyan_concrete",
+    "roof_trim": "smooth_quartz_stairs",
+    "roof_trim_slab": "smooth_quartz_slab",
+    "glass": "light_blue_stained_glass_pane",
+    "shutter": "iron_trapdoor",
+    "sill": "smooth_quartz_slab",
+    "corbel": "smooth_quartz_stairs",
+    "door": "warped_door",
+    "fence": "iron_bars",
+    "button": "polished_blackstone_button",
+    "wall_trim": "polished_deepslate_wall",
+    "leaves": "azalea_leaves"
+  },
+  "volumes": [
+    {
+      "id": "base_lab",
+      "role": "main_hall",
+      "origin": [
+        7,
+        0,
+        7
+      ],
+      "size": [
+        17,
+        5,
+        11
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": false,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "flat_parapet",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 2,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": -4,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 7,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "cantilever_gallery",
+      "role": "living_room",
+      "origin": [
+        4,
+        5,
+        10
+      ],
+      "size": [
+        15,
+        5,
+        11
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": false,
+      "jetty": true,
+      "use_upper_wall": true,
+      "bay_spacing": 5,
+      "roof": {
+        "type": "flat_parapet",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 9,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": -2,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "observatory_dome",
+      "role": "library",
+      "origin": [
+        14,
+        5,
+        6
+      ],
+      "size": [
+        9,
+        6,
+        9
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": false,
+      "use_upper_wall": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "dome",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "comms_tower",
+      "role": "tower",
+      "origin": [
+        22,
+        0,
+        11
+      ],
+      "size": [
+        7,
+        15,
+        7
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": false,
+      "use_upper_wall": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "flat_parapet",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 6,
+          "width": 3,
+          "height": 6,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 6,
+          "width": 3,
+          "height": 6,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 6,
+          "width": 3,
+          "height": 6,
+          "shutters": false
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "porch",
+      "volume_id": "base_lab",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "cantilever_gallery",
+      "wall": "south",
+      "width": 9,
+      "depth": 2,
+      "canopy": false
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "comms_tower",
+      "wall": "south",
+      "width": 5,
+      "depth": 2,
+      "canopy": false
+    },
+    {
+      "kind": "pergola",
+      "volume_id": "base_lab",
+      "wall": "west",
+      "width": 5,
+      "depth": 4
+    },
+    {
+      "kind": "interior_stairs",
+      "volume_id": "base_lab",
+      "pos": [
+        10,
+        1,
+        9
+      ]
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "base_lab"
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        18,
+        1,
+        22
+      ]
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        8,
+        1,
+        22
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

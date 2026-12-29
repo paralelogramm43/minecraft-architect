@@ -1,0 +1,314 @@
+{
+  "name": "Veridian Japanese House #3307",
+  "author": "Minecraft Architect v20",
+  "biome": "meadow",
+  "style": "japanese",
+  "seed": 531457,
+  "volumes": [
+    {
+      "id": "keep_ground",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        15,
+        6,
+        11
+      ],
+      "role": "library",
+      "shape": "box",
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "jetty": false,
+      "timber_bracing": false,
+      "roof": {
+        "type": "none"
+      },
+      "openings": [
+        {
+          "wall": "south",
+          "kind": "double_door",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 2,
+          "height": 2
+        },
+        {
+          "wall": "east",
+          "kind": "window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": false
+        },
+        {
+          "wall": "west",
+          "kind": "window_row",
+          "y_offset": 2,
+          "height": 2,
+          "spacing": 3,
+          "flowerbox": false,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "keep_upper",
+      "origin": [
+        1,
+        6,
+        1
+      ],
+      "size": [
+        13,
+        6,
+        9
+      ],
+      "role": "greenery",
+      "shape": "box",
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "jetty": false,
+      "timber_bracing": false,
+      "roof": {
+        "type": "curved_ridge",
+        "axis": "z",
+        "overhang": 1,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "wall": "south",
+          "kind": "window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "wall": "north",
+          "kind": "window_row",
+          "y_offset": 2,
+          "height": 2,
+          "spacing": 3,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "wall": "east",
+          "kind": "arched_window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 3
+        },
+        {
+          "wall": "west",
+          "kind": "window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "flowerbox": false,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "corner_tower",
+      "origin": [
+        13,
+        0,
+        1
+      ],
+      "size": [
+        7,
+        15,
+        7
+      ],
+      "role": "tower",
+      "shape": "octagonal",
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 3,
+      "jetty": false,
+      "timber_bracing": false,
+      "roof": {
+        "type": "curved_ridge",
+        "axis": "z",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "spiked"
+      },
+      "openings": [
+        {
+          "wall": "east",
+          "kind": "door",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "wall": "north",
+          "kind": "window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 1,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "wall": "south",
+          "kind": "arched_window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 3
+        },
+        {
+          "wall": "west",
+          "kind": "window_row",
+          "y_offset": 2,
+          "height": 2,
+          "spacing": 2,
+          "flowerbox": true,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "west_annex",
+      "origin": [
+        -7,
+        0,
+        2
+      ],
+      "size": [
+        9,
+        6,
+        9
+      ],
+      "role": "bedroom",
+      "shape": "box",
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": false,
+      "bay_spacing": 3,
+      "jetty": false,
+      "timber_bracing": false,
+      "roof": {
+        "type": "swoop_gable",
+        "axis": "z",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "slab"
+      },
+      "openings": [
+        {
+          "wall": "south",
+          "kind": "door",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "wall": "east",
+          "kind": "arched_window",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 3
+        },
+        {
+          "wall": "north",
+          "kind": "window_row",
+          "y_offset": 2,
+          "height": 2,
+          "spacing": 2,
+          "flowerbox": true,
+          "shutters": false
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "spiral_stairs",
+      "volume_id": "corner_tower"
+    },
+    {
+      "kind": "interior_stairs",
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "height": 6
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "keep_upper",
+      "wall": "south",
+      "style": "formal",
+      "width": 7,
+      "depth": 3,
+      "y_offset": 2
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "keep_upper",
+      "wall": "south",
+      "offset": 0,
+      "y_offset": 1
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        -12,
+        0,
+        2
+      ],
+      "species": "autumn",
+      "height": 12
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        24,
+        0,
+        9
+      ],
+      "species": "willow",
+      "height": 12
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        -9,
+        0,
+        12
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

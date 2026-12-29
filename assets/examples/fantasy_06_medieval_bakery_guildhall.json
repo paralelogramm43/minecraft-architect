@@ -1,0 +1,390 @@
+{
+  "name": "Wheatcrown Medieval Bakery & Guildhall",
+  "author": "AI Architect",
+  "biome": "plains",
+  "style": "tudor",
+  "seed": 606,
+  "palette": {
+    "foundation": [
+      "cobblestone",
+      "stone_bricks",
+      "andesite"
+    ],
+    "wall_gradient": [
+      "stone_bricks",
+      "andesite",
+      "cobblestone"
+    ],
+    "upper_wall_gradient": [
+      "white_terracotta",
+      "calcite",
+      "birch_planks"
+    ],
+    "frame": "dark_oak_log",
+    "beam": "stripped_oak_log",
+    "floor": "oak_planks",
+    "roof_field": "deepslate_brick_stairs",
+    "roof_alt": "spruce_stairs",
+    "roof_slab": "deepslate_brick_slab",
+    "roof_block": "deepslate_bricks",
+    "roof_alt_block": "spruce_planks",
+    "roof_trim": "dark_oak_stairs",
+    "roof_trim_slab": "dark_oak_slab",
+    "glass": "yellow_stained_glass_pane",
+    "shutter": "oak_trapdoor",
+    "sill": "oak_slab",
+    "corbel": "oak_stairs",
+    "door": "oak_door",
+    "fence": "oak_fence",
+    "button": "oak_button",
+    "wall_trim": "cobblestone_wall",
+    "leaves": "oak_leaves"
+  },
+  "volumes": [
+    {
+      "id": "bakery_floor",
+      "role": "bakery",
+      "origin": [
+        5,
+        0,
+        7
+      ],
+      "size": [
+        13,
+        5,
+        10
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "none"
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": -1,
+          "y_offset": 1
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 4,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 2,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "guild_hall",
+      "role": "library",
+      "origin": [
+        4,
+        5,
+        6
+      ],
+      "size": [
+        15,
+        6,
+        12
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": true,
+      "timber_bracing": true,
+      "bay_spacing": 4,
+      "jetty": true,
+      "use_upper_wall": true,
+      "roof": {
+        "type": "gable",
+        "axis": "x",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": -3,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 3,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "kitchen_annex",
+      "role": "kitchen",
+      "origin": [
+        17,
+        0,
+        8
+      ],
+      "size": [
+        8,
+        5,
+        8
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "barn",
+        "axis": "z",
+        "overhang": 1,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "guild_clocktower",
+      "role": "tower",
+      "origin": [
+        18,
+        0,
+        2
+      ],
+      "size": [
+        7,
+        15,
+        7
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "use_upper_wall": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "elven",
+        "axis": "z",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "spiked"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 10,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 10,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 10,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "porch",
+      "volume_id": "bakery_floor",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "awning",
+      "volume_id": "kitchen_annex",
+      "wall": "south",
+      "width": 5,
+      "depth": 2,
+      "colors": [
+        "red_wool",
+        "white_wool"
+      ]
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "guild_hall",
+      "wall": "south",
+      "style": "formal",
+      "width": 7,
+      "depth": 3,
+      "y_offset": 0
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "guild_hall",
+      "wall": "south",
+      "offset": -4
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "guild_hall",
+      "wall": "south",
+      "offset": 4
+    },
+    {
+      "kind": "spiral_stairs",
+      "volume_id": "guild_clocktower"
+    },
+    {
+      "kind": "interior_stairs",
+      "volume_id": "bakery_floor",
+      "pos": [
+        8,
+        1,
+        9
+      ]
+    },
+    {
+      "kind": "sculpted_chimney",
+      "volume_id": "bakery_floor",
+      "wall": "north",
+      "offset": -2,
+      "height": 18
+    },
+    {
+      "kind": "multi_chandelier",
+      "volume_id": "guild_hall"
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "bakery_floor"
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        -2,
+        0,
+        12
+      ],
+      "species": "oak",
+      "height": 11
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        28,
+        0,
+        13
+      ],
+      "species": "autumn",
+      "height": 11
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        2,
+        0,
+        2
+      ],
+      "species": "oak",
+      "height": 10
+    },
+    {
+      "kind": "crate_stack",
+      "pos": [
+        21,
+        1,
+        17
+      ]
+    },
+    {
+      "kind": "log_pile",
+      "pos": [
+        2,
+        1,
+        18
+      ]
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        15,
+        1,
+        21
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

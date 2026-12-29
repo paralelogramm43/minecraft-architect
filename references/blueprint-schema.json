@@ -1,0 +1,578 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Minecraft Architect Style-Agnostic Blueprint DSL v20",
+  "type": "object",
+  "required": [
+    "name",
+    "volumes"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string",
+      "default": "AI Architect"
+    },
+    "biome": {
+      "type": "string",
+      "default": "plains"
+    },
+    "style": {
+      "type": "string",
+      "default": "custom"
+    },
+    "seed": {
+      "type": "integer",
+      "default": 42
+    },
+    "palette_gen": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "harmony": {
+          "type": "string",
+          "enum": [
+            "complementary",
+            "split_complementary",
+            "analogous",
+            "triadic",
+            "monochromatic_value"
+          ],
+          "default": "split_complementary"
+        },
+        "contrast": {
+          "type": "string",
+          "enum": [
+            "medium",
+            "high"
+          ],
+          "default": "high"
+        }
+      }
+    },
+    "palette": {
+      "type": "object"
+    },
+    "volumes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "origin",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "main_hall",
+              "living_room",
+              "kitchen",
+              "library",
+              "tavern",
+              "bakery",
+              "forge",
+              "workshop",
+              "bedroom",
+              "storage",
+              "tower",
+              "porch",
+              "empty",
+              "enchanting_study",
+              "alchemy_lab",
+              "wizard_parlor",
+              "greenery",
+              "cyber_lab",
+              "server_room",
+              "neon_lounge"
+            ],
+            "default": "living_room"
+          },
+          "origin": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 3
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "foundation_height": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 1
+          },
+          "external_frame": {
+            "type": "boolean",
+            "default": true
+          },
+          "beam_buttons": {
+            "type": "boolean",
+            "default": true
+          },
+          "beam_ceiling": {
+            "type": "boolean",
+            "default": true
+          },
+          "bay_spacing": {
+            "type": "integer",
+            "minimum": 3,
+            "default": 4
+          },
+          "jetty": {
+            "type": "boolean",
+            "default": false
+          },
+          "use_upper_wall": {
+            "type": "boolean",
+            "default": false
+          },
+          "roof": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "gable",
+                  "half_slope",
+                  "double_slope",
+                  "a_frame",
+                  "shed",
+                  "mansard",
+                  "elven",
+                  "magical",
+                  "curved_ridge",
+                  "wave_roof",
+                  "parabolic_shell",
+                  "barn",
+                  "gambrel",
+                  "hip",
+                  "pagoda",
+                  "spire_cone",
+                  "curved_spire",
+                  "swoop_gable",
+                  "steep_gothic",
+                  "curved_fantasy",
+                  "dome",
+                  "flat_parapet",
+                  "none"
+                ]
+              },
+              "axis": {
+                "type": "string",
+                "enum": [
+                  "x",
+                  "z"
+                ],
+                "default": "x"
+              },
+              "overhang": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2,
+                "default": 1
+              },
+              "trim": {
+                "type": "boolean",
+                "default": true
+              },
+              "ridge_detail": {
+                "type": "string",
+                "enum": [
+                  "slab",
+                  "alternating",
+                  "spiked",
+                  "none"
+                ],
+                "default": "alternating"
+              },
+              "soffit_style": {
+                "type": "string",
+                "description": "Underside eave soffit trim style (e.g. stairs, slab, trapdoor, flat, none)."
+              },
+              "ridge_style": {
+                "type": "string",
+                "description": "Roof ridge cap style (e.g. slab, alternating, spiked, finial, gable_horn, none)."
+              }
+            }
+          },
+          "openings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "wall"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "door",
+                    "double_door",
+                    "window",
+                    "window_row",
+                    "arched_window",
+                    "archway"
+                  ]
+                },
+                "wall": {
+                  "type": "string",
+                  "enum": [
+                    "north",
+                    "south",
+                    "east",
+                    "west"
+                  ]
+                },
+                "offset": {
+                  "type": "integer",
+                  "default": 0
+                },
+                "y_offset": {
+                  "type": "integer",
+                  "default": 2
+                },
+                "width": {
+                  "type": "integer",
+                  "default": 1
+                },
+                "height": {
+                  "type": "integer",
+                  "default": 2
+                },
+                "spacing": {
+                  "type": "integer",
+                  "default": 3
+                },
+                "flowerbox": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "shutters": {
+                  "type": "boolean",
+                  "default": true
+                }
+              }
+            }
+          },
+          "timber_bracing": {
+            "type": "boolean",
+            "default": false
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "box",
+              "octagonal",
+              "circular"
+            ],
+            "default": "box",
+            "description": "Volume cross-section geometry (v14: octagonal & circular towers with chamfer ribs and buttresses)."
+          },
+          "footprint": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "description": "Optional orthogonal compound footprint archetype or layout spec (e.g. L_shape, T_shape, cross, U_courtyard)."
+          }
+        }
+      }
+    },
+    "details": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chimney",
+              "fireplace",
+              "sculpted_chimney",
+              "dormer",
+              "roof_moss",
+              "cascading_foliage",
+              "pipes",
+              "copper_pipes",
+              "porch",
+              "balcony",
+              "pergola",
+              "awning",
+              "buttress",
+              "lamp_post",
+              "vines_drape",
+              "crate_stack",
+              "log_pile",
+              "chandelier",
+              "multi_chandelier",
+              "interior_stairs",
+              "exterior_stairs",
+              "stone_path",
+              "terrain_base",
+              "hillside_terrace",
+              "bridge",
+              "custom_tree",
+              "landscaping",
+              "bay_window",
+              "rose_window",
+              "spiral_stairs",
+              "l_stairs",
+              "flying_buttress",
+              "motif",
+              "external_motif",
+              "neon_strip",
+              "holo_billboard",
+              "garden_bed",
+              "conservatory",
+              "side_staircase"
+            ]
+          },
+          "volume_id": {
+            "type": "string"
+          },
+          "wall": {
+            "type": "string",
+            "enum": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
+          },
+          "pos": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "height": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "depth": {
+            "type": "integer"
+          },
+          "y_offset": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "facing": {
+            "type": "string",
+            "enum": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "lush",
+              "formal"
+            ],
+            "description": "Balcony styling mode (balcony.style)."
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Bridge start coordinates [x0, y0, z0] (bridge.from)."
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Bridge end coordinates [x1, y1, z1] (bridge.to)."
+          },
+          "arch_height": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Parabolic arch rise above interpolated deck line (bridge.arch_height)."
+          },
+          "ramp_drop": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Approach stair ramp vertical drop on unattached bridge ends (bridge.ramp_drop)."
+          },
+          "center": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Hillside terrace center [cx, cy, cz] (hillside_terrace.center)."
+          },
+          "rx": {
+            "type": "integer",
+            "minimum": 2,
+            "description": "Hillside terrace X radius (hillside_terrace.rx)."
+          },
+          "rz": {
+            "type": "integer",
+            "minimum": 2,
+            "description": "Hillside terrace Z radius (hillside_terrace.rz)."
+          },
+          "species": {
+            "type": "string",
+            "enum": [
+              "oak",
+              "spruce",
+              "willow",
+              "cherry",
+              "autumn"
+            ],
+            "description": "Procedural tree species (custom_tree.species)."
+          },
+          "seed": {
+            "type": "integer",
+            "description": "Deterministic seed override (custom_tree.seed)."
+          },
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "horizontal",
+              "vertical"
+            ],
+            "description": "Neon strip orientation (neon_strip.orientation)."
+          },
+          "color": {
+            "type": "string",
+            "description": "Accent glass color for neon_strip / holo_billboard."
+          },
+          "alt_color": {
+            "type": "string",
+            "description": "Secondary glass color for holo_billboard."
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 3,
+            "description": "Neon strip length (neon_strip.length)."
+          },
+          "motif": {
+            "type": "string",
+            "description": "Motif ID from motif library (motif.motif)."
+          },
+          "file": {
+            "type": "string",
+            "description": "Path to external .schem / .nbt motif file (external_motif.file)."
+          },
+          "path": {
+            "type": "string",
+            "description": "Alias for file in external_motif (external_motif.path)."
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "material": {
+            "type": "string"
+          },
+          "smoke": {
+            "type": "boolean",
+            "default": true
+          },
+          "dormer_style": {
+            "type": "string",
+            "description": "Dormer roof style archetype (dormer.dormer_style, e.g. gable, shed, hip, eyebrow, gothic)."
+          },
+          "footprint": {
+            "type": [
+              "string",
+              "array",
+              "object"
+            ],
+            "description": "Optional footprint shape or dimensions override for garden_bed, conservatory, or compound detail."
+          },
+          "capped": {
+            "type": "boolean",
+            "description": "Whether chimney, flue, or pillar detail includes a protective cap."
+          },
+          "flue": {
+            "type": [
+              "boolean",
+              "string"
+            ],
+            "description": "Enable or specify chimney flue style (e.g. true/false, campfire, flower_pot, pot_stack)."
+          }
+        }
+      }
+    },
+    "auto_interior": {
+      "type": "boolean",
+      "default": true
+    },
+    "auto_lighting": {
+      "type": "boolean",
+      "default": true
+    },
+    "voxel_overrides": {
+      "type": "array",
+      "description": "Explicit hand-crafted voxel accents or boxes placed after procedural compilation.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pos": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "box": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 6,
+            "maxItems": 6
+          },
+          "block": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "prune_floating": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

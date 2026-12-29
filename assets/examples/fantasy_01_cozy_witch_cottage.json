@@ -1,0 +1,310 @@
+{
+  "name": "Briarwick Cozy Witch Cottage",
+  "author": "AI Architect",
+  "biome": "dark_forest",
+  "style": "cottagecore",
+  "seed": 101,
+  "palette": {
+    "foundation": [
+      "cobblestone",
+      "mossy_cobblestone",
+      "andesite"
+    ],
+    "wall_gradient": [
+      "white_terracotta",
+      "calcite",
+      "birch_planks"
+    ],
+    "upper_wall_gradient": [
+      "white_terracotta",
+      "calcite",
+      "diorite"
+    ],
+    "frame": "dark_oak_log",
+    "beam": "stripped_dark_oak_log",
+    "floor": "spruce_planks",
+    "roof_field": "dark_prismarine_stairs",
+    "roof_alt": "spruce_stairs",
+    "roof_slab": "dark_prismarine_slab",
+    "roof_block": "dark_prismarine",
+    "roof_alt_block": "spruce_planks",
+    "roof_trim": "dark_oak_stairs",
+    "roof_trim_slab": "dark_oak_slab",
+    "glass": "lime_stained_glass_pane",
+    "shutter": "dark_oak_trapdoor",
+    "sill": "dark_oak_slab",
+    "corbel": "dark_oak_stairs",
+    "door": "dark_oak_door",
+    "fence": "dark_oak_fence",
+    "button": "dark_oak_button",
+    "wall_trim": "mossy_cobblestone_wall",
+    "leaves": "azalea_leaves"
+  },
+  "volumes": [
+    {
+      "id": "cottage_hall",
+      "role": "alchemy_lab",
+      "origin": [
+        6,
+        0,
+        6
+      ],
+      "size": [
+        11,
+        5,
+        9
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "magical",
+        "axis": "x",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "door",
+          "wall": "south",
+          "offset": -1,
+          "y_offset": 1
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 3,
+          "y_offset": 2,
+          "width": 1,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "kind": "archway",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 2,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "witch_tower",
+      "role": "wizard_parlor",
+      "shape": "circular",
+      "origin": [
+        15,
+        0,
+        4
+      ],
+      "size": [
+        7,
+        13,
+        7
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "use_upper_wall": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "magical",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "spiked"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 7,
+          "width": 1,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 7,
+          "width": 1,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 7,
+          "width": 1,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "herb_shed",
+      "role": "greenery",
+      "origin": [
+        1,
+        0,
+        8
+      ],
+      "size": [
+        6,
+        4,
+        6
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "barn",
+        "axis": "z",
+        "overhang": 1,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 1,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 1,
+          "flowerbox": true,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "porch",
+      "volume_id": "cottage_hall",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "cottage_hall",
+      "wall": "south",
+      "offset": 2
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "witch_tower",
+      "wall": "south",
+      "style": "lush",
+      "width": 5,
+      "depth": 3,
+      "y_offset": 6
+    },
+    {
+      "kind": "spiral_stairs",
+      "volume_id": "witch_tower"
+    },
+    {
+      "kind": "sculpted_chimney",
+      "volume_id": "cottage_hall",
+      "wall": "north",
+      "offset": -3,
+      "height": 13
+    },
+    {
+      "kind": "cascading_foliage"
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "cottage_hall"
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        -3,
+        0,
+        14
+      ],
+      "species": "willow",
+      "height": 11
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        25,
+        0,
+        14
+      ],
+      "species": "spruce",
+      "height": 13
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        4,
+        0,
+        0
+      ],
+      "species": "oak",
+      "height": 10
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        10,
+        1,
+        19
+      ]
+    },
+    {
+      "kind": "crate_stack",
+      "pos": [
+        2,
+        1,
+        15
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

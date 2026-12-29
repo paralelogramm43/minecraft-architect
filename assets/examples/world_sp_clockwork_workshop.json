@@ -1,0 +1,253 @@
+{
+  "name": "Ironbrass Clockwork Foundry & Workshop",
+  "author": "Minecraft Architect AI",
+  "style": "steampunk",
+  "biome": "plains",
+  "seed": 3901,
+  "palette": {
+    "foundation": [
+      "deepslate_bricks",
+      "polished_deepslate",
+      "tuff_bricks"
+    ],
+    "wall_gradient": [
+      "bricks",
+      "terracotta",
+      "granite"
+    ],
+    "upper_wall_gradient": [
+      "red_sandstone",
+      "terracotta",
+      "white_terracotta"
+    ],
+    "frame": "polished_blackstone_bricks",
+    "beam": "copper_block",
+    "floor": "spruce_planks",
+    "roof_field": "deepslate_tile_stairs",
+    "roof_alt": "oxidized_cut_copper_stairs",
+    "roof_slab": "deepslate_tile_slab",
+    "roof_block": "deepslate_tiles",
+    "roof_alt_block": "oxidized_cut_copper",
+    "roof_trim": "polished_blackstone_brick_stairs",
+    "roof_trim_slab": "polished_blackstone_brick_slab",
+    "glass": "orange_stained_glass_pane",
+    "shutter": "iron_trapdoor",
+    "sill": "polished_blackstone_brick_slab",
+    "corbel": "polished_blackstone_brick_stairs",
+    "door": "spruce_door",
+    "fence": "iron_bars",
+    "button": "polished_blackstone_button",
+    "wall_trim": "deepslate_brick_wall",
+    "light": "lantern",
+    "accent": "copper_block",
+    "accent_alt": "oxidized_copper",
+    "chimney": "deepslate_bricks",
+    "leaves": "azalea_leaves"
+  },
+  "volumes": [
+    {
+      "id": "assembly_hall",
+      "role": "workshop",
+      "origin": [
+        6,
+        0,
+        7
+      ],
+      "size": [
+        13,
+        6,
+        9
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "barn",
+        "axis": "x",
+        "overhang": 1,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "smelter_bay",
+      "role": "forge",
+      "origin": [
+        18,
+        0,
+        8
+      ],
+      "size": [
+        9,
+        6,
+        8
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "hip",
+        "overhang": 1,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "porch",
+      "volume_id": "assembly_hall",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "multi_chandelier",
+      "volume_id": "assembly_hall"
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "assembly_hall",
+      "wall": "south",
+      "offset": -2
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "assembly_hall",
+      "wall": "south",
+      "offset": 2
+    },
+    {
+      "kind": "copper_pipes",
+      "volume_id": "assembly_hall",
+      "wall": "north",
+      "material": "copper_block"
+    },
+    {
+      "kind": "copper_pipes",
+      "volume_id": "assembly_hall",
+      "wall": "west",
+      "material": "copper_block"
+    },
+    {
+      "kind": "chimney",
+      "pos": [
+        22,
+        1,
+        6
+      ],
+      "height": 17,
+      "material": "deepslate_bricks",
+      "smoke": true
+    },
+    {
+      "kind": "crate_stack",
+      "pos": [
+        2,
+        1,
+        12
+      ]
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "assembly_hall"
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        1,
+        1,
+        6
+      ],
+      "species": "autumn",
+      "height": 10
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        30,
+        1,
+        14
+      ],
+      "species": "autumn",
+      "height": 11
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        9,
+        1,
+        20
+      ]
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        15,
+        1,
+        20
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

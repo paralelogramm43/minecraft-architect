@@ -1,0 +1,369 @@
+{
+  "name": "Kyoto Three-Tier Pagoda & Tea Pavilion",
+  "author": "Minecraft Architect AI",
+  "biome": "cherry_grove",
+  "seed": 777,
+  "palette_gen": {
+    "base": "calcite",
+    "harmony": "split_complementary",
+    "contrast": "high"
+  },
+  "palette": {
+    "foundation": [
+      "stone_bricks",
+      "andesite",
+      "polished_andesite"
+    ],
+    "wall_gradient": [
+      "white_concrete",
+      "calcite",
+      "diorite"
+    ],
+    "upper_wall_gradient": [
+      "white_concrete",
+      "calcite",
+      "white_terracotta"
+    ],
+    "frame": "red_nether_bricks",
+    "beam": "crimson_planks",
+    "floor": "spruce_planks",
+    "roof_field": "deepslate_tile_stairs",
+    "roof_alt": "polished_blackstone_brick_stairs",
+    "roof_slab": "deepslate_tile_slab",
+    "roof_block": "deepslate_tiles",
+    "roof_alt_block": "polished_blackstone_bricks",
+    "roof_trim": "crimson_stairs",
+    "roof_trim_slab": "crimson_slab",
+    "glass": "yellow_stained_glass_pane",
+    "shutter": "dark_oak_trapdoor",
+    "sill": "crimson_slab",
+    "corbel": "crimson_stairs",
+    "door": "dark_oak_door",
+    "fence": "crimson_fence",
+    "button": "crimson_button",
+    "wall_trim": "stone_brick_wall",
+    "leaves": "cherry_leaves"
+  },
+  "volumes": [
+    {
+      "id": "pagoda_tier_1",
+      "role": "main_hall",
+      "origin": [
+        6,
+        0,
+        6
+      ],
+      "size": [
+        15,
+        6,
+        15
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "pagoda",
+        "overhang": 2,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 4,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": -4,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 5,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 5,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "pagoda_tier_2",
+      "role": "library",
+      "origin": [
+        8,
+        7,
+        8
+      ],
+      "size": [
+        11,
+        6,
+        11
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": true,
+      "use_upper_wall": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "pagoda",
+        "overhang": 2,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "pagoda_tier_3",
+      "role": "tower",
+      "origin": [
+        10,
+        14,
+        10
+      ],
+      "size": [
+        7,
+        6,
+        7
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": true,
+      "use_upper_wall": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "pagoda",
+        "overhang": 2,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "arched_window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "tea_pavilion",
+      "role": "living_room",
+      "origin": [
+        20,
+        0,
+        10
+      ],
+      "size": [
+        9,
+        5,
+        7
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "pagoda",
+        "overhang": 2,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "shutters": false
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "porch",
+      "volume_id": "pagoda_tier_1",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "pagoda_tier_2",
+      "wall": "south",
+      "width": 7,
+      "depth": 2,
+      "canopy": false
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "pagoda_tier_2",
+      "wall": "west",
+      "width": 7,
+      "depth": 2,
+      "canopy": false
+    },
+    {
+      "kind": "pergola",
+      "volume_id": "tea_pavilion",
+      "wall": "south",
+      "width": 5,
+      "depth": 4
+    },
+    {
+      "kind": "multi_chandelier",
+      "volume_id": "pagoda_tier_1"
+    },
+    {
+      "kind": "interior_stairs",
+      "volume_id": "pagoda_tier_1",
+      "pos": [
+        10,
+        1,
+        10
+      ]
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "pagoda_tier_1"
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        18,
+        1,
+        23
+      ]
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        8,
+        1,
+        23
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

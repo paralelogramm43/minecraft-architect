@@ -1,0 +1,13 @@
+{
+  "name": "Serenissima Canal Quarter",
+  "preset": "venice_canal_town",
+  "style": "fantasy",
+  "biome": "plains",
+  "size": [128, 128],
+  "density": "town",
+  "seed": 707,
+  "has_river": true,
+  "has_walls": false,
+  "landmark_type": "town_hall",
+  "notes": "XVII-XVIII c. Venetian canal city with sinuous Grand Canal, side canals dividing 6 stone quay islands, high-arched Rialto and canal bridges, gondolas, mooring posts, Piazza with fountain and striped stalls, Doge's Palace, and towering oxidized-copper Campanile belltower."
+}

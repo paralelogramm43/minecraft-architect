@@ -1,0 +1,300 @@
+{
+  "name": "Azurefen Lakeside Wizard Tower & Bridge",
+  "author": "AI Architect",
+  "biome": "river",
+  "style": "fantasy",
+  "seed": 404,
+  "palette": {
+    "foundation": [
+      "stone_bricks",
+      "cobblestone",
+      "mossy_stone_bricks"
+    ],
+    "wall_gradient": [
+      "stone_bricks",
+      "andesite",
+      "calcite"
+    ],
+    "upper_wall_gradient": [
+      "calcite",
+      "white_terracotta",
+      "diorite"
+    ],
+    "frame": "dark_oak_log",
+    "beam": "stripped_dark_oak_log",
+    "floor": "spruce_planks",
+    "roof_field": "deepslate_tile_stairs",
+    "roof_alt": "warped_stairs",
+    "roof_slab": "deepslate_tile_slab",
+    "roof_block": "deepslate_tiles",
+    "roof_alt_block": "warped_planks",
+    "roof_trim": "dark_oak_stairs",
+    "roof_trim_slab": "dark_oak_slab",
+    "glass": "cyan_stained_glass_pane",
+    "shutter": "dark_oak_trapdoor",
+    "sill": "dark_oak_slab",
+    "corbel": "dark_oak_stairs",
+    "door": "dark_oak_door",
+    "fence": "dark_oak_fence",
+    "button": "dark_oak_button",
+    "wall_trim": "stone_brick_wall",
+    "leaves": "azalea_leaves"
+  },
+  "volumes": [
+    {
+      "id": "tower_base",
+      "role": "wizard_parlor",
+      "shape": "octagonal",
+      "origin": [
+        16,
+        0,
+        6
+      ],
+      "size": [
+        9,
+        17,
+        9
+      ],
+      "foundation_height": 4,
+      "external_frame": true,
+      "beam_buttons": true,
+      "use_upper_wall": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "magical",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "spiked"
+      },
+      "openings": [
+        {
+          "kind": "door",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 7,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 11,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 11,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 11,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "study_annex",
+      "role": "enchanting_study",
+      "origin": [
+        23,
+        0,
+        8
+      ],
+      "size": [
+        7,
+        6,
+        7
+      ],
+      "foundation_height": 4,
+      "external_frame": true,
+      "beam_buttons": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "elven",
+        "axis": "x",
+        "overhang": 1,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "gatehouse",
+      "role": "storage",
+      "origin": [
+        1,
+        0,
+        8
+      ],
+      "size": [
+        6,
+        5,
+        7
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "gable",
+        "axis": "z",
+        "overhang": 1,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "door",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "door",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 1,
+          "flowerbox": true,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "bridge",
+      "from": [
+        7,
+        1,
+        11
+      ],
+      "to": [
+        16,
+        1,
+        11
+      ],
+      "width": 4,
+      "arch_height": 2,
+      "ramp_drop": 2
+    },
+    {
+      "kind": "spiral_stairs",
+      "volume_id": "tower_base"
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "tower_base",
+      "wall": "south",
+      "style": "formal",
+      "width": 5,
+      "depth": 3,
+      "y_offset": 10
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "study_annex",
+      "wall": "south",
+      "offset": 0
+    },
+    {
+      "kind": "porch",
+      "volume_id": "gatehouse",
+      "wall": "west",
+      "width": 4,
+      "depth": 3
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        2,
+        0,
+        18
+      ],
+      "species": "willow",
+      "height": 11
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        29,
+        0,
+        18
+      ],
+      "species": "willow",
+      "height": 10
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        26,
+        0,
+        2
+      ],
+      "species": "spruce",
+      "height": 13
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        4,
+        1,
+        16
+      ]
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "cascading_foliage"
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

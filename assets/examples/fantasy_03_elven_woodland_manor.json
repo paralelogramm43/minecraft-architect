@@ -1,0 +1,363 @@
+{
+  "name": "Sylvanmere Elven Woodland Manor",
+  "author": "AI Architect",
+  "biome": "cherry_grove",
+  "style": "fantasy",
+  "seed": 303,
+  "palette": {
+    "foundation": [
+      "stone_bricks",
+      "calcite",
+      "diorite"
+    ],
+    "wall_gradient": [
+      "calcite",
+      "diorite",
+      "white_terracotta"
+    ],
+    "upper_wall_gradient": [
+      "calcite",
+      "quartz_block",
+      "white_concrete"
+    ],
+    "frame": "dark_oak_log",
+    "beam": "stripped_birch_log",
+    "floor": "birch_planks",
+    "roof_field": "dark_prismarine_stairs",
+    "roof_alt": "warped_stairs",
+    "roof_slab": "dark_prismarine_slab",
+    "roof_block": "dark_prismarine",
+    "roof_alt_block": "warped_planks",
+    "roof_trim": "spruce_stairs",
+    "roof_trim_slab": "spruce_slab",
+    "glass": "light_blue_stained_glass_pane",
+    "shutter": "spruce_trapdoor",
+    "sill": "spruce_slab",
+    "corbel": "spruce_stairs",
+    "door": "spruce_door",
+    "fence": "spruce_fence",
+    "button": "spruce_button",
+    "wall_trim": "diorite_wall",
+    "leaves": "cherry_leaves"
+  },
+  "volumes": [
+    {
+      "id": "great_hall",
+      "role": "library",
+      "origin": [
+        6,
+        0,
+        6
+      ],
+      "size": [
+        15,
+        6,
+        11
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "elven",
+        "axis": "x",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "spiked"
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": -5,
+          "y_offset": 2,
+          "width": 2,
+          "height": 3,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 5,
+          "y_offset": 2,
+          "width": 2,
+          "height": 3,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "kind": "archway",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 2,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "east_sanctum",
+      "role": "enchanting_study",
+      "origin": [
+        19,
+        0,
+        7
+      ],
+      "size": [
+        8,
+        6,
+        9
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "curved_ridge",
+        "axis": "z",
+        "overhang": 2,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 3,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 3,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "west_conservatory",
+      "role": "greenery",
+      "origin": [
+        0,
+        0,
+        7
+      ],
+      "size": [
+        7,
+        5,
+        8
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "elven",
+        "axis": "x",
+        "overhang": 1,
+        "trim": true,
+        "ridge_detail": "alternating"
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 3,
+          "height": 2,
+          "flowerbox": true,
+          "shutters": true
+        }
+      ]
+    },
+    {
+      "id": "elven_spire",
+      "role": "tower",
+      "shape": "octagonal",
+      "origin": [
+        10,
+        0,
+        1
+      ],
+      "size": [
+        7,
+        15,
+        7
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "use_upper_wall": true,
+      "bay_spacing": 3,
+      "roof": {
+        "type": "curved_spire",
+        "overhang": 2,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "arched_window",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 9,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 9,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        },
+        {
+          "kind": "arched_window",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 9,
+          "width": 1,
+          "height": 3,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "porch",
+      "volume_id": "great_hall",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "great_hall",
+      "wall": "south",
+      "offset": 0
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "east_sanctum",
+      "wall": "south",
+      "style": "formal",
+      "width": 5,
+      "depth": 3,
+      "y_offset": 1
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "west_conservatory",
+      "wall": "north",
+      "style": "lush",
+      "width": 5,
+      "depth": 3,
+      "y_offset": 0
+    },
+    {
+      "kind": "spiral_stairs",
+      "volume_id": "elven_spire"
+    },
+    {
+      "kind": "multi_chandelier",
+      "volume_id": "great_hall"
+    },
+    {
+      "kind": "cascading_foliage"
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "great_hall"
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        -4,
+        0,
+        15
+      ],
+      "species": "cherry",
+      "height": 11
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        29,
+        0,
+        15
+      ],
+      "species": "cherry",
+      "height": 10
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        24,
+        0,
+        1
+      ],
+      "species": "willow",
+      "height": 11
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        2,
+        0,
+        0
+      ],
+      "species": "oak",
+      "height": 10
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        15,
+        1,
+        21
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

@@ -1,0 +1,237 @@
+{
+  "name": "Skaldheim Fjord Longhouse",
+  "author": "Minecraft Architect AI",
+  "style": "nordic",
+  "biome": "taiga",
+  "seed": 2801,
+  "palette": {
+    "foundation": [
+      "cobbled_deepslate",
+      "cobblestone",
+      "andesite"
+    ],
+    "wall_gradient": [
+      "spruce_planks",
+      "stripped_spruce_log",
+      "oak_planks"
+    ],
+    "upper_wall_gradient": [
+      "oak_planks",
+      "birch_planks",
+      "spruce_planks"
+    ],
+    "frame": "dark_oak_log",
+    "beam": "spruce_log",
+    "floor": "oak_planks",
+    "roof_field": "deepslate_tile_stairs",
+    "roof_alt": "deepslate_brick_stairs",
+    "roof_slab": "deepslate_tile_slab",
+    "roof_block": "deepslate_tiles",
+    "roof_alt_block": "deepslate_bricks",
+    "roof_trim": "spruce_stairs",
+    "roof_trim_slab": "spruce_slab",
+    "glass": "orange_stained_glass_pane",
+    "shutter": "spruce_trapdoor",
+    "sill": "spruce_slab",
+    "corbel": "spruce_stairs",
+    "door": "spruce_door",
+    "fence": "spruce_fence",
+    "button": "spruce_button",
+    "wall_trim": "cobblestone_wall",
+    "light": "lantern",
+    "accent": "white_wool",
+    "accent_alt": "red_wool",
+    "chimney": "cobblestone",
+    "leaves": "spruce_leaves"
+  },
+  "volumes": [
+    {
+      "id": "mead_hall",
+      "role": "main_hall",
+      "origin": [
+        6,
+        0,
+        8
+      ],
+      "size": [
+        15,
+        5,
+        9
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "timber_bracing": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "curved_ridge",
+        "axis": "x",
+        "overhang": 2,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "hearth_wing",
+      "role": "living_room",
+      "origin": [
+        20,
+        0,
+        9
+      ],
+      "size": [
+        9,
+        5,
+        7
+      ],
+      "foundation_height": 2,
+      "external_frame": true,
+      "beam_buttons": true,
+      "beam_ceiling": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "barn",
+        "axis": "x",
+        "overhang": 1,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        },
+        {
+          "kind": "window",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 2,
+          "width": 2,
+          "height": 2,
+          "shutters": true
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "hillside_terrace",
+      "center": [
+        17,
+        0,
+        12
+      ],
+      "rx": 18,
+      "rz": 13,
+      "depth": 4
+    },
+    {
+      "kind": "porch",
+      "volume_id": "mead_hall",
+      "wall": "south",
+      "width": 5,
+      "depth": 3
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "mead_hall",
+      "wall": "south",
+      "offset": -3
+    },
+    {
+      "kind": "dormer",
+      "volume_id": "mead_hall",
+      "wall": "south",
+      "offset": 3
+    },
+    {
+      "kind": "sculpted_chimney",
+      "volume_id": "mead_hall",
+      "wall": "north",
+      "height": 14,
+      "smoke": true
+    },
+    {
+      "kind": "log_pile",
+      "pos": [
+        2,
+        1,
+        13
+      ]
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        1,
+        0,
+        8
+      ],
+      "species": "spruce",
+      "height": 14
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        32,
+        0,
+        11
+      ],
+      "species": "spruce",
+      "height": 13
+    },
+    {
+      "kind": "custom_tree",
+      "pos": [
+        29,
+        0,
+        21
+      ],
+      "species": "spruce",
+      "height": 11
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "mead_hall"
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true
+}

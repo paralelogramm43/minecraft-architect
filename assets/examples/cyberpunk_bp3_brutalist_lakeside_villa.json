@@ -1,0 +1,249 @@
+{
+  "name": "Brutalist Modern Lakeside Villa",
+  "author": "Minecraft Architect AI",
+  "style": "modern",
+  "biome": "plains",
+  "seed": 4408,
+  "volumes": [
+    {
+      "id": "main_living",
+      "role": "neon_lounge",
+      "origin": [
+        6,
+        0,
+        8
+      ],
+      "size": [
+        17,
+        5,
+        11
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": false,
+      "beam_ceiling": true,
+      "bay_spacing": 5,
+      "roof": {
+        "type": "flat_parapet",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "double_door",
+          "wall": "south",
+          "offset": 2,
+          "y_offset": 1
+        },
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": -4,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 11,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "west",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "archway",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3
+        }
+      ]
+    },
+    {
+      "id": "master_suite",
+      "role": "bedroom",
+      "origin": [
+        8,
+        5,
+        7
+      ],
+      "size": [
+        13,
+        5,
+        11
+      ],
+      "foundation_height": 0,
+      "external_frame": true,
+      "beam_buttons": false,
+      "use_upper_wall": true,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "parabolic_shell",
+        "axis": "x",
+        "overhang": 1,
+        "amplitude": 2.0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": -3,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "north",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 7,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 5,
+          "height": 3,
+          "shutters": false
+        }
+      ]
+    },
+    {
+      "id": "tech_core",
+      "role": "server_room",
+      "origin": [
+        22,
+        0,
+        9
+      ],
+      "size": [
+        9,
+        6,
+        9
+      ],
+      "foundation_height": 1,
+      "external_frame": true,
+      "beam_buttons": false,
+      "bay_spacing": 4,
+      "roof": {
+        "type": "flat_parapet",
+        "overhang": 0,
+        "trim": true
+      },
+      "openings": [
+        {
+          "kind": "window_row",
+          "wall": "south",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        },
+        {
+          "kind": "window_row",
+          "wall": "east",
+          "offset": 0,
+          "y_offset": 1,
+          "width": 3,
+          "height": 3,
+          "shutters": false
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "balcony",
+      "volume_id": "master_suite",
+      "wall": "south",
+      "style": "formal",
+      "width": 4,
+      "depth": 2,
+      "offset": 3,
+      "canopy": false
+    },
+    {
+      "kind": "balcony",
+      "volume_id": "master_suite",
+      "wall": "west",
+      "style": "formal",
+      "width": 3,
+      "depth": 2,
+      "offset": 0,
+      "canopy": false
+    },
+    {
+      "kind": "neon_strip",
+      "volume_id": "main_living",
+      "wall": "south",
+      "orientation": "horizontal",
+      "color": "blue",
+      "y_offset": 4,
+      "length": 11
+    },
+    {
+      "kind": "neon_strip",
+      "volume_id": "tech_core",
+      "wall": "east",
+      "orientation": "vertical",
+      "color": "cyan",
+      "offset": 2,
+      "length": 4
+    },
+    {
+      "kind": "interior_stairs",
+      "volume_id": "main_living",
+      "pos": [
+        11,
+        1,
+        12
+      ]
+    },
+    {
+      "kind": "terrain_base"
+    },
+    {
+      "kind": "stone_path",
+      "volume_id": "main_living"
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        10,
+        1,
+        22
+      ]
+    },
+    {
+      "kind": "lamp_post",
+      "pos": [
+        20,
+        1,
+        22
+      ]
+    }
+  ],
+  "auto_interior": true,
+  "auto_lighting": true,
+  "prune_floating": true
+}

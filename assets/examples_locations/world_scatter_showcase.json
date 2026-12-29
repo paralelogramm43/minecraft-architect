@@ -1,0 +1,22 @@
+{
+  "name": "Coastal Haven Scatter Showcase",
+  "size": [180, 180],
+  "terrain": "coastal",
+  "edge_blend_flat": true,
+  "seed": 2026,
+  "min_spacing": 6,
+  "paths": true,
+  "trees": true,
+  "export_individual": true,
+  "export_combined": true,
+  "structures": [
+    { "archetype": "manor", "count": 1, "seed": 101 },
+    { "archetype": "church", "count": 1, "seed": 102 },
+    { "archetype": "outpost", "count": 1, "seed": 103 },
+    { "archetype": "warehouse", "count": 1, "seed": 104 },
+    { "archetype": "camp", "count": 1, "seed": 105 },
+    { "archetype": "watchtower", "count": 1, "seed": 106 },
+    { "archetype": "ship", "count": 1, "seed": 201, "variant": "red" },
+    { "archetype": "raft", "count": 2, "seed": 202, "variant": "blue" }
+  ]
+}
