@@ -458,7 +458,15 @@ def transform_grid(grid: Any, voxel_grid_cls: Any, rotate_deg: int = 0, flip_axi
     return final_grid
 
 
-def export_schem_v3(grid: Any, name: str, author: str, out_path: str, nbt_writer_cls: Any, build_palette_fn: Any) -> None:
+def export_schem_v3(
+    grid: Any,
+    name: str,
+    author: str,
+    out_path: str,
+    nbt_writer_cls: Any,
+    build_palette_fn: Any,
+    offset: Tuple[int, int, int] = (0, 0, 0),
+) -> None:
     """
     Export Sponge Schematic Version 3 (.schem, Minecraft 1.21+ DataVersion 3953),
     matching WorldEdit / Axiom / heaton-voxel Sponge v3 layout.
@@ -486,6 +494,7 @@ def export_schem_v3(grid: Any, name: str, author: str, out_path: str, nbt_writer
     nbt.write_short("Width", w)
     nbt.write_short("Height", h)
     nbt.write_short("Length", l)
+    nbt.write_int_array("Offset", [int(offset[0]), int(offset[1]), int(offset[2])])
     nbt.start_compound("Metadata")
     nbt.write_string("Name", name)
     nbt.write_string("Author", author)
